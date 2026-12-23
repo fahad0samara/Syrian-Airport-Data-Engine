@@ -156,8 +156,12 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
               + ";</script>\n  ")
     html = html.replace('<script src="/static/static-mode.js"></script>',
                         inject + '<script src="static-mode.js"></script>', 1)
+    html = html.replace('href="/static/redesign.css"', 'href="redesign.css"')
+    html = html.replace('src="/static/redesign.js"', 'src="redesign.js"')
     (out / "index.html").write_text(html, encoding="utf-8")
     shutil.copy(ROOT / "static" / "static-mode.js", out / "static-mode.js")
+    for asset in ("redesign.css", "redesign.js"):
+        shutil.copy(ROOT / "static" / asset, out / asset)
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
     meta["site_bytes"] = sum(p.stat().st_size
