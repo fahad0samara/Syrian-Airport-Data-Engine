@@ -7,9 +7,6 @@
   <!-- Inert on the live server; the static export injects STATIC_MODE
        before this script and rewrites the src to a relative path. -->
   <script src="/static/static-mode.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
       /* Institutional Green + White Palette */
@@ -674,6 +671,7 @@
       box-shadow:var(--shadow-card); max-width:320px; }
     @media (prefers-reduced-motion: reduce) { .map-route { transition:none; } }
   </style>
+  <link rel="stylesheet" href="/static/redesign.css">
 </head>
 <body>
 
@@ -727,6 +725,26 @@
       </select>
     </div>
   </header>
+
+  <!-- Map-first hero (Ronas-inspired redesign) -->
+  <section class="hero" aria-label="خريطة المسارات وبطاقات الرحلات">
+    <div class="hero-map" id="hero-map"></div>
+    <div class="hero-vignette"></div>
+    <div class="hero-top">
+      <div>
+        <div class="hero-kicker">مرصد الربط الجوي السوري</div>
+        <div class="hero-title">حركة الطيران المدني السوري</div>
+        <div class="hero-sub">مسارات مجدولة وحركات مرصودة موثّقة بالمصدر — المجدول لا يعني المنفَّذ.</div>
+      </div>
+      <div class="hero-live" id="hero-live">تحديث يومي</div>
+    </div>
+    <div class="hero-grid">
+      <div class="flight-stack" id="flight-stack" aria-label="بطاقات الرحلات"></div>
+      <div></div>
+      <aside class="detail-panel" id="flight-detail" aria-live="polite"></aside>
+    </div>
+    <div class="hero-note">أقواس تخطيطية بين نقاط مرجعية — ليست مسارات طيران فعلية · الإحداثيات OurAirports (ملك عام)</div>
+  </section>
 
   <!-- Platform Integrity & Methodological Warnings Banner -->
   <section class="integrity-panel" aria-label="تنبيهات سلامة البيانات">
@@ -1117,19 +1135,19 @@
       <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
         <label for="map-nature-filter">طبيعة السجل:</label>
         <select id="map-nature-filter" onchange="loadRouteMap(true)">
-          <option value="scheduled_service" selected>خدمة مجدولة مُبلَّغة (scheduled_service)</option>
-          <option value="physical_movement">حركة مرصودة (physical_movement)</option>
-          <option value="marketing_codeshare">مشاركة تسويقية (marketing_codeshare)</option>
-          <option value="unverified_movement">غير مؤكدة (unverified_movement)</option>
+          <option value="scheduled_service" selected>خدمة مجدولة مُبلَّغة</option>
+          <option value="physical_movement">حركة مرصودة</option>
+          <option value="marketing_codeshare">مشاركة تسويقية</option>
+          <option value="unverified_movement">غير مؤكدة</option>
           <option value="">كل الفئات (ملوّنة بالفئة الغالبة)</option>
         </select>
         <span id="map-status" style="font-size:13px; color:var(--text-muted);"></span>
       </div>
       <div class="map-legend" aria-label="وسيلة إيضاح الخريطة">
-        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#205963" stroke-width="3"/></svg> مجدولة (خط متصل)</span>
-        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#174D39" stroke-width="4"/></svg> مرصودة (متصل سميك)</span>
-        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#8A5816" stroke-width="3" stroke-dasharray="6 4"/></svg> مشاركة تسويقية (متقطع)</span>
-        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#8A968E" stroke-width="3" stroke-dasharray="2 4"/></svg> غير مؤكدة (منقّط)</span>
+        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#5189BF" stroke-width="3"/></svg> مجدولة (خط متصل)</span>
+        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#7fc98a" stroke-width="4"/></svg> مرصودة (متصل سميك)</span>
+        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#c4a6e8" stroke-width="3" stroke-dasharray="6 4"/></svg> مشاركة تسويقية (متقطع)</span>
+        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#93a3b5" stroke-width="3" stroke-dasharray="2 4"/></svg> غير مؤكدة (منقّط)</span>
         <span>● مطار سوري &nbsp;○ لا بيانات أحداث في النافذة</span>
       </div>
       <div id="route-map-wrap" style="position:relative;">
@@ -2827,10 +2845,10 @@
     // external basemap, so the map works offline and adds no CSP surface.
     let routeMapCache = {};
     const MAP_NATURE_STYLE = {
-      scheduled_service:   { color: '#205963', dash: '',      label: 'خدمة مجدولة مُبلَّغة' },
-      physical_movement:   { color: '#174D39', dash: '',      label: 'حركة مرصودة' },
-      marketing_codeshare: { color: '#8A5816', dash: '6 4',   label: 'مشاركة تسويقية' },
-      unverified_movement: { color: '#8A968E', dash: '2 4',   label: 'غير مؤكدة' }
+      scheduled_service:   { color: '#5189BF', dash: '',      label: 'خدمة مجدولة مُبلَّغة' },
+      physical_movement:   { color: '#7fc98a', dash: '',      label: 'حركة مرصودة' },
+      marketing_codeshare: { color: '#c4a6e8', dash: '6 4',   label: 'مشاركة تسويقية' },
+      unverified_movement: { color: '#93a3b5', dash: '2 4',   label: 'غير مؤكدة' }
     };
 
     async function loadRouteMap(force) {
@@ -2887,13 +2905,13 @@
         if (text != null) n.textContent = text;
         return n;
       };
-      svg.appendChild(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#EEF6F7' }));
+      svg.appendChild(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#070b10' }));
       for (let lon = Math.ceil(minLon / 10) * 10; lon <= maxLon; lon += 10) {
-        svg.appendChild(el('line', { x1: x(lon), y1: PAD / 2, x2: x(lon), y2: H - PAD / 2, stroke: '#CCE2E6', 'stroke-width': 1 }));
+        svg.appendChild(el('line', { x1: x(lon), y1: PAD / 2, x2: x(lon), y2: H - PAD / 2, stroke: '#26313f', 'stroke-width': 1 }));
         svg.appendChild(el('text', { x: x(lon), y: H - 8, 'text-anchor': 'middle', class: 'map-graticule-label' }, `${lon}°`));
       }
       for (let lat = Math.ceil(minLat / 10) * 10; lat <= maxLat; lat += 10) {
-        svg.appendChild(el('line', { x1: PAD / 2, y1: y(lat), x2: W - PAD / 2, y2: y(lat), stroke: '#CCE2E6', 'stroke-width': 1 }));
+        svg.appendChild(el('line', { x1: PAD / 2, y1: y(lat), x2: W - PAD / 2, y2: y(lat), stroke: '#26313f', 'stroke-width': 1 }));
         svg.appendChild(el('text', { x: 6, y: y(lat) + 4, class: 'map-graticule-label' }, `${lat}°`));
       }
 
@@ -2948,7 +2966,7 @@
         g.appendChild(el('circle', {
           cx: x(lon), cy: y(lat), r: p.is_syrian_registry ? 6 : 4,
           fill: noData ? '#FFFFFF' : (p.is_syrian_registry ? '#174D39' : '#205963'),
-          stroke: '#174D39', 'stroke-width': 1.5
+          stroke: '#5189BF', 'stroke-width': 1.5
         }));
         g.appendChild(el('text', {
           x: x(lon) + 8, y: y(lat) + 4, class: 'map-airport-label'
@@ -3006,5 +3024,6 @@
     loadComparison('DAM');
     loadTimelineMonthByMonth();
   </script>
+  <script src="/static/redesign.js"></script>
 </body>
 </html>

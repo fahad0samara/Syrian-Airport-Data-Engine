@@ -107,7 +107,7 @@
   function showBanner() {
     var banner = document.createElement('div');
     banner.setAttribute('role', 'note');
-    banner.style.cssText = 'background:#FFF4D6;border:1px solid #E3C878;color:#5C4A12;' +
+    banner.style.cssText = 'background:#141a22;border:1px solid #5a451c;color:#f0d9a8;' +
       'padding:10px 16px;margin:12px;border-radius:8px;font-size:14px;text-align:center';
     var asOf = meta.data_as_of || meta.exported_at || '';
     banner.textContent = 'نسخة ثابتة تُحدَّث يومياً — البيانات حتى ' + asOf +
