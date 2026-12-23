@@ -3,7 +3,7 @@ import json
 from typing import Dict, Any, List
 from pathlib import Path
 
-from src.adapters.base import BaseSourceAdapter
+from src.adapters.base import BaseSourceAdapter, classify_fetch_error
 
 OFFICIAL_PORTAL_CONFIGS = {
     "DAM": {
@@ -73,6 +73,12 @@ class OfficialAirportAdapter(BaseSourceAdapter):
                     duration_seconds=duration
                 )
                 flight_count = len(data.get("flights", [])) if isinstance(data, dict) else len(data)
+                if flight_count == 0:
+                    # Reachable but no flight data: EMPTY, never a
+                    # misleading success (see base.save_raw_payload).
+                    import logging
+                    logging.getLogger(__name__).warning(
+                        "Official portal %s returned 200 with no flights (EMPTY)", url)
                 return {
                     "status": "SUCCESS" if flight_count > 0 else "EMPTY",
                     "airport_id": self.airport_id,
@@ -90,15 +96,21 @@ class OfficialAirportAdapter(BaseSourceAdapter):
                     "records_fetched": 0,
                     "http_status": status_code,
                     "duration_seconds": duration,
-                    "error": f"JSON parse error: {ex}"
+                    "error": f"JSON parse error: {ex}",
+                    "error_category": "parse_error"
                 }
         else:
-            self.record_failure(self.airport_id, error or f"HTTP {status_code}", status_code, duration)
+            category = classify_fetch_error(status_code, error)
+            message = error or f"HTTP {status_code}"
+            if category == "endpoint_gone":
+                message += " (endpoint gone: portal migrated, /api/flights.php no longer exists)"
+            self.record_failure(self.airport_id, message, status_code, duration)
             return {
                 "status": "FAILED",
                 "airport_id": self.airport_id,
                 "records_fetched": 0,
                 "http_status": status_code,
                 "duration_seconds": duration,
-                "error": error or f"HTTP {status_code}"
+                "error": message,
+                "error_category": category
             }

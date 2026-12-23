@@ -98,11 +98,13 @@ def test_fetch_all_fr24_empty_is_not_failure_but_page_error_is(monkeypatch, no_s
 
     summary = fetch_module.fetch_all()
 
-    # DAM FR24 failed on both pages; other FR24 airports reachable-but-empty
-    # and all portals succeeded.
+    # DAM FR24 failed on both pages; other FR24 airports and all
+    # portals were reachable-but-empty: EMPTY, not success or failure
+    # (trial run 51254309921: KAC 200/0 flights must not look alive).
     assert summary["sources_failed"] == 1
     assert summary["failures"][0]["source"] == "flightradar24_dam"
-    assert summary["sources_succeeded"] == 8
+    assert summary["sources_succeeded"] == 0
+    assert summary["sources_empty"] == 8
 
 
 def test_fetch_all_aviationstack_failures_counted(monkeypatch, no_save):
@@ -127,7 +129,9 @@ def test_fetch_all_aviationstack_failures_counted(monkeypatch, no_save):
     # 5 airports x 2 directions, all failing, none skipped.
     assert summary["sources_failed"] == 10
     assert summary["sources_skipped"] == 0
-    assert summary["sources_succeeded"] == 9
+    # 5 FR24 airports with data; 4 portals empty (200, 0 flights).
+    assert summary["sources_succeeded"] == 5
+    assert summary["sources_empty"] == 4
 
 
 # --- daily_refresh continues past failures, then reports them -------------

@@ -12,7 +12,7 @@ from src.config import (
     DB_PATH,
     SYRIAN_AIRPORTS_REGISTRY,
 )
-from src.database import get_connection
+from src.database import get_connection, ensure_column_migrations
 from src.normalizer import get_timestamp_priority, determine_evidence_source, evaluate_cross_source_match
 
 def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -442,6 +442,10 @@ def persist_all_to_database_and_exports(
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     with get_connection() as conn:
+        # The tracked baseline DB predates some columns this INSERT
+        # references (estimated_*_time); add them idempotently first
+        # instead of failing the whole publish. Data is preserved.
+        ensure_column_migrations(conn)
         cursor = conn.cursor()
 
         # Load existing flight events for monotonic reconciliation

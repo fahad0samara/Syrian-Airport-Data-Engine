@@ -14,6 +14,25 @@ from src.database import get_connection
 
 logger = logging.getLogger(__name__)
 
+def classify_fetch_error(http_status: int = 0, error: Optional[str] = None) -> str:
+    """Classify a fetch failure so logs/summaries say *why* a source failed.
+
+    - endpoint_gone: HTTP 404 — the URL itself no longer exists (the
+      official portals migrated to gaca.gov.sy in 2026 and
+      /api/flights.php vanished); retrying or waiting will not help.
+    - blocked: 401/403/418/429 — the source refused this client.
+    - unreachable: DNS/connection/timeout — no HTTP response at all.
+    - http_error: any other HTTP status.
+    """
+    if http_status == 404:
+        return "endpoint_gone"
+    if http_status in (401, 403, 418, 429):
+        return "blocked"
+    if http_status:
+        return "http_error"
+    return "unreachable"
+
+
 class BaseSourceAdapter:
     """
     Abstract base adapter for Syrian aviation data feeds.
@@ -64,8 +83,10 @@ class BaseSourceAdapter:
                     return status, content, None
             except urllib.error.HTTPError as e:
                 last_error = f"HTTP {e.code}: {e.reason}"
-                # Do not retry on 401, 403, 404 (client/auth errors)
-                if e.code in (401, 403, 404):
+                # Do not retry when the endpoint is gone (404) or the
+                # client is blocked (401/403/418): retrying cannot help
+                # and only hammers the source.
+                if e.code in (401, 403, 404, 418):
                     return e.code, None, last_error
             except (urllib.error.URLError, TimeoutError, OSError) as e:
                 last_error = str(e)
@@ -138,8 +159,11 @@ class BaseSourceAdapter:
                     rec_count, payload_hash, http_status, error_message, duration_seconds
                 ))
 
-                # Update source_registry freshness
-                if status in ("SUCCESS", "EMPTY"):
+                # Update source_registry freshness. Only a payload with
+                # records counts as a successful retrieval: an EMPTY
+                # 200 (reachable but no flight data) must not refresh
+                # freshness, or a dead board looks alive forever.
+                if status == "SUCCESS":
                     cur.execute("""
                     UPDATE source_registry
                     SET last_successful_retrieval = ?,
@@ -147,6 +171,12 @@ class BaseSourceAdapter:
                         last_checked_at = CURRENT_TIMESTAMP
                     WHERE source_id = ?
                     """, (iso_ts, self.source_id))
+                elif status == "EMPTY":
+                    cur.execute("""
+                    UPDATE source_registry
+                    SET last_checked_at = CURRENT_TIMESTAMP
+                    WHERE source_id = ?
+                    """, (self.source_id,))
 
                 conn.commit()
         except Exception:

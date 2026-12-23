@@ -14,6 +14,51 @@ def get_connection() -> sqlite3.Connection:
     conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
 
+# Columns added after the tracked baseline database was created. The
+# baseline DB in git predates these, so any code path that writes to it
+# (daily publish included) must add them first or INSERTs referencing
+# them fail with "table flight_events has no column named ...".
+_COLUMN_MIGRATIONS = {
+    "flight_events": [
+        ("record_nature", "TEXT NOT NULL DEFAULT 'scheduled_service'"),
+        ("operating_flight_number", "TEXT"),
+        ("operating_carrier", "TEXT"),
+        ("estimated_dep_time", "TEXT"),
+        ("estimated_arr_time", "TEXT"),
+        ("raw_estimated_dep_time", "TEXT"),
+        ("raw_estimated_arr_time", "TEXT"),
+    ],
+    "event_evidence": [
+        ("validity_status", "TEXT NOT NULL DEFAULT 'valid'"),
+        ("retraction_reason", "TEXT"),
+        ("superseded_by", "TEXT"),
+    ],
+}
+
+def ensure_column_migrations(conn: sqlite3.Connection) -> list:
+    """Idempotently add post-baseline columns to existing tables.
+
+    Safe to run on every publish: existing columns and data are left
+    untouched, missing tables are skipped (init_db creates them), and
+    no registry/freshness state is reset — unlike init_db(), which
+    re-seeds source_registry and must not run daily. Returns the list
+    of "table.column" additions made.
+    """
+    cursor = conn.cursor()
+    added = []
+    for table, columns in _COLUMN_MIGRATIONS.items():
+        existing = [c[1] for c in cursor.execute(f"PRAGMA table_info({table});")]
+        if not existing:
+            continue
+        for name, decl in columns:
+            if name not in existing:
+                cursor.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl};")
+                added.append(f"{table}.{name}")
+    if added:
+        conn.commit()
+    return added
+
+
 def init_db(drop_existing: bool = False):
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with get_connection() as conn:
@@ -40,24 +85,7 @@ def init_db(drop_existing: bool = False):
             if src_cols and "source_type" not in src_cols:
                 cursor.execute("DROP TABLE source_registry;")
 
-            cursor.execute("PRAGMA table_info(flight_events);")
-            fe_cols = [c[1] for c in cursor.fetchall()]
-            if fe_cols and "record_nature" not in fe_cols:
-                cursor.execute("ALTER TABLE flight_events ADD COLUMN record_nature TEXT NOT NULL DEFAULT 'scheduled_service';")
-                cursor.execute("ALTER TABLE flight_events ADD COLUMN operating_flight_number TEXT;")
-                cursor.execute("ALTER TABLE flight_events ADD COLUMN operating_carrier TEXT;")
-            if fe_cols and "estimated_dep_time" not in fe_cols:
-                cursor.execute("ALTER TABLE flight_events ADD COLUMN estimated_dep_time TEXT;")
-                cursor.execute("ALTER TABLE flight_events ADD COLUMN estimated_arr_time TEXT;")
-                cursor.execute("ALTER TABLE flight_events ADD COLUMN raw_estimated_dep_time TEXT;")
-                cursor.execute("ALTER TABLE flight_events ADD COLUMN raw_estimated_arr_time TEXT;")
-
-            cursor.execute("PRAGMA table_info(event_evidence);")
-            ee_cols = [c[1] for c in cursor.fetchall()]
-            if ee_cols and "validity_status" not in ee_cols:
-                cursor.execute("ALTER TABLE event_evidence ADD COLUMN validity_status TEXT NOT NULL DEFAULT 'valid';")
-                cursor.execute("ALTER TABLE event_evidence ADD COLUMN retraction_reason TEXT;")
-                cursor.execute("ALTER TABLE event_evidence ADD COLUMN superseded_by TEXT;")
+            ensure_column_migrations(conn)
 
         conn.executescript("""
         -- 1. Official Syrian Airports Registry
