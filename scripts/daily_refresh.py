@@ -25,9 +25,11 @@ def run_daily_refresh():
 
     # 1. Fetch live and rolling flight updates using multi-source adapters
     logging.info("Step 1: Running multi-source ingestion pipeline with retry, hashing, and snapshot preservation...")
+    sources_failed = 0
     try:
         ingest_summary = run_ingestion_pipeline()
-        logging.info(f"Ingestion pipeline: {ingest_summary['sources_succeeded']} succeeded, {ingest_summary['total_records_fetched']} records fetched.")
+        sources_failed = ingest_summary.get('sources_failed', 0)
+        logging.info(f"Ingestion pipeline: {ingest_summary['sources_succeeded']} succeeded, {sources_failed} failed, {ingest_summary['total_records_fetched']} records fetched.")
         fetch_all()
     except Exception as e:
         logging.error(f"Error fetching live flight data: {e}")
@@ -78,8 +80,15 @@ def run_daily_refresh():
     logging.info("Step 8: Regenerating comprehensive coverage reports...")
     build_coverage_reports()
 
+    # A partial failure still publishes the successful sources' data,
+    # but the run as a whole failed: report it so schedulers and
+    # alerting can react instead of seeing a silent success.
+    if sources_failed:
+        logging.error(f"Daily refresh completed with {sources_failed} failed source(s).")
+        return False
+
     logging.info("Daily refresh completed successfully.")
     return True
 
 if __name__ == '__main__':
-    run_daily_refresh()
+    sys.exit(0 if run_daily_refresh() else 1)

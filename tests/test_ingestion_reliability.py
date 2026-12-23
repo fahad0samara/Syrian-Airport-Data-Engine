@@ -189,7 +189,13 @@ def test_api_ingestion_health_endpoint():
     res = client.get("/api/ingestion/health")
     assert res.status_code == 200
     data = res.json()
-    assert data["overall_status"] == "OPERATIONAL"
+    # overall_status is derived from computed source freshness, never
+    # hardcoded: it may only claim OPERATIONAL when every SLA-bearing
+    # source is actually fresh.
+    assert data["overall_status"] in {"OPERATIONAL", "DEGRADED", "STALE", "UNKNOWN"}
+    sla_sources = [s for s in data["sources_health"] if s["sla_hours"] is not None]
+    if any(s["computed_freshness"] != "fresh" for s in sla_sources):
+        assert data["overall_status"] != "OPERATIONAL"
     assert "summary" in data
     assert "recent_runs" in data
     assert "sources_health" in data
