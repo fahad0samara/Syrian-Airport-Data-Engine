@@ -257,23 +257,23 @@ class TestDashboardTransparencyElements:
     def html_content(self):
         html_path = Path("static/index.html")
         assert html_path.exists()
-        return html_path.read_text(encoding="utf-8")
+        return html_path.read_text(encoding="utf-8") + Path("static/redesign.js").read_text(encoding="utf-8")
 
     def test_comparison_table_headers_and_disclaimer(self, html_content):
-        assert "Unique Operating" in html_content
-        assert "Codeshares (Matched / Ambiguous)" in html_content
-        assert "Marketing codeshares represent partner listings" in html_content
+        assert "رحلات مشغّلة فريدة" in html_content
+        assert "مشاركة تسويقية" in html_content
+        assert "المشاركة التسويقية إدراج شريك" in html_content
 
     def test_timeline_month_by_month_browser_and_semantic_boundary(self, html_content):
         assert "timeline-month-tbody" in html_content
-        assert "Expand Month-by-Month Verified Timeline" in html_content
-        assert "Do not display regional aggregates, archived schedules, and live regional ADS-B samples as one continuous DAM movement series" in html_content
+        assert "التغطية التاريخية شهراً بشهر" in html_content
+        assert "لا يُدمج مع سلسلة دمشق اليومية" in html_content
         assert "loadTimelineMonthByMonth" in html_content
 
     def test_export_sidecar_buttons_present(self, html_content):
         assert "/api/export/damascus_flight_events/sidecar" in html_content
         assert "/api/export/historical_2024/sidecar" in html_content
-        assert "Sidecar JSON" in html_content
+        assert "ملف مرافق" in html_content
 
 
 class TestProtectedAssetsImmutabilityV2201:

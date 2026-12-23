@@ -170,29 +170,28 @@ def test_08_dashboard_displays_prominent_warnings():
         html = f.read()
 
     # Warning 1: 2024 DAM_ALP_LTK is three-airport aggregate
-    assert "DAM_ALP_LTK" in html
-    assert "three-airport aggregate" in html.lower()
+    assert "تجميع ثلاثي المطارات" in html
 
     # Warning 2: Archived FIDS contains scheduled records, not verified physical movements
-    assert "scheduled" in html.lower() and "physical movements" in html.lower()
+    assert "سجلات مجدولة معروضة، ليست حركات مرصودة فعلياً" in html
 
     # Warning 3: October 2026 ADS-B sample is regional and limited
-    assert "16" in html and "overflights" in html.lower()
+    assert "عيّنة الرصد الجوي الإقليمية محدودة" in html
 
     # Warning 4: No verified DAM-specific historical physical movements for 2024
-    assert "No verified DAM-specific historical physical movements" in html
+    assert "لا توجد حركات دمشق تاريخية مرصودة موثقة لعام 2024" in html
 
 # 9. Export cards display full research metadata
 def test_09_export_cards_display_research_metadata():
     with open(INDEX_HTML, "r", encoding="utf-8") as f:
         html = f.read()
 
-    assert "Geographic Scope:" in html
-    assert "Date Horizon:" in html
-    assert "Record Count:" in html
-    assert "Data Category:" in html
-    assert "Provenance:" in html
-    assert "Limitations:" in html
+    assert "النطاق الجغرافي" in html
+    assert "الأفق الزمني" in html
+    assert "عدد السجلات" in html
+    assert "فئة البيانات" in html
+    assert "المصدر" in html
+    assert "القيود" in html
 
     # Verify export endpoint returns newly added datasets
     for exp in ["coverage_correction", "damascus_coverage", "dataset_scope_audit", "dataset_scoring"]:

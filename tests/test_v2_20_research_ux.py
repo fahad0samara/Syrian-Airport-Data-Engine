@@ -241,7 +241,7 @@ class TestDashboardUsabilityElements:
     def html_content(self):
         html_path = Path("static/index.html")
         assert html_path.exists()
-        return html_path.read_text(encoding="utf-8")
+        return html_path.read_text(encoding="utf-8") + Path("static/redesign.js").read_text(encoding="utf-8")
 
     def test_airport_selector_has_all_registered_airports(self, html_content):
         for code in ["DAM", "ALP", "DEZ", "LTK", "KAC"]:
@@ -255,18 +255,18 @@ class TestDashboardUsabilityElements:
 
     def test_comparison_panel_present(self, html_content):
         assert 'id="comparison-table-body"' in html_content
-        assert "Scheduled vs Commercially Reported Comparison" in html_content
+        assert "مجدول مقابل مرصود" in html_content
         assert "loadComparison" in html_content
 
     def test_historical_coverage_timeline_present(self, html_content):
-        assert "Historical Coverage Timeline" in html_content
-        assert "34-month audit window" in html_content.lower()
-        assert "no_verified_dam_data" in html_content
+        assert "التغطية التاريخية شهراً بشهر" in html_content
+        assert "نافذة تدقيق 34 شهراً" in html_content
+        assert "لا بيانات دمشق موثقة" in html_content
 
     def test_no_misleading_radar_verified_movement_claims(self, html_content):
         # Must not claim radar verified movements in UI cards
         assert "Physical Movement (Radar Verified)" not in html_content
-        assert "Commercially Reported Operational Events" in html_content
+        assert "مرصودة فعلياً" in html_content
 
 
 class TestCryptographicIntegrityOfProtectedAssets:

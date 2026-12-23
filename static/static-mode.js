@@ -63,11 +63,12 @@
       return true;
     });
     var limit = parseInt(params.get('limit') || '50', 10);
-    var page = rows.slice(0, limit);
+    var offset = parseInt(params.get('offset') || '0', 10);
+    var page = rows.slice(offset, offset + limit);
     return {
       airport_filter: params.get('airport_id') || 'all_syrian_airports',
       total: rows.length, total_matching: rows.length,
-      limit: limit, offset: 0, flights: page, data: page
+      limit: limit, offset: offset, flights: page, data: page
     };
   }
 

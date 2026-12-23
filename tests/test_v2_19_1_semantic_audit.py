@@ -182,8 +182,8 @@ def test_07_historical_coverage_wording_means_data_gap_not_closure():
     with open(index_path, "r", encoding="utf-8") as f:
         html = f.read()
 
-    assert "no_verified_dam_data" in html
-    assert "NEVER implies zero flights operated or airport closure" in html
+    assert "لا بيانات دمشق موثقة" in html
+    assert "لا تعني أبداً صفر رحلات ولا إغلاق مطار" in html
 
 # 8. Verify Disjointness of Scheduled vs Verified Movement Endpoints
 def test_08_verified_vs_scheduled_disjointness():
