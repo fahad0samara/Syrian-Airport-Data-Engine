@@ -116,3 +116,20 @@ def test_run_end_to_end_with_fake_fetch(tmp_path):
     summary2 = backfill.run(tmp_path, db, dry_run=False, fetch=fake_fetch)
     assert summary2["db_inserted"] == 0
     assert summary2["airports"]["DAM"]["raw_file_added"] == 0
+
+
+def test_daily_workflow_runs_backfill_after_restore_before_refresh():
+    """The documented daily workflow must apply the backfill to the
+    restored operational DB before daily_refresh publishes, and a
+    Wayback outage must not block the daily capture. --raw-dir alone
+    would be wiped by the live GACA fetch overwriting rolling raw."""
+    workflow = (ROOT / "docs/workflows/daily-refresh.yml").read_text(
+        encoding="utf-8")
+    restore = workflow.index("scripts/data_state.py restore")
+    backfill_step = workflow.index("scripts/backfill_nov_dec.py")
+    refresh = workflow.index("scripts/daily_refresh.py")
+    assert restore < backfill_step < refresh
+    assert "--raw-dir data/raw --db data/damascus_airport.db" in workflow
+    step_block = workflow[workflow.index(
+        "Backfill Nov-Dec 2026 gap"):refresh]
+    assert "continue-on-error: true" in step_block
