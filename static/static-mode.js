@@ -1,0 +1,130 @@
+// Static (GitHub Pages) mode for the dashboard.
+//
+// Inert on the live FastAPI server: it only activates when the export
+// script injects `window.STATIC_MODE = true` (plus STATIC_META) into the
+// exported copy of index.html. When active, every fetch('/api/...') is
+// translated to a relative JSON file exported at build time, so the page
+// works under a project sub-path such as /Syrian-Airport-Data-Engine/
+// with no live API. Query strings are versioned with the export stamp so
+// a browser never mixes yesterday's JSON with today's HTML.
+(function () {
+  'use strict';
+  if (!window.STATIC_MODE) return;
+  var meta = window.STATIC_META || {};
+  var version = encodeURIComponent(meta.version || meta.exported_at || 'static');
+  var nativeFetch = window.fetch.bind(window);
+  var flightsCache = null;
+
+  function sanitize(value) {
+    return String(value).replace(/[^A-Za-z0-9._-]+/g, '_');
+  }
+
+  // Must mirror static_relpath() in scripts/export_static_site.py.
+  function staticPath(pathname, params) {
+    var keys = Array.from(params.keys()).sort();
+    var suffix = keys.map(function (k) {
+      return sanitize(k) + '-' + sanitize(params.get(k));
+    }).join('__');
+    return pathname.replace(/^\//, '') + (suffix ? '__' + suffix : '') + '.json';
+  }
+
+  function jsonResponse(payload) {
+    return new Response(JSON.stringify(payload), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  // /api/flights has free-text/date filters, so it is exported once in
+  // full and filtered here, replicating src/api.py get_flights semantics.
+  function filterFlights(all, params) {
+    var evidenceNature = {
+      commercial_status_corroborated: 'physical_movement',
+      scheduled_timetable_display: 'scheduled_service',
+      commercial_partner_listing: 'marketing_codeshare',
+      unverified_claim: 'unverified_movement'
+    };
+    var rows = all.filter(function (f) {
+      if (params.get('airport_id') && f.airport_id !== params.get('airport_id').toUpperCase()) return false;
+      if (params.get('start_date') && f.flight_date < params.get('start_date')) return false;
+      if (params.get('end_date') && f.flight_date > params.get('end_date')) return false;
+      if (params.get('movement_type') && f.movement_type !== params.get('movement_type').toLowerCase()) return false;
+      if (params.get('status') && f.flight_status !== params.get('status').toLowerCase()) return false;
+      if (params.get('record_nature') && f.record_nature !== params.get('record_nature').toLowerCase()) return false;
+      var el = params.get('evidence_level');
+      if (el && evidenceNature[el] && f.record_nature !== evidenceNature[el]) return false;
+      var airline = params.get('airline');
+      if (airline) {
+        var name = String(f.airline_name || '').toLowerCase();
+        if (name.indexOf(airline.toLowerCase()) === -1 &&
+            f.airline_iata !== airline.toUpperCase() &&
+            f.airline_icao !== airline.toUpperCase()) return false;
+      }
+      return true;
+    });
+    var limit = parseInt(params.get('limit') || '50', 10);
+    var page = rows.slice(0, limit);
+    return {
+      airport_filter: params.get('airport_id') || 'all_syrian_airports',
+      total: rows.length, total_matching: rows.length,
+      limit: limit, offset: 0, flights: page, data: page
+    };
+  }
+
+  window.fetch = function (input, init) {
+    var url = typeof input === 'string' ? input : input.url;
+    var parsed;
+    try { parsed = new URL(url, window.location.href); } catch (e) { return nativeFetch(input, init); }
+    if (parsed.pathname.indexOf('/api/') === -1) return nativeFetch(input, init);
+    var apiPath = parsed.pathname.slice(parsed.pathname.indexOf('/api/'));
+    if (apiPath === '/api/flights') {
+      if (!flightsCache) {
+        flightsCache = nativeFetch('api/flights-all.json?v=' + version)
+          .then(function (r) { return r.json(); })
+          .then(function (d) { return d.flights; });
+      }
+      return flightsCache.then(function (all) {
+        return jsonResponse(filterFlights(all, parsed.searchParams));
+      });
+    }
+    // Archived-FIDS analytics are exported for the dashboard's default
+    // date range per direction; free date/airline filters cannot be
+    // recomputed statically, so they are dropped (inputs are disabled
+    // below and the banner says so) rather than silently faked.
+    if (apiPath.indexOf('/api/archived-fids/') === 0 &&
+        apiPath !== '/api/archived-fids/duplicate-candidates') {
+      var kept = new URLSearchParams();
+      ['start_date', 'end_date', 'direction'].forEach(function (k) {
+        if (parsed.searchParams.get(k)) kept.set(k, parsed.searchParams.get(k));
+      });
+      if (!kept.get('start_date')) kept.set('start_date', '2026-07-05');
+      if (!kept.get('end_date')) kept.set('end_date', '2026-09-09');
+      return nativeFetch(staticPath(apiPath, kept) + '?v=' + version);
+    }
+    return nativeFetch(staticPath(apiPath, parsed.searchParams) + '?v=' + version);
+  };
+
+  function showBanner() {
+    var banner = document.createElement('div');
+    banner.setAttribute('role', 'note');
+    banner.style.cssText = 'background:#FFF4D6;border:1px solid #E3C878;color:#5C4A12;' +
+      'padding:10px 16px;margin:12px;border-radius:8px;font-size:14px;text-align:center';
+    var asOf = meta.data_as_of || meta.exported_at || '';
+    banner.textContent = 'نسخة ثابتة تُحدَّث يومياً — البيانات حتى ' + asOf +
+      '. ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة، وتصدير CSV/JSON عند الطلب ووثائق /docs غير متاحة هنا.';
+    document.body.insertBefore(banner, document.body.firstChild);
+    ['fids-start-date', 'fids-end-date', 'fids-airline'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) { el.disabled = true; el.title = 'غير متاح في النسخة الثابتة — النطاق الافتراضي فقط'; }
+    });
+    document.querySelectorAll('button').forEach(function (b) {
+      if (/downloadFids/.test(b.getAttribute('onclick') || '')) {
+        b.disabled = true;
+        b.title = 'التصدير عند الطلب غير متاح في النسخة الثابتة';
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', showBanner);
+  } else { showBanner(); }
+})();
