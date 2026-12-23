@@ -53,7 +53,6 @@ def no_save(monkeypatch):
         fetch_module, "save_payload",
         lambda filename, data: saved.append(filename),
     )
-    monkeypatch.setattr(fetch_module, "AVIATIONSTACK_KEY", "")
     monkeypatch.setattr(
         fetch_module, "save_html_snapshot", lambda html, airport: None)
     return saved
@@ -74,10 +73,12 @@ def test_fetch_all_counts_every_failure(monkeypatch, no_save):
 
     summary = fetch_module.fetch_all()
 
-    # 4 official portals + 5 Flightradar24 airports; AviationStack skipped.
+    # 4 official portals + 5 Flightradar24 airports. AviationStack is
+    # not queried by fetch_all at all (ingestion pipeline only), so
+    # nothing is skipped here.
     assert summary["sources_failed"] == 9
     assert summary["sources_succeeded"] == 0
-    assert summary["sources_skipped"] == 1
+    assert summary["sources_skipped"] == 0
     assert len(summary["failures"]) == 9
     assert {f["source"] for f in summary["failures"]} >= {
         "gaca_fr24_dam", "flightradar24_dam", "flightradar24_dez",
@@ -124,11 +125,16 @@ def test_fetch_all_fr24_empty_is_not_failure_but_page_error_is(monkeypatch, no_s
     assert summary["sources_empty"] == 8
 
 
-def test_fetch_all_aviationstack_failures_counted(monkeypatch, no_save):
-    monkeypatch.setattr(fetch_module, "AVIATIONSTACK_KEY", "test-key")
+def test_fetch_all_never_queries_aviationstack(monkeypatch, no_save):
+    """Quota guard: fetch_all must not re-ask AviationStack questions.
+
+    The ingestion pipeline is the sole AviationStack querier (one
+    request per airport/direction); a second fetch here previously
+    burned 12 requests per run for 10 answers.
+    """
+    seen_urls = []
     def handler(url):
-        if "aviationstack" in url:
-            raise urllib.error.URLError("quota")
+        seen_urls.append(url)
         if "flightradar24" in url:
             return _FakeResponse({"result": {"response": {"airport": {
                 "pluginData": {"schedule": {
@@ -145,9 +151,9 @@ def test_fetch_all_aviationstack_failures_counted(monkeypatch, no_save):
 
     summary = fetch_module.fetch_all()
 
-    # 5 airports x 2 directions, all failing, none skipped.
-    assert summary["sources_failed"] == 10
+    assert not any("aviationstack" in url for url in seen_urls)
     assert summary["sources_skipped"] == 0
+    assert summary["sources_failed"] == 0
     # 5 FR24 airports with data; 4 portals empty (200, 0 flights).
     assert summary["sources_succeeded"] == 5
     assert summary["sources_empty"] == 4
@@ -236,9 +242,14 @@ def test_ingestion_counts_skipped_separately(monkeypatch):
             return {"status": "EMPTY", "records_fetched": 0}
 
     class FakeAviationStack:
+        api_key = ""
+        supported_airports = ["DAM", "ALP"]
+
+        def capture_decision(self):
+            return {"capture": True, "slot": "morning", "reason": "test"}
+
         def fetch_airport_flights(self, aid):
-            return {"status": "SKIPPED", "records_fetched": 0,
-                    "error": "AVIATIONSTACK_KEY not configured"}
+            raise AssertionError("must not query AviationStack without a key")
 
     monkeypatch.setattr(ingestion_module, "Flightradar24Adapter", FakeFR24)
     monkeypatch.setattr(ingestion_module, "AviationStackAdapter", FakeAviationStack)
@@ -246,9 +257,106 @@ def test_ingestion_counts_skipped_separately(monkeypatch):
 
     summary = ingestion_module.run_ingestion_pipeline(airports=[])
 
+    # Skipped exactly once for the whole source, not once per airport.
     assert summary["sources_skipped"] == 1
     assert summary["sources_failed"] == 0
     assert summary["sources_empty"] == 5
+
+
+def test_ingestion_queries_aviationstack_once_per_airport_direction(monkeypatch):
+    """Morning capture day with a key: DAM+ALP only (4 requests),
+    each direction counted as a source unit."""
+    class FakeFR24:
+        def fetch_airport_movements(self, aid):
+            return {"status": "EMPTY", "records_fetched": 0}
+
+    queried = []
+
+    class FakeAviationStack:
+        api_key = "test-key"
+        supported_airports = ["DAM", "ALP"]
+
+        def capture_decision(self):
+            return {"capture": True, "slot": "morning", "reason": "test"}
+
+        def fetch_airport_flights(self, aid):
+            queried.append(aid)
+            return {
+                "status": "SUCCESS",
+                "airport_id": aid,
+                "records_fetched": 3,
+                "directions": [
+                    {"direction": "departures", "airport_id": aid,
+                     "status": "SUCCESS", "records_fetched": 3, "error": None},
+                    {"direction": "arrivals", "airport_id": aid,
+                     "status": "EMPTY", "records_fetched": 0, "error": None},
+                ],
+                "error": None,
+            }
+
+    monkeypatch.setattr(ingestion_module, "Flightradar24Adapter", FakeFR24)
+    monkeypatch.setattr(ingestion_module, "AviationStackAdapter", FakeAviationStack)
+    monkeypatch.setattr(ingestion_module, "get_restricted_sources", lambda: [])
+
+    summary = ingestion_module.run_ingestion_pipeline(airports=[])
+
+    assert queried == ["DAM", "ALP"]
+    # 2 departure units succeeded; 5 FR24 + 2 arrival units empty.
+    assert summary["sources_succeeded"] == 2
+    assert summary["sources_empty"] == 7
+    assert summary["sources_skipped"] == 0
+    assert summary["sources_failed"] == 0
+    assert summary["total_records_fetched"] == 6
+    avs_runs = [r for r in summary["runs"] if r["adapter"] == "aviationstack_live"]
+    assert len(avs_runs) == 4
+
+
+def test_aviationstack_adapter_counts_each_direction(monkeypatch):
+    """Adapter: 2 requests per airport; partial failure stays visible;
+    a 200-with-error-object is FAILED, never EMPTY."""
+    from src.adapters.aviationstack import AviationStackAdapter
+
+    adapter = AviationStackAdapter()
+    adapter.api_key = "test-key"
+    saved = []
+    monkeypatch.setattr(
+        adapter, "save_raw_payload",
+        lambda **kwargs: saved.append(kwargs["filename"]))
+    monkeypatch.setattr(adapter, "record_failure", lambda *a, **k: None)
+
+    responses = iter([
+        (200, json.dumps({"data": [{"flight": 1}, {"flight": 2}]}).encode(), None),
+        (429, None, "HTTP 429: Too Many Requests"),
+    ])
+    urls = []
+    def fake_fetch(url, timeout=15, max_retries=2):
+        urls.append(url)
+        return next(responses)
+    monkeypatch.setattr(adapter, "fetch_with_retry", fake_fetch)
+
+    res = adapter.fetch_airport_flights("DAM")
+
+    assert len(urls) == 2
+    assert "dep_iata=DAM" in urls[0] and "arr_iata=DAM" in urls[1]
+    assert res["status"] == "SUCCESS"  # aggregate: one direction delivered
+    assert res["records_fetched"] == 2
+    assert [d["status"] for d in res["directions"]] == ["SUCCESS", "FAILED"]
+    assert saved == ["aviationstack_dam_departures_raw.json"]
+
+    # 200 with an API error object: FAILED, raw file untouched.
+    saved.clear()
+    responses = iter([
+        (200, json.dumps({"error": {"code": 101,
+                                     "message": "invalid access key"}}).encode(), None),
+        (200, json.dumps({"data": []}).encode(), None),
+    ])
+    monkeypatch.setattr(adapter, "fetch_with_retry",
+                        lambda url, timeout=15, max_retries=2: next(responses))
+    res = adapter.fetch_airport_flights("ALP")
+    assert [d["status"] for d in res["directions"]] == ["FAILED", "EMPTY"]
+    assert res["status"] == "FAILED"
+    assert "invalid access key" in res["error"]
+    assert saved == ["aviationstack_alp_arrivals_raw.json"]
 
 
 # --- adapter audit-log failures are logged, not swallowed -----------------
@@ -267,6 +375,81 @@ def test_record_failure_logs_when_audit_write_fails(monkeypatch, caplog):
     with caplog.at_level(logging.ERROR, logger="src.adapters.base"):
         adapter.record_failure("DAM", "upstream down")
     assert "Failed to record ingestion failure" in caplog.text
+
+
+def test_ingestion_evening_skips_aviationstack_for_quota(monkeypatch):
+    """Evening run: SKIPPED once with quota reason, no query, no failure."""
+    class FakeFR24:
+        def fetch_airport_movements(self, aid):
+            return {"status": "EMPTY", "records_fetched": 0}
+
+    class FakeAviationStack:
+        api_key = "test-key"
+        supported_airports = ["DAM", "ALP"]
+
+        def capture_decision(self):
+            return {"capture": False, "slot": "evening",
+                    "reason": "quota: evening capture does not query AviationStack"}
+
+        def fetch_airport_flights(self, aid):
+            raise AssertionError("evening run must not query AviationStack")
+
+    monkeypatch.setattr(ingestion_module, "Flightradar24Adapter", FakeFR24)
+    monkeypatch.setattr(ingestion_module, "AviationStackAdapter", FakeAviationStack)
+    monkeypatch.setattr(ingestion_module, "get_restricted_sources", lambda: [])
+
+    summary = ingestion_module.run_ingestion_pipeline(airports=[])
+
+    assert summary["sources_skipped"] == 1
+    assert summary["sources_failed"] == 0
+    avs = [r for r in summary["runs"] if r["adapter"] == "aviationstack_live"]
+    assert len(avs) == 1 and avs[0]["status"] == "SKIPPED"
+    assert "quota" in avs[0]["error"] and avs[0]["capture_slot"] == "evening"
+
+
+def test_aviationstack_quota_calendar_fits_free_tier():
+    """4 requests/capture x 24 capture days = 96 <= 100/month, every
+    month length; capture days include the 1st and the last day."""
+    from src.adapters.aviationstack import AviationStackAdapter
+
+    assert AviationStackAdapter.CAPTURE_AIRPORTS == ["DAM", "ALP"]
+    assert AviationStackAdapter.MONTHLY_REQUEST_BUDGET == 96
+    for days_in_month in (28, 29, 30, 31):
+        capture = [d for d in range(1, days_in_month + 1)
+                   if AviationStackAdapter.is_quota_capture_day(d, days_in_month)]
+        assert len(capture) == 24
+        assert capture[0] == 1 and capture[-1] == days_in_month
+
+
+def test_aviationstack_capture_decision_slots():
+    from datetime import datetime, timezone
+    from src.adapters.aviationstack import AviationStackAdapter
+
+    morning = datetime(2026, 12, 23, 3, 17, tzinfo=timezone.utc)
+    evening = datetime(2026, 12, 23, 15, 17, tzinfo=timezone.utc)
+    # 2026-12-23 is a capture day (24 of 31 spread evenly).
+    assert AviationStackAdapter.capture_decision(morning, {})["capture"] is True
+    dec = AviationStackAdapter.capture_decision(evening, {})
+    assert dec["capture"] is False and "quota" in dec["reason"]
+    # Explicit slot env overrides the clock.
+    assert AviationStackAdapter.capture_decision(
+        morning, {"AVIATIONSTACK_CAPTURE_SLOT": "evening"})["capture"] is False
+    # Non-capture morning (2026-12-24) skips for quota.
+    dec = AviationStackAdapter.capture_decision(
+        datetime(2026, 12, 24, 3, 17, tzinfo=timezone.utc), {})
+    assert dec["capture"] is False and "quota" in dec["reason"]
+    # Forced manual capture overrides slot and calendar.
+    assert AviationStackAdapter.capture_decision(
+        evening, {"AVIATIONSTACK_FORCE_CAPTURE": "1"})["capture"] is True
+
+
+def test_aviationstack_adapter_refuses_out_of_scope_airport():
+    from src.adapters.aviationstack import AviationStackAdapter
+
+    adapter = AviationStackAdapter()
+    adapter.api_key = "test-key"
+    res = adapter.fetch_airport_flights("LTK")
+    assert res["status"] == "SKIPPED" and "quota" in res["message"]
 
 
 # --- workflow files --------------------------------------------------------
