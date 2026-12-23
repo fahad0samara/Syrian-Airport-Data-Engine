@@ -133,3 +133,126 @@ def test_daily_workflow_runs_backfill_after_restore_before_refresh():
     step_block = workflow[workflow.index(
         "Backfill Nov-Dec 2026 gap"):refresh]
     assert "continue-on-error: true" in step_block
+
+
+def _cdx(rows):
+    return json.dumps([["timestamp", "original", "statuscode"], *rows]).encode()
+
+
+def test_partial_success_skips_failed_snapshot(tmp_path):
+    """One dead capture must not kill the snapshots that succeed."""
+    page = gzip.compress(_page([_flight()]).encode())
+    cdx = _cdx([
+        ["20261206220000", "https://gaca.gov.sy/ar/airports/dam", "200"],
+        ["20261207220000", "https://gaca.gov.sy/ar/airports/dam", "200"],
+    ])
+
+    def fake_fetch(url):
+        if "cdx" in url:
+            return cdx if "airports%2Fdam" in url else b"[]"
+        if "20261206220000" in url:
+            raise RuntimeError("fetch failed: Connection refused")
+        return page
+
+    summary = backfill.run(tmp_path, None, dry_run=False, fetch=fake_fetch)
+    assert summary["ok"] is True and summary["partial"] is True
+    assert summary["snapshots_discovered"] == 2
+    assert summary["snapshots_accepted"] == 1
+    assert summary["snapshots_failed"] == 1
+    assert summary["snapshot_failures"][0]["timestamp"] == "20261206220000"
+    assert "Connection refused" in summary["snapshot_failures"][0]["error"]
+    assert summary["total_events"] == 1
+    raw = json.loads((tmp_path / "gaca_fr24_dam_flights_raw.json").read_text())
+    assert len(raw["flights"]) == 1
+    manifest = json.loads(
+        (tmp_path / "backfill_wayback_gaca" / "manifest.json").read_text())
+    errors = [m for m in manifest if m.get("error")]
+    assert len(errors) == 1 and errors[0]["accepted"] is False
+
+
+def test_all_snapshots_failed_raises_with_summary(tmp_path):
+    """Total Wayback outage stays a visible failure, not a silent zero."""
+    import pytest
+    cdx = _cdx([["20261207220000",
+                 "https://gaca.gov.sy/ar/airports/dam", "200"]])
+
+    def fake_fetch(url):
+        if "cdx" in url:
+            return cdx if "airports%2Fdam" in url else b"[]"
+        raise RuntimeError("fetch failed: SSL timeout")
+
+    with pytest.raises(backfill.BackfillError) as exc:
+        backfill.run(tmp_path, None, dry_run=False, fetch=fake_fetch)
+    summary = exc.value.summary
+    assert summary["ok"] is False
+    assert summary["snapshots_accepted"] == 0
+    assert summary["snapshots_failed"] == 1
+    assert summary["total_events"] == 0
+    assert not (tmp_path / "gaca_fr24_dam_flights_raw.json").exists()
+    manifest = json.loads(
+        (tmp_path / "backfill_wayback_gaca" / "manifest.json").read_text())
+    assert manifest[0]["error"].endswith("SSL timeout")
+
+
+def test_cdx_discovery_failure_is_partial_not_fatal(tmp_path):
+    """A dead CDX query for one airport/language is skipped+recorded."""
+    page = gzip.compress(_page([_flight()]).encode())
+    cdx = _cdx([["20261207220000",
+                 "https://gaca.gov.sy/ar/airports/dam", "200"]])
+
+    def fake_fetch(url):
+        if "cdx" in url:
+            if "airports%2Falp" in url:
+                raise RuntimeError("CDX connection refused")
+            return cdx if "airports%2Fdam" in url else b"[]"
+        return page
+
+    summary = backfill.run(tmp_path, None, dry_run=False, fetch=fake_fetch)
+    assert summary["ok"] is True and summary["partial"] is True
+    assert summary["snapshots_accepted"] == 1
+    assert summary["total_events"] == 1
+    assert {f["airport"] for f in summary["discovery_failures"]} == {"ALP"}
+    assert len(summary["discovery_failures"]) == 2  # ar + en
+
+
+def test_fetch_retries_with_exponential_backoff(monkeypatch):
+    """Longer timeout, more retries, exponential backoff, no last sleep."""
+    calls, sleeps = [], []
+
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return b"ok"
+
+    def flaky(req, timeout=None):
+        calls.append(timeout)
+        if len(calls) < 4:
+            raise ConnectionResetError("dropped")
+        return _Resp()
+
+    monkeypatch.setattr(backfill.urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(backfill.time, "sleep", sleeps.append)
+    assert backfill._fetch("https://web.archive.org/x") == b"ok"
+    assert calls == [backfill.FETCH_TIMEOUT] * 4
+    assert backfill.FETCH_TIMEOUT >= 120
+    assert backfill.FETCH_RETRIES >= 5
+    assert sleeps == [5, 10, 20]
+
+
+def test_fetch_exhausts_retries_without_trailing_sleep(monkeypatch):
+    import pytest
+    sleeps = []
+
+    def dead(req, timeout=None):
+        raise TimeoutError("SSL timeout")
+
+    monkeypatch.setattr(backfill.urllib.request, "urlopen", dead)
+    monkeypatch.setattr(backfill.time, "sleep", sleeps.append)
+    with pytest.raises(RuntimeError, match="SSL timeout"):
+        backfill._fetch("https://web.archive.org/x", retries=3)
+    assert sleeps == [5, 10]

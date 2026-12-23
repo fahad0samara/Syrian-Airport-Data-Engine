@@ -65,9 +65,25 @@ GAP_START = "2026-11-01"
 GAP_END = "2026-12-20"
 USER_AGENT = "Mozilla/5.0 (Syrian-Airport-Data-Engine backfill research)"
 CDX_URL = "https://web.archive.org/cdx/search/cdx"
+# Wayback from GitHub Actions has failed with SSL timeouts and
+# connection refusals; be patient per request, but isolate failures
+# per snapshot so one dead capture cannot kill the whole backfill.
+FETCH_TIMEOUT = 120
+FETCH_RETRIES = 5
+FETCH_BACKOFF_BASE = 5
+FETCH_BACKOFF_CAP = 60
 
 
-def _fetch(url: str, timeout: int = 60, retries: int = 3) -> bytes:
+class BackfillError(RuntimeError):
+    """All snapshots failed; carries the summary for honest reporting."""
+
+    def __init__(self, message: str, summary: Dict[str, Any]):
+        super().__init__(message)
+        self.summary = summary
+
+
+def _fetch(url: str, timeout: int = FETCH_TIMEOUT,
+           retries: int = FETCH_RETRIES) -> bytes:
     last: Optional[Exception] = None
     for attempt in range(retries):
         try:
@@ -76,14 +92,26 @@ def _fetch(url: str, timeout: int = 60, retries: int = 3) -> bytes:
                 return resp.read()
         except Exception as ex:  # Wayback drops connections intermittently
             last = ex
-            time.sleep(4 * (attempt + 1))
+            if attempt < retries - 1:
+                delay = min(FETCH_BACKOFF_CAP,
+                            FETCH_BACKOFF_BASE * (2 ** attempt))
+                print(f"fetch attempt {attempt + 1}/{retries} failed "
+                      f"({ex}); retrying in {delay}s: {url}",
+                      file=sys.stderr)
+                time.sleep(delay)
     raise RuntimeError(f"fetch failed after {retries} tries: {url}: {last}")
 
 
 def discover_snapshots(
-    gap_start: str = GAP_START, gap_end: str = GAP_END, fetch=_fetch
+    gap_start: str = GAP_START, gap_end: str = GAP_END, fetch=_fetch,
+    failures: Optional[List[Dict[str, str]]] = None,
 ) -> List[Dict[str, str]]:
-    """CDX-discover GACA airport-page snapshots inside the gap."""
+    """CDX-discover GACA airport-page snapshots inside the gap.
+
+    A failed CDX query (one airport/language) is recorded in
+    ``failures`` and skipped, never fatal by itself; the caller
+    decides whether what remains is enough.
+    """
     found: Dict[Tuple[str, str], Dict[str, str]] = {}
     for airport, slug in sorted(GACA_AIRPORT_SLUGS.items()):
         for lang in ("ar", "en"):
@@ -96,7 +124,16 @@ def discover_snapshots(
                 "fl": "timestamp,original,statuscode",
                 "filter": "statuscode:200",
             })
-            rows = json.loads(fetch(f"{CDX_URL}?{query}").decode("utf-8"))
+            try:
+                rows = json.loads(fetch(f"{CDX_URL}?{query}").decode("utf-8"))
+            except Exception as ex:
+                if failures is not None:
+                    failures.append({"airport": airport, "lang": lang,
+                                     "stage": "cdx_discovery",
+                                     "error": str(ex)})
+                print(f"CDX discovery failed for {airport}/{lang}, "
+                      f"skipping: {ex}", file=sys.stderr)
+                continue
             for ts, orig, _status in rows[1:]:
                 # www/non-www captures seconds apart are the same board.
                 key = (airport, ts[:12])  # minute precision
@@ -191,22 +228,38 @@ def upsert_events(db_path: Path, events: List[Dict[str, Any]]) -> int:
 
 def run(raw_dir: Path, db_path: Optional[Path], dry_run: bool,
         fetch=_fetch) -> Dict[str, Any]:
-    snapshots = discover_snapshots(fetch=fetch)
+    """Backfill with per-snapshot partial success.
+
+    Each snapshot is fetched/parsed in isolation: a failure is
+    recorded in the manifest and summary and skipped, while every
+    snapshot that did succeed is merged and inserted. Only when
+    *no* snapshot was accepted does this raise BackfillError, so a
+    total Wayback outage stays a visible failure, not a silent
+    zero.
+    """
+    discovery_failures: List[Dict[str, str]] = []
+    snapshots = discover_snapshots(fetch=fetch, failures=discovery_failures)
     archive_dir = raw_dir / "backfill_wayback_gaca"
     manifest: List[Dict[str, Any]] = []
     per_airport: Dict[str, List[Dict[str, Any]]] = {}
     fetched_at = datetime.now(timezone.utc).isoformat()
+    fetched = accepted = failed = rejected_out_of_gap = 0
 
     for snap in snapshots:
         airport, ts = snap["airport"], snap["timestamp"]
         url = f"https://web.archive.org/web/{ts}id_/{snap['original']}"
-        raw = fetch(url)
-        html = parse_snapshot_html(raw)
         try:
+            raw = fetch(url)
+            html = parse_snapshot_html(raw)
             meta, flights = snapshot_flights(airport, html, snap["original"])
         except Exception as ex:
-            manifest.append({**snap, "url": url, "error": str(ex)})
+            failed += 1
+            manifest.append({**snap, "url": url, "accepted": False,
+                             "error": str(ex)})
+            print(f"snapshot {airport} {ts} failed, skipping: {ex}",
+                  file=sys.stderr)
             continue
+        fetched += 1
         # A replay can redirect to a capture outside the gap; the meta
         # local_date is the board's own date and must be in-gap.
         local_date = str(meta.get("local_date") or "")
@@ -220,14 +273,30 @@ def run(raw_dir: Path, db_path: Optional[Path], dry_run: bool,
         }
         manifest.append(entry)
         if not in_gap:
+            rejected_out_of_gap += 1
             continue
+        accepted += 1
         if not dry_run:
             archive_dir.mkdir(parents=True, exist_ok=True)
             (archive_dir / f"gaca_{airport}_{ts}.html.raw").write_bytes(raw)
         per_airport.setdefault(airport, []).extend(flights)
         time.sleep(1)
 
-    summary: Dict[str, Any] = {"snapshots": manifest, "airports": {}}
+    summary: Dict[str, Any] = {
+        "ok": accepted > 0,
+        "partial": bool(failed or discovery_failures),
+        "snapshots_discovered": len(snapshots),
+        "snapshots_fetched": fetched,
+        "snapshots_accepted": accepted,
+        "snapshots_failed": failed,
+        "snapshots_rejected_out_of_gap": rejected_out_of_gap,
+        "discovery_failures": discovery_failures,
+        "snapshot_failures": [
+            {"airport": m["airport"], "timestamp": m["timestamp"],
+             "error": m["error"]}
+            for m in manifest if m.get("error")],
+        "snapshots": manifest, "airports": {},
+    }
     all_events: List[Dict[str, Any]] = []
     for airport, incoming in sorted(per_airport.items()):
         deduped, _ = merge_flights([], incoming)
@@ -265,6 +334,20 @@ def run(raw_dir: Path, db_path: Optional[Path], dry_run: bool,
             json.dumps(manifest, ensure_ascii=False, indent=1),
             encoding="utf-8")
     summary["total_events"] = len(all_events)
+    print(f"backfill summary: discovered={len(snapshots)} "
+          f"fetched={fetched} accepted={accepted} failed={failed} "
+          f"rejected_out_of_gap={rejected_out_of_gap} "
+          f"discovery_failures={len(discovery_failures)} "
+          f"events={len(all_events)}", file=sys.stderr)
+    if accepted == 0:
+        # Nothing was inserted; do not let a total Wayback outage
+        # (or an empty discovery) masquerade as a successful zero.
+        raise BackfillError(
+            f"backfill accepted no snapshots "
+            f"(discovered={len(snapshots)}, fetched={fetched}, "
+            f"failed={failed}, rejected_out_of_gap="
+            f"{rejected_out_of_gap}, discovery_failures="
+            f"{len(discovery_failures)})", summary)
     return summary
 
 
@@ -283,8 +366,16 @@ def main() -> int:
                         help="optional state-DB COPY to upsert events into")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    summary = run(args.raw_dir, args.db, args.dry_run)
+    try:
+        summary = run(args.raw_dir, args.db, args.dry_run)
+    except BackfillError as ex:
+        print(json.dumps(ex.summary, ensure_ascii=False, indent=1))
+        print(f"ERROR: {ex}", file=sys.stderr)
+        return 1
     print(json.dumps(summary, ensure_ascii=False, indent=1))
+    if summary["partial"]:
+        print("WARNING: partial backfill; failed snapshots were "
+              "skipped and recorded above", file=sys.stderr)
     return 0
 
 
