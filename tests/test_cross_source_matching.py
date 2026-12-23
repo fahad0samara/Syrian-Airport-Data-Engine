@@ -16,11 +16,11 @@ def make_test_record(**kwargs) -> Dict[str, Any]:
         "movement_type": kwargs.get("movement_type", "arrival"),
         "airport_iata": kwargs.get("airport_id", "ALP"),
         "airport_icao": f"OS{kwargs.get('airport_id', 'ALP')}",
-        "connected_airport_iata": "JED",
-        "connected_airport_icao": "OEJN",
-        "connected_airport_name": "King Abdulaziz International Airport",
-        "connected_country": "Saudi Arabia",
-        "connected_city": "Jeddah",
+        "connected_airport_iata": kwargs.get("connected_airport_iata", "JED"),
+        "connected_airport_icao": kwargs.get("connected_airport_icao", "OEJN"),
+        "connected_airport_name": kwargs.get("connected_airport_name", "King Abdulaziz International Airport"),
+        "connected_country": kwargs.get("connected_country", "Saudi Arabia"),
+        "connected_city": kwargs.get("connected_city", "Jeddah"),
         "route_type": "international",
         "airline_name": kwargs.get("airline_name", "Flynas"),
         "airline_iata": "XY",
@@ -505,3 +505,168 @@ def test_regression_vf318_airport_and_tail_isolation():
     assert res_reg["can_merge"] is False
     assert res_reg["match_status"] == "CONFLICT_REGISTRATION"
 
+
+# -------------------------------------------------------------------
+# Connected-Airport (Route) Conflict Tests
+# -------------------------------------------------------------------
+
+def test_connected_airport_iata_conflict_rejects_merge():
+    """
+    Same flight number, airport, direction, date and time, but explicitly
+    different destinations (DXB vs SHJ) must never merge: this is the silent
+    identity error the route check exists to prevent.
+    """
+    rec_dxb = make_test_record(
+        event_id="ev_route_dxb",
+        airport_id="DAM",
+        movement_type="departure",
+        flight_number="RB501",
+        connected_airport_iata="DXB",
+        connected_airport_icao="OMDB",
+    )
+    rec_shj = make_test_record(
+        event_id="ev_route_shj",
+        airport_id="DAM",
+        movement_type="departure",
+        flight_number="RB501",
+        connected_airport_iata="SHJ",
+        connected_airport_icao="OMSJ",
+    )
+
+    res = evaluate_cross_source_match(rec_dxb, rec_shj)
+    assert res["can_merge"] is False
+    assert res["match_status"] == "CONFLICT_CONNECTED_AIRPORT"
+    assert "DXB" in res["conflict_reason"]
+    assert "SHJ" in res["conflict_reason"]
+
+    events, audit_log, stats = deduplicate_with_audit([rec_dxb, rec_shj])
+    assert len(events) == 2
+    assert stats["merged_verified_count"] == 0
+    # The rejection is visible in the deduplication audit, not silent.
+    assert len(audit_log) == 1
+    assert audit_log[0]["matching_rule"] == "CONFLICT_CONNECTED_AIRPORT"
+    assert audit_log[0]["resolution_status"] == "CONFLICT_KEPT_SEPARATE"
+
+def test_connected_airport_icao_conflict_rejects_merge_without_iata():
+    """
+    When IATA is absent on both sides, a conflicting connected-airport ICAO
+    code alone is enough to reject the merge.
+    """
+    rec_a = make_test_record(
+        event_id="ev_route_icao_a",
+        airport_id="DAM",
+        movement_type="departure",
+        flight_number="RB501",
+        connected_airport_iata=None,
+        connected_airport_icao="OMDB",
+    )
+    rec_b = make_test_record(
+        event_id="ev_route_icao_b",
+        airport_id="DAM",
+        movement_type="departure",
+        flight_number="RB501",
+        connected_airport_iata="",
+        connected_airport_icao="OMSJ",
+    )
+
+    res = evaluate_cross_source_match(rec_a, rec_b)
+    assert res["can_merge"] is False
+    assert res["match_status"] == "CONFLICT_CONNECTED_AIRPORT"
+    assert "OMDB" in res["conflict_reason"]
+    assert "OMSJ" in res["conflict_reason"]
+
+    events, _, _ = deduplicate_with_audit([rec_a, rec_b])
+    assert len(events) == 2
+
+def test_connected_airport_match_still_merges_after_normalization():
+    """
+    The same connected airport written with different case/whitespace is a
+    match, not a conflict, and merges exactly as before.
+    """
+    rec_a = make_test_record(
+        event_id="ev_route_same_a",
+        airport_id="DAM",
+        movement_type="departure",
+        flight_number="RB501",
+        connected_airport_iata=" dxb ",
+        connected_airport_icao="omdb",
+    )
+    rec_b = make_test_record(
+        event_id="ev_route_same_b",
+        airport_id="DAM",
+        movement_type="departure",
+        flight_number="RB501",
+        connected_airport_iata="DXB",
+        connected_airport_icao="OMDB",
+    )
+
+    res = evaluate_cross_source_match(rec_a, rec_b)
+    assert res["can_merge"] is True
+    assert res["match_status"] == "CONFIRMED_MATCH"
+
+    events, _, stats = deduplicate_with_audit([rec_a, rec_b])
+    assert len(events) == 1
+    assert stats["merged_verified_count"] == 1
+
+def test_connected_airport_missing_on_one_side_does_not_block_merge():
+    """
+    A missing connected-airport code is absence of evidence, not a conflict:
+    it must not block a merge that the other rules confirm.
+    """
+    rec_known = make_test_record(
+        event_id="ev_route_known",
+        airport_id="DAM",
+        movement_type="departure",
+        flight_number="RB501",
+        connected_airport_iata="DXB",
+        connected_airport_icao="OMDB",
+    )
+    rec_unknown = make_test_record(
+        event_id="ev_route_unknown",
+        airport_id="DAM",
+        movement_type="departure",
+        flight_number="RB501",
+        connected_airport_iata=None,
+        connected_airport_icao=None,
+    )
+
+    res = evaluate_cross_source_match(rec_known, rec_unknown)
+    assert res["can_merge"] is True
+    assert res["match_status"] == "CONFIRMED_MATCH"
+
+    events, _, stats = deduplicate_with_audit([rec_known, rec_unknown])
+    assert len(events) == 1
+    assert stats["merged_verified_count"] == 1
+
+def test_connected_airport_cross_field_alias_still_merges():
+    """
+    Regression from the raw data (DN541/DN542, Bucharest): the official
+    portal reports BUH/OTP while Flightradar24 reports OTP/LROP for the
+    same airport. The shared OTP token across fields is positive identity
+    evidence, so the verified merge must be preserved and historical
+    canonical counts must not change.
+    """
+    rec_official = make_test_record(
+        event_id="ev_route_buh",
+        airport_id="DAM",
+        movement_type="arrival",
+        flight_number="DN541",
+        connected_airport_iata="BUH",
+        connected_airport_icao="OTP",
+    )
+    rec_fr24 = make_test_record(
+        event_id="ev_route_otp",
+        airport_id="DAM",
+        movement_type="arrival",
+        flight_number="DN541",
+        connected_airport_iata="OTP",
+        connected_airport_icao="LROP",
+    )
+
+    res = evaluate_cross_source_match(rec_official, rec_fr24)
+    assert res["can_merge"] is True
+    assert res["match_status"] == "CONFIRMED_MATCH"
+
+    events, _, stats = deduplicate_with_audit([rec_official, rec_fr24])
+    assert len(events) == 1
+    assert stats["merged_verified_count"] == 1
