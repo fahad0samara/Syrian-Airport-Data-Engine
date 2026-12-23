@@ -1,0 +1,1243 @@
+{
+  "metadata": {
+    "title": "Canonical connected-airport reference",
+    "generated_by": "scripts/build_airport_reference.py",
+    "retrieved_at": "2026-12-23",
+    "coordinate_source": "OurAirports nightly airports.csv",
+    "coordinate_source_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+    "coordinate_license": "Public domain (OurAirports terms of use: 'All data is released to the Public Domain, and comes with no guarantee of accuracy or fitness for use.')",
+    "airports_csv_sha256": "483b12afa32ba9aea47615fefef0f9250dfdc8a0bd5a53cd3d8256749b0e5204",
+    "countries_csv_sha256": "2a9dbee691125b0cdb8ceb5fe227c48c903f99c488963b8e53e2ab366521c639",
+    "arabic_names": "Project-curated translations (not source data); review status recorded per record.",
+    "syrian_coordinates_note": "Syrian registry coordinates from src/config.py are kept per record as syrian_registry_coordinates; plotted points use OurAirports for one consistent source. Differences are sub-kilometre and documented, not hidden.",
+    "record_count": 34
+  },
+  "airports": [
+    {
+      "airport_key": "ADB",
+      "iata_code": "ADB",
+      "icao_code": "LTBJ",
+      "ourairports_type": "large_airport",
+      "name_en": "Adnan Menderes International Airport",
+      "name_ar": "مطار عدنان مندريس الدولي",
+      "city_en": "Gaziemir",
+      "city_ar": "إزمير",
+      "country_iso2": "TR",
+      "country_en": "Turkey",
+      "country_ar": "تركيا",
+      "latitude": 38.2924,
+      "longitude": 27.157,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "ADB",
+          "LTBJ"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "4533",
+        "source_ident": "LTBJ",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "ALP",
+      "iata_code": "ALP",
+      "icao_code": "OSAP",
+      "ourairports_type": "large_airport",
+      "name_en": "Aleppo International Airport",
+      "name_ar": "مطار حلب الدولي",
+      "city_en": "Aleppo",
+      "city_ar": "حلب",
+      "country_iso2": "SY",
+      "country_en": "Syria",
+      "country_ar": "سوريا",
+      "latitude": 36.181262,
+      "longitude": 37.226869,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": true,
+      "source_code_pairs": [
+        [
+          "ALP",
+          "OSAP"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5302",
+        "source_ident": "OSAP",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      },
+      "syrian_registry_coordinates": {
+        "latitude": 36.1806,
+        "longitude": 37.2242,
+        "metadata_source": "Syrian eAIP & OurAirports"
+      }
+    },
+    {
+      "airport_key": "AMM",
+      "iata_code": "AMM",
+      "icao_code": "OJAI",
+      "ourairports_type": "large_airport",
+      "name_en": "Queen Alia International Airport",
+      "name_ar": "مطار الملكة علياء الدولي",
+      "city_en": "Amman",
+      "city_ar": "عمّان",
+      "country_iso2": "JO",
+      "country_en": "Jordan",
+      "country_ar": "الأردن",
+      "latitude": 31.7226009369,
+      "longitude": 35.9931983948,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "AMM",
+          "OJAI"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5212",
+        "source_ident": "OJAI",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "AMS",
+      "iata_code": "AMS",
+      "icao_code": "EHAM",
+      "ourairports_type": "large_airport",
+      "name_en": "Amsterdam Airport Schiphol",
+      "name_ar": "مطار أمستردام سخيبول",
+      "city_en": "Amsterdam",
+      "city_ar": "أمستردام",
+      "country_iso2": "NL",
+      "country_en": "Netherlands",
+      "country_ar": "هولندا",
+      "latitude": 52.308601,
+      "longitude": 4.76389,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "AMS",
+          "EHAM"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "2513",
+        "source_ident": "EHAM",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "AUH",
+      "iata_code": "AUH",
+      "icao_code": "OMAA",
+      "ourairports_type": "large_airport",
+      "name_en": "Zayed International Airport",
+      "name_ar": "مطار زايد الدولي",
+      "city_en": "Abu Dhabi",
+      "city_ar": "أبوظبي",
+      "country_iso2": "AE",
+      "country_en": "United Arab Emirates",
+      "country_ar": "الإمارات العربية المتحدة",
+      "latitude": 24.440966,
+      "longitude": 54.649237,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "AUH",
+          "OMAA"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5226",
+        "source_ident": "OMAA",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "AYT",
+      "iata_code": "AYT",
+      "icao_code": "LTAI",
+      "ourairports_type": "large_airport",
+      "name_en": "Antalya International Airport",
+      "name_ar": "مطار أنطاليا",
+      "city_en": "Antalya",
+      "city_ar": "أنطاليا",
+      "country_iso2": "TR",
+      "country_en": "Turkey",
+      "country_ar": "تركيا",
+      "latitude": 36.898701,
+      "longitude": 30.800501,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "AYT",
+          "LTAI"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "4515",
+        "source_ident": "LTAI",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "BER",
+      "iata_code": "BER",
+      "icao_code": "EDDB",
+      "ourairports_type": "large_airport",
+      "name_en": "Berlin Brandenburg Airport",
+      "name_ar": "مطار برلين براندنبورغ",
+      "city_en": "Berlin",
+      "city_ar": "برلين",
+      "country_iso2": "DE",
+      "country_en": "Germany",
+      "country_ar": "ألمانيا",
+      "latitude": 52.361738,
+      "longitude": 13.502341,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "BER",
+          "EDDB"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "301881",
+        "source_ident": "EDDB",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "BGW",
+      "iata_code": "BGW",
+      "icao_code": "ORBI",
+      "ourairports_type": "large_airport",
+      "name_en": "Baghdad International Airport / New Al Muthana Air Base",
+      "name_ar": "مطار بغداد الدولي",
+      "city_en": "Baghdad",
+      "city_ar": "بغداد",
+      "country_iso2": "IQ",
+      "country_en": "Iraq",
+      "country_ar": "العراق",
+      "latitude": 33.262501,
+      "longitude": 44.2346,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "BGW",
+          "ORBI"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5289",
+        "source_ident": "ORBI",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "CGN",
+      "iata_code": "CGN",
+      "icao_code": "EDDK",
+      "ourairports_type": "large_airport",
+      "name_en": "Cologne Bonn Airport",
+      "name_ar": "مطار كولونيا بون",
+      "city_en": "Köln (Cologne)",
+      "city_ar": "كولونيا",
+      "country_iso2": "DE",
+      "country_en": "Germany",
+      "country_ar": "ألمانيا",
+      "latitude": 50.865898,
+      "longitude": 7.14274,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "CGN",
+          "EDDK"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "2216",
+        "source_ident": "EDDK",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "CPH",
+      "iata_code": "CPH",
+      "icao_code": "EKCH",
+      "ourairports_type": "large_airport",
+      "name_en": "Copenhagen Kastrup Airport",
+      "name_ar": "مطار كوبنهاغن كاستروب",
+      "city_en": "Copenhagen",
+      "city_ar": "كوبنهاغن",
+      "country_iso2": "DK",
+      "country_en": "Denmark",
+      "country_ar": "الدنمارك",
+      "latitude": 55.617900848389,
+      "longitude": 12.656000137329,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "CPH",
+          "EKCH"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "2542",
+        "source_ident": "EKCH",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "DAM",
+      "iata_code": "DAM",
+      "icao_code": "OSDI",
+      "ourairports_type": "large_airport",
+      "name_en": "Damascus International Airport",
+      "name_ar": "مطار دمشق الدولي",
+      "city_en": "Damascus",
+      "city_ar": "دمشق",
+      "country_iso2": "SY",
+      "country_en": "Syria",
+      "country_ar": "سوريا",
+      "latitude": 33.4114990234375,
+      "longitude": 36.51559829711914,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": true,
+      "source_code_pairs": [
+        [
+          "DAM",
+          "OSDI"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5303",
+        "source_ident": "OSDI",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      },
+      "syrian_registry_coordinates": {
+        "latitude": 33.4115,
+        "longitude": 36.5156,
+        "metadata_source": "Syrian eAIP & OurAirports"
+      }
+    },
+    {
+      "airport_key": "DEZ",
+      "iata_code": "DEZ",
+      "icao_code": "OSDZ",
+      "ourairports_type": "medium_airport",
+      "name_en": "Deir ez-Zor Airport",
+      "name_ar": "مطار دير الزور",
+      "city_en": "Deir ez-Zor",
+      "city_ar": "دير الزور",
+      "country_iso2": "SY",
+      "country_en": "Syria",
+      "country_ar": "سوريا",
+      "latitude": 35.2854,
+      "longitude": 40.175999,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": true,
+      "source_code_pairs": [
+        [
+          "DEZ",
+          "OSDZ"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5304",
+        "source_ident": "OSDZ",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      },
+      "syrian_registry_coordinates": {
+        "latitude": 35.2858,
+        "longitude": 40.1756,
+        "metadata_source": "Syrian eAIP & OurAirports"
+      }
+    },
+    {
+      "airport_key": "DMM",
+      "iata_code": "DMM",
+      "icao_code": "OEDF",
+      "ourairports_type": "large_airport",
+      "name_en": "King Fahd International Airport",
+      "name_ar": "مطار الملك فهد الدولي",
+      "city_en": "Ad Dammam",
+      "city_ar": "الدمام",
+      "country_iso2": "SA",
+      "country_en": "Saudi Arabia",
+      "country_ar": "السعودية",
+      "latitude": 26.4691,
+      "longitude": 49.798209,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "DMM",
+          "OEDF"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5087",
+        "source_ident": "OEDF",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "DOH",
+      "iata_code": "DOH",
+      "icao_code": "OTHH",
+      "ourairports_type": "large_airport",
+      "name_en": "Hamad International Airport",
+      "name_ar": "مطار حمد الدولي",
+      "city_en": "Doha",
+      "city_ar": "الدوحة",
+      "country_iso2": "QA",
+      "country_en": "Qatar",
+      "country_ar": "قطر",
+      "latitude": 25.273056,
+      "longitude": 51.608056,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "DOH",
+          "OTHH"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "44686",
+        "source_ident": "OTHH",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "DUS",
+      "iata_code": "DUS",
+      "icao_code": "EDDL",
+      "ourairports_type": "large_airport",
+      "name_en": "Düsseldorf Airport",
+      "name_ar": "مطار دوسلدورف",
+      "city_en": "Düsseldorf",
+      "city_ar": "دوسلدورف",
+      "country_iso2": "DE",
+      "country_en": "Germany",
+      "country_ar": "ألمانيا",
+      "latitude": 51.289501,
+      "longitude": 6.76678,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "DUS",
+          "EDDL"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "2217",
+        "source_ident": "EDDL",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "DXB",
+      "iata_code": "DXB",
+      "icao_code": "OMDB",
+      "ourairports_type": "large_airport",
+      "name_en": "Dubai International Airport",
+      "name_ar": "مطار دبي الدولي",
+      "city_en": "Dubai",
+      "city_ar": "دبي",
+      "country_iso2": "AE",
+      "country_en": "United Arab Emirates",
+      "country_ar": "الإمارات العربية المتحدة",
+      "latitude": 25.24979,
+      "longitude": 55.370992,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "DXB",
+          "OMDB"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5235",
+        "source_ident": "OMDB",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "EBL",
+      "iata_code": "EBL",
+      "icao_code": "ORER",
+      "ourairports_type": "large_airport",
+      "name_en": "Erbil International Airport",
+      "name_ar": "مطار أربيل الدولي",
+      "city_en": "Arbil",
+      "city_ar": "أربيل",
+      "country_iso2": "IQ",
+      "country_en": "Iraq",
+      "country_ar": "العراق",
+      "latitude": 36.236047,
+      "longitude": 43.946615,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "EBL",
+          "ORER"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5292",
+        "source_ident": "ORER",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "ESB",
+      "iata_code": "ESB",
+      "icao_code": "LTAC",
+      "ourairports_type": "large_airport",
+      "name_en": "Esenboğa International Airport",
+      "name_ar": "مطار أنقرة إيسنبوغا الدولي",
+      "city_en": "Ankara",
+      "city_ar": "أنقرة",
+      "country_iso2": "TR",
+      "country_en": "Turkey",
+      "country_ar": "تركيا",
+      "latitude": 40.128101,
+      "longitude": 32.995098,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "ESB",
+          "LTAC"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "4509",
+        "source_ident": "LTAC",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "EVN",
+      "iata_code": "EVN",
+      "icao_code": "UDYZ",
+      "ourairports_type": "large_airport",
+      "name_en": "Zvartnots International Airport",
+      "name_ar": "مطار زفارتنوتس الدولي",
+      "city_en": "Yerevan",
+      "city_ar": "يريفان",
+      "country_iso2": "AM",
+      "country_en": "Armenia",
+      "country_ar": "أرمينيا",
+      "latitude": 40.148941,
+      "longitude": 44.397887,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "EVN",
+          "UDYZ"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "6446",
+        "source_ident": "UDYZ",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "IST",
+      "iata_code": "IST",
+      "icao_code": "LTFM",
+      "ourairports_type": "large_airport",
+      "name_en": "İstanbul Airport",
+      "name_ar": "مطار إسطنبول",
+      "city_en": "Istanbul",
+      "city_ar": "إسطنبول",
+      "country_iso2": "TR",
+      "country_en": "Turkey",
+      "country_ar": "تركيا",
+      "latitude": 41.274874,
+      "longitude": 28.732136,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "IST",
+          "LTFM"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "317457",
+        "source_ident": "LTFM",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "JED",
+      "iata_code": "JED",
+      "icao_code": "OEJN",
+      "ourairports_type": "large_airport",
+      "name_en": "King Abdulaziz International Airport",
+      "name_ar": "مطار الملك عبد العزيز الدولي",
+      "city_en": "Jeddah",
+      "city_ar": "جدة",
+      "country_iso2": "SA",
+      "country_en": "Saudi Arabia",
+      "country_ar": "السعودية",
+      "latitude": 21.680241,
+      "longitude": 39.157436,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "JED",
+          "OEJN"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5097",
+        "source_ident": "OEJN",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "KAC",
+      "iata_code": "KAC",
+      "icao_code": "OSKL",
+      "ourairports_type": "medium_airport",
+      "name_en": "Qamishli International Airport",
+      "name_ar": "مطار القامشلي",
+      "city_en": "Qamishli",
+      "city_ar": "القامشلي",
+      "country_iso2": "SY",
+      "country_en": "Syria",
+      "country_ar": "سوريا",
+      "latitude": 37.020599,
+      "longitude": 41.191399,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": true,
+      "source_code_pairs": [
+        [
+          "KAC",
+          "OSKL"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5305",
+        "source_ident": "OSKL",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      },
+      "syrian_registry_coordinates": {
+        "latitude": 37.0228,
+        "longitude": 41.1969,
+        "metadata_source": "Syrian eAIP & OurAirports"
+      }
+    },
+    {
+      "airport_key": "KWI",
+      "iata_code": "KWI",
+      "icao_code": "OKKK",
+      "ourairports_type": "large_airport",
+      "name_en": "Kuwait International Airport",
+      "name_ar": "مطار الكويت الدولي",
+      "city_en": "Kuwait City",
+      "city_ar": "مدينة الكويت",
+      "country_iso2": "KW",
+      "country_en": "Kuwait",
+      "country_ar": "الكويت",
+      "latitude": 29.224487,
+      "longitude": 47.969813,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "KWI",
+          "OKKK"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5220",
+        "source_ident": "OKKK",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "LTK",
+      "iata_code": "LTK",
+      "icao_code": "OSLK",
+      "ourairports_type": "medium_airport",
+      "name_en": "Latakia International Airport",
+      "name_ar": "مطار اللاذقية الدولي (باسل الأسد)",
+      "city_en": "Latakia",
+      "city_ar": "اللاذقية",
+      "country_iso2": "SY",
+      "country_en": "Syria",
+      "country_ar": "سوريا",
+      "latitude": 35.4011,
+      "longitude": 35.9487,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": true,
+      "source_code_pairs": [
+        [
+          "LTK",
+          "OSLK"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5306",
+        "source_ident": "OSLK",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      },
+      "syrian_registry_coordinates": {
+        "latitude": 35.4008,
+        "longitude": 35.9486,
+        "metadata_source": "Syrian eAIP & OurAirports"
+      }
+    },
+    {
+      "airport_key": "MCT",
+      "iata_code": "MCT",
+      "icao_code": "OOMS",
+      "ourairports_type": "large_airport",
+      "name_en": "Muscat International Airport",
+      "name_ar": "مطار مسقط الدولي",
+      "city_en": "Muscat/Seeb",
+      "city_ar": "مسقط",
+      "country_iso2": "OM",
+      "country_en": "Oman",
+      "country_ar": "عُمان",
+      "latitude": 23.600218,
+      "longitude": 58.285268,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "MCT",
+          "OOMS"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5242",
+        "source_ident": "OOMS",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "MJI",
+      "iata_code": "MJI",
+      "icao_code": "HLLM",
+      "ourairports_type": "large_airport",
+      "name_en": "Mitiga International Airport",
+      "name_ar": "مطار معيتيقة الدولي",
+      "city_en": "Tripoli",
+      "city_ar": "طرابلس",
+      "country_iso2": "LY",
+      "country_en": "Libya",
+      "country_ar": "ليبيا",
+      "latitude": 32.89177,
+      "longitude": 13.287878,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "MJI",
+          "HLLM"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "3224",
+        "source_ident": "HLLM",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "OTP",
+      "iata_code": "OTP",
+      "icao_code": "LROP",
+      "ourairports_type": "large_airport",
+      "name_en": "Bucharest Henri Coandă International Airport",
+      "name_ar": "مطار بوخارست هنري كواندا الدولي",
+      "city_en": "Otopeni",
+      "city_ar": "بوخارست",
+      "country_iso2": "RO",
+      "country_en": "Romania",
+      "country_ar": "رومانيا",
+      "latitude": 44.571792,
+      "longitude": 26.103285,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "BUH",
+          "OTP"
+        ],
+        [
+          "OTP",
+          "LROP"
+        ]
+      ],
+      "aliases": [
+        "BUH"
+      ],
+      "identity_notes": "Official Damascus board reported BUH (Bucharest city code) with ICAO field OTP and name 'Aurel Vlaicu' (BBU/LRBS). The same Dan Air service is reported from Aleppo as OTP/LROP (Henri Coanda). Resolved to OTP/LROP; Aurel Vlaicu is not plotted. Owner may revise this identity decision.",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "4482",
+        "source_ident": "LROP",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "PMS",
+      "iata_code": "PMS",
+      "icao_code": "OSPR",
+      "ourairports_type": "medium_airport",
+      "name_en": "Palmyra Airport",
+      "name_ar": "مطار تدمر",
+      "city_en": "Tadmur",
+      "city_ar": "تدمر",
+      "country_iso2": "SY",
+      "country_en": "Syria",
+      "country_ar": "سوريا",
+      "latitude": 34.5574,
+      "longitude": 38.316898,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": true,
+      "source_code_pairs": [
+        [
+          "PMS",
+          "OSPM"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "ICAO discrepancy: project registry uses OSPM, OurAirports publishes OSPR. Coordinates are OurAirports; owner to confirm the authoritative ICAO code.",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5307",
+        "source_ident": "OSPR",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      },
+      "syrian_registry_coordinates": {
+        "latitude": 34.5572,
+        "longitude": 38.3172,
+        "metadata_source": "Syrian eAIP & OurAirports"
+      }
+    },
+    {
+      "airport_key": "RUH",
+      "iata_code": "RUH",
+      "icao_code": "OERK",
+      "ourairports_type": "large_airport",
+      "name_en": "King Khalid International Airport",
+      "name_ar": "مطار الملك خالد الدولي",
+      "city_en": "Riyadh",
+      "city_ar": "الرياض",
+      "country_iso2": "SA",
+      "country_en": "Saudi Arabia",
+      "country_ar": "السعودية",
+      "latitude": 24.9576,
+      "longitude": 46.698799,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "RUH",
+          "OERK"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5112",
+        "source_ident": "OERK",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "SAW",
+      "iata_code": "SAW",
+      "icao_code": "LTFJ",
+      "ourairports_type": "large_airport",
+      "name_en": "Istanbul Sabiha Gökçen International Airport",
+      "name_ar": "مطار إسطنبول صبيحة كوكجن الدولي",
+      "city_en": "Pendik, Istanbul",
+      "city_ar": "إسطنبول",
+      "country_iso2": "TR",
+      "country_en": "Turkey",
+      "country_ar": "تركيا",
+      "latitude": 40.898602,
+      "longitude": 29.3092,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "SAW",
+          "LTFJ"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "4569",
+        "source_ident": "LTFJ",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "SHJ",
+      "iata_code": "SHJ",
+      "icao_code": "OMSJ",
+      "ourairports_type": "large_airport",
+      "name_en": "Sharjah International Airport",
+      "name_ar": "مطار الشارقة الدولي",
+      "city_en": "Sharjah",
+      "city_ar": "الشارقة",
+      "country_iso2": "AE",
+      "country_en": "United Arab Emirates",
+      "country_ar": "الإمارات العربية المتحدة",
+      "latitude": 25.3286,
+      "longitude": 55.5172,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "SHJ",
+          "OMSJ"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "5239",
+        "source_ident": "OMSJ",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "SVO",
+      "iata_code": "SVO",
+      "icao_code": "UUEE",
+      "ourairports_type": "large_airport",
+      "name_en": "Sheremetyevo International Airport",
+      "name_ar": "مطار موسكو شيريميتيفو الدولي",
+      "city_en": "Moscow",
+      "city_ar": "موسكو",
+      "country_iso2": "RU",
+      "country_en": "Russia",
+      "country_ar": "روسيا",
+      "latitude": 55.977486,
+      "longitude": 37.386677,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "SVO",
+          "UUEE"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "26396",
+        "source_ident": "UUEE",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "TIP",
+      "iata_code": "TIP",
+      "icao_code": "HLLT",
+      "ourairports_type": "closed",
+      "name_en": "Tripoli International Airport",
+      "name_ar": "مطار طرابلس الدولي",
+      "city_en": "Tripoli",
+      "city_ar": "طرابلس",
+      "country_iso2": "LY",
+      "country_en": "Libya",
+      "country_ar": "ليبيا",
+      "latitude": 32.663502,
+      "longitude": 13.159,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "TIP",
+          "HLLT"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "3227",
+        "source_ident": "LY-0019",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    },
+    {
+      "airport_key": "VIE",
+      "iata_code": "VIE",
+      "icao_code": "LOWW",
+      "ourairports_type": "large_airport",
+      "name_en": "Vienna International Airport",
+      "name_ar": "مطار فيينا الدولي",
+      "city_en": "Vienna",
+      "city_ar": "فيينا",
+      "country_iso2": "AT",
+      "country_en": "Austria",
+      "country_ar": "النمسا",
+      "latitude": 48.110298,
+      "longitude": 16.5697,
+      "coordinate_system": "WGS84",
+      "coordinate_role": "OurAirports airport reference point (as published)",
+      "is_syrian_registry": false,
+      "source_code_pairs": [
+        [
+          "VIE",
+          "LOWW"
+        ]
+      ],
+      "aliases": [],
+      "identity_notes": "",
+      "arabic_names_review_status": "project_curated_translation",
+      "source": {
+        "name": "OurAirports",
+        "url": "https://ourairports.com/data/",
+        "dataset_url": "https://davidmegginson.github.io/ourairports-data/airports.csv",
+        "source_record_id": "4434",
+        "source_ident": "LOWW",
+        "license": "Public domain (OurAirports terms of use); no accuracy guarantee"
+      }
+    }
+  ]
+}

@@ -211,6 +211,45 @@ def get_airport_info(airport_id: str = Query("DAM", description="Airport identif
 
     raise HTTPException(status_code=404, detail=f"Airport '{airport_id}' not found in registry.")
 
+def _geo_events():
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT airport_id, connected_airport_iata, connected_airport_icao,"
+            " record_nature, movement_type, flight_date FROM flight_events"
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+@app.get("/api/geo/airports")
+@app.get("/api/geo/airports.geojson")
+def get_geo_airports(
+    record_nature: Optional[str] = Query(
+        None, pattern="^(scheduled_service|physical_movement|marketing_codeshare|unverified_movement)$"),
+):
+    """GeoJSON points: Syrian registry + connected airports (WGS84).
+
+    Coordinates from OurAirports (public domain); see reference metadata.
+    Airports without events are flagged no_event_data_in_window, not zero.
+    """
+    from src.geojson_layer import build_airports_geojson
+    return build_airports_geojson(_geo_events(), record_nature=record_nature)
+
+@app.get("/api/geo/routes")
+@app.get("/api/geo/routes.geojson")
+def get_geo_routes(
+    record_nature: Optional[str] = Query(
+        None, pattern="^(scheduled_service|physical_movement|marketing_codeshare|unverified_movement)$"),
+    airport_id: Optional[str] = Query(None, description="Only links touching this airport key, e.g. DAM"),
+):
+    """GeoJSON schematic great-circle route links with per-nature counts.
+
+    Lines are schematic arcs between airport reference points, not flown
+    tracks. Unresolved code pairs are listed in metadata, never dropped
+    silently or guessed.
+    """
+    from src.geojson_layer import build_routes_geojson
+    return build_routes_geojson(_geo_events(), record_nature=record_nature,
+                                airport_id=airport_id)
+
 def _enrich_flight_records(rows: list, conn: sqlite3.Connection) -> list:
     """
     Enriches flight event records with evidence transparency fields.

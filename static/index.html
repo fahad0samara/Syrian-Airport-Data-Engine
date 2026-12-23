@@ -659,6 +659,17 @@
       .selector-bar { flex-direction: column; align-items: stretch; }
       .selector-bar select { max-width: 100%; }
     }
+
+    .map-legend { display:flex; gap:18px; flex-wrap:wrap; font-size:13px; margin-bottom:10px; align-items:center; }
+    .route-map-svg { width:100%; height:auto; display:block; border:1px solid var(--border); border-radius:var(--radius); }
+    .map-graticule-label { font-size:11px; fill:var(--text-muted); }
+    .map-airport-label { font-size:11px; font-weight:600; fill:var(--text); direction:ltr; }
+    .map-airport:focus { outline:none; }
+    .map-airport:focus circle { stroke:var(--warning); stroke-width:3; }
+    .map-tooltip { position:absolute; z-index:5; background:var(--card-bg); border:1px solid var(--border-dark);
+      border-radius:var(--radius-sm); padding:8px 10px; font-size:12.5px; pointer-events:none;
+      box-shadow:var(--shadow-card); max-width:320px; }
+    @media (prefers-reduced-motion: reduce) { .map-route { transition:none; } }
   </style>
 </head>
 <body>
@@ -777,6 +788,7 @@
       <button class="tab-btn active" role="tab" onclick="switchTab('tab-flights')">استعراض أحداث الرحلات</button>
       <button class="tab-btn" role="tab" onclick="switchTab('tab-daily')">حركات المطارات اليومية</button>
       <button class="tab-btn" role="tab" onclick="switchTab('tab-airports')">سجل المطارات المعتمد</button>
+      <button class="tab-btn" role="tab" onclick="switchTab('tab-map')">خريطة المسارات</button>
       <button class="tab-btn" role="tab" onclick="switchTab('tab-historical')">سلاسل 2024 الإقليمية</button>
       <button class="tab-btn" role="tab" onclick="switchTab('tab-matrix')">مصفوفة التغطية التاريخية</button>
       <button class="tab-btn" role="tab" onclick="switchTab('tab-ingestion')">صحة التغذية وتدفق البيانات</button>
@@ -1081,6 +1093,56 @@
           </thead>
           <tbody id="airports-table-body">
             <tr><td colspan="10" style="text-align: center; color: var(--text-muted); padding: 24px;">جاري تحميل سجل المطارات...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: ROUTE MAP (self-drawn SVG from local GeoJSON, no tiles/CDN) -->
+  <div id="tab-map" class="tab-content" role="tabpanel">
+    <div class="panel">
+      <h2>
+        <span>خريطة المسارات التفاعلية</span>
+        <span style="font-size: 13px; font-weight: normal; color: var(--text-muted);">(Interactive Route Map — schematic great-circle links)</span>
+      </h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        خطوط تخطيطية (أقواس دائرة عظمى مبسّطة بين نقاط مرجعية للمطارات)، <strong>ليست مسارات طيران فعلية</strong>.
+        الإحداثيات من OurAirports (ملك عام). غياب الأحداث عن مطار في النافذة لا يعني صفر حركة.
+        <span id="map-window-note"></span>
+      </p>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
+        <label for="map-nature-filter">طبيعة السجل:</label>
+        <select id="map-nature-filter" onchange="loadRouteMap(true)">
+          <option value="scheduled_service" selected>خدمة مجدولة مُبلَّغة (scheduled_service)</option>
+          <option value="physical_movement">حركة مرصودة (physical_movement)</option>
+          <option value="marketing_codeshare">مشاركة تسويقية (marketing_codeshare)</option>
+          <option value="unverified_movement">غير مؤكدة (unverified_movement)</option>
+          <option value="">كل الفئات (ملوّنة بالفئة الغالبة)</option>
+        </select>
+        <span id="map-status" style="font-size:13px; color:var(--text-muted);"></span>
+      </div>
+      <div class="map-legend" aria-label="وسيلة إيضاح الخريطة">
+        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#205963" stroke-width="3"/></svg> مجدولة (خط متصل)</span>
+        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#174D39" stroke-width="4"/></svg> مرصودة (متصل سميك)</span>
+        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#8A5816" stroke-width="3" stroke-dasharray="6 4"/></svg> مشاركة تسويقية (متقطع)</span>
+        <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#8A968E" stroke-width="3" stroke-dasharray="2 4"/></svg> غير مؤكدة (منقّط)</span>
+        <span>● مطار سوري &nbsp;○ لا بيانات أحداث في النافذة</span>
+      </div>
+      <div id="route-map-wrap" style="position:relative;">
+        <div id="route-map" role="img" aria-label="خريطة روابط المطارات السورية بالوجهات المتصلة، خطوط تخطيطية حسب طبيعة السجل"></div>
+        <div id="route-map-tooltip" class="map-tooltip" hidden></div>
+      </div>
+      <h3 style="margin:16px 0 8px;">جدول الروابط المرافق (نفس بيانات الخريطة)</h3>
+      <div class="table-container">
+        <table>
+          <thead><tr>
+            <th>الرابط</th><th>من</th><th>إلى</th><th>الأحداث</th>
+            <th>مجدولة</th><th>مرصودة</th><th>تسويقية</th><th>غير مؤكدة</th>
+            <th>المسافة (كم)</th><th>آخر تاريخ</th>
+          </tr></thead>
+          <tbody id="route-map-table-body">
+            <tr><td colspan="10" style="text-align:center; color:var(--text-muted); padding:24px;">افتح التبويب لتحميل الخريطة…</td></tr>
           </tbody>
         </table>
       </div>
@@ -1938,6 +2000,7 @@
       if (tabId === 'tab-flights') loadFlights();
       if (tabId === 'tab-daily') loadDailyMovements();
       if (tabId === 'tab-airports') loadAirportsRegistry();
+      if (tabId === 'tab-map') loadRouteMap();
       if (tabId === 'tab-historical') loadHistorical2024();
       if (tabId === 'tab-matrix') loadCoverageMatrix();
       if (tabId === 'tab-ingestion') loadIngestionHealth();
@@ -2754,6 +2817,184 @@
       } catch (err) {
         console.error('Error loading Historical Archive Explorer:', err);
       }
+    }
+
+    // ===== Route map (self-drawn SVG from local GeoJSON; no tiles/CDN) =====
+    // Equirectangular projection over the data extent; graticule only, no
+    // external basemap, so the map works offline and adds no CSP surface.
+    let routeMapCache = {};
+    const MAP_NATURE_STYLE = {
+      scheduled_service:   { color: '#205963', dash: '',      label: 'خدمة مجدولة مُبلَّغة' },
+      physical_movement:   { color: '#174D39', dash: '',      label: 'حركة مرصودة' },
+      marketing_codeshare: { color: '#8A5816', dash: '6 4',   label: 'مشاركة تسويقية' },
+      unverified_movement: { color: '#8A968E', dash: '2 4',   label: 'غير مؤكدة' }
+    };
+
+    async function loadRouteMap(force) {
+      const nature = document.getElementById('map-nature-filter').value;
+      const status = document.getElementById('map-status');
+      try {
+        if (!routeMapCache[nature] || force) {
+          status.textContent = 'جاري تحميل بيانات الخريطة…';
+          const q = nature ? `?record_nature=${encodeURIComponent(nature)}` : '';
+          const [airports, routes] = await Promise.all([
+            fetch(`/api/geo/airports${q}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+            fetch(`/api/geo/routes${q}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+          ]);
+          routeMapCache[nature] = { airports, routes };
+        }
+        renderRouteMap(routeMapCache[nature], nature);
+        status.textContent = '';
+      } catch (err) {
+        console.error('Error loading route map:', err);
+        status.textContent = 'تعذر تحميل بيانات الخريطة.';
+      }
+    }
+
+    function renderRouteMap(data, nature) {
+      const wrap = document.getElementById('route-map');
+      const tooltip = document.getElementById('route-map-tooltip');
+      const airports = data.airports.features;
+      const routes = data.routes.features;
+      const win = data.routes.metadata && data.routes.metadata.event_window;
+      document.getElementById('map-window-note').textContent = win && win.first_date
+        ? `نافذة الأحداث: ${win.first_date} إلى ${win.last_date}.` : '';
+
+      const W = 960, H = 560, PAD = 36;
+      let minLon = 180, maxLon = -180, minLat = 90, maxLat = -90;
+      airports.forEach(f => {
+        const [lon, lat] = f.geometry.coordinates;
+        if (!isFinite(lon) || !isFinite(lat)) return;
+        minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
+        minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
+      });
+      const spanLon = Math.max(maxLon - minLon, 1), spanLat = Math.max(maxLat - minLat, 1);
+      minLon -= spanLon * 0.06; maxLon += spanLon * 0.06;
+      minLat -= spanLat * 0.08; maxLat += spanLat * 0.08;
+      const x = lon => PAD + (lon - minLon) / (maxLon - minLon) * (W - 2 * PAD);
+      const y = lat => H - PAD - (lat - minLat) / (maxLat - minLat) * (H - 2 * PAD);
+
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('class', 'route-map-svg');
+      const el = (tag, attrs, text) => {
+        const n = document.createElementNS(NS, tag);
+        Object.entries(attrs || {}).forEach(([k, v]) => n.setAttribute(k, v));
+        if (text != null) n.textContent = text;
+        return n;
+      };
+      svg.appendChild(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#EEF6F7' }));
+      for (let lon = Math.ceil(minLon / 10) * 10; lon <= maxLon; lon += 10) {
+        svg.appendChild(el('line', { x1: x(lon), y1: PAD / 2, x2: x(lon), y2: H - PAD / 2, stroke: '#CCE2E6', 'stroke-width': 1 }));
+        svg.appendChild(el('text', { x: x(lon), y: H - 8, 'text-anchor': 'middle', class: 'map-graticule-label' }, `${lon}°`));
+      }
+      for (let lat = Math.ceil(minLat / 10) * 10; lat <= maxLat; lat += 10) {
+        svg.appendChild(el('line', { x1: PAD / 2, y1: y(lat), x2: W - PAD / 2, y2: y(lat), stroke: '#CCE2E6', 'stroke-width': 1 }));
+        svg.appendChild(el('text', { x: 6, y: y(lat) + 4, class: 'map-graticule-label' }, `${lat}°`));
+      }
+
+      const showTip = (evt, lines) => {
+        tooltip.replaceChildren();
+        lines.forEach(line => {
+          const div = document.createElement('div');
+          div.textContent = line;
+          tooltip.appendChild(div);
+        });
+        const rect = wrap.getBoundingClientRect();
+        tooltip.style.left = `${evt.clientX - rect.left + 14}px`;
+        tooltip.style.top = `${evt.clientY - rect.top + 14}px`;
+        tooltip.hidden = false;
+      };
+      const hideTip = () => { tooltip.hidden = true; };
+
+      const maxCount = Math.max(1, ...routes.map(f => f.properties.event_count));
+      const pathByRoute = {};
+      routes.forEach(f => {
+        const p = f.properties;
+        const dominant = nature || Object.entries(p.events_by_record_nature)
+          .sort((a, b) => b[1] - a[1])[0][0];
+        const style = MAP_NATURE_STYLE[dominant] || MAP_NATURE_STYLE.scheduled_service;
+        const d = f.geometry.coordinates
+          .filter(c => isFinite(c[0]) && isFinite(c[1]))
+          .map((c, i) => `${i ? 'L' : 'M'}${x(c[0]).toFixed(1)},${y(c[1]).toFixed(1)}`).join(' ');
+        const path = el('path', {
+          d, fill: 'none', stroke: style.color,
+          'stroke-width': (1 + 4 * Math.sqrt(p.event_count / maxCount)).toFixed(2),
+          'stroke-dasharray': style.dash, opacity: 0.75, class: 'map-route'
+        });
+        path.addEventListener('mousemove', evt => showTip(evt, [
+          `${p.from_city_ar} (${p.from_airport}) ←→ ${p.to_city_ar} (${p.to_airport})`,
+          `${style.label} — ${p.event_count} حدثاً`,
+          `مجدولة ${p.events_by_record_nature.scheduled_service} · مرصودة ${p.events_by_record_nature.physical_movement} · تسويقية ${p.events_by_record_nature.marketing_codeshare} · غير مؤكدة ${p.events_by_record_nature.unverified_movement}`,
+          `المسافة التقريبية ${p.distance_km} كم · آخر تاريخ ${p.last_date || '—'}`,
+          'خط تخطيطي، ليس مسار طيران فعلياً'
+        ]));
+        path.addEventListener('mouseleave', hideTip);
+        pathByRoute[p.route_id] = path;
+        svg.appendChild(path);
+      });
+
+      airports.forEach(f => {
+        const p = f.properties;
+        const [lon, lat] = f.geometry.coordinates;
+        if (!isFinite(lon) || !isFinite(lat)) return;
+        const noData = p.data_coverage === 'no_event_data_in_window';
+        const g = el('g', { class: 'map-airport', tabindex: '0', role: 'button',
+          'aria-label': `${p.name_ar} ${p.iata_code}` });
+        g.appendChild(el('circle', {
+          cx: x(lon), cy: y(lat), r: p.is_syrian_registry ? 6 : 4,
+          fill: noData ? '#FFFFFF' : (p.is_syrian_registry ? '#174D39' : '#205963'),
+          stroke: '#174D39', 'stroke-width': 1.5
+        }));
+        g.appendChild(el('text', {
+          x: x(lon) + 8, y: y(lat) + 4, class: 'map-airport-label'
+        }, p.iata_code));
+        const tip = evt => showTip(evt, [
+          `${p.name_ar} (${p.iata_code} / ${p.icao_code})`,
+          `${p.city_ar}، ${p.country_ar}`,
+          noData ? 'لا بيانات أحداث في النافذة (ليس صفر حركة)'
+                 : `${p.event_count} حدثاً في النافذة`
+        ]);
+        g.addEventListener('mousemove', tip);
+        g.addEventListener('focus', evt => {
+          const r = g.getBoundingClientRect();
+          tip({ clientX: r.left, clientY: r.bottom });
+        });
+        g.addEventListener('mouseleave', hideTip);
+        g.addEventListener('blur', hideTip);
+        svg.appendChild(g);
+      });
+
+      wrap.replaceChildren(svg);
+
+      const tbody = document.getElementById('route-map-table-body');
+      tbody.innerHTML = routes.length ? routes.map(f => {
+        const p = f.properties, n = p.events_by_record_nature;
+        return `<tr tabindex="0" data-route="${escapeHtml(p.route_id)}">
+          <td class="mono">${escapeHtml(p.route_id)}</td>
+          <td>${escapeHtml(p.from_city_ar)} (${escapeHtml(p.from_airport)})</td>
+          <td>${escapeHtml(p.to_city_ar)} (${escapeHtml(p.to_airport)})</td>
+          <td>${escapeHtml(p.event_count)}</td>
+          <td>${escapeHtml(n.scheduled_service)}</td>
+          <td>${escapeHtml(n.physical_movement)}</td>
+          <td>${escapeHtml(n.marketing_codeshare)}</td>
+          <td>${escapeHtml(n.unverified_movement)}</td>
+          <td>${escapeHtml(p.distance_km)}</td>
+          <td>${escapeHtml(p.last_date || '—')}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="10" style="text-align:center; padding:24px;">لا روابط لهذه الفئة في النافذة.</td></tr>';
+      tbody.querySelectorAll('tr[data-route]').forEach(row => {
+        const highlight = on => {
+          const path = pathByRoute[row.dataset.route];
+          if (path) path.setAttribute('opacity', on ? '1' : '0.75');
+          if (path) path.setAttribute('stroke-width', on ? '6' : path.dataset.w || path.getAttribute('stroke-width'));
+        };
+        row.addEventListener('mouseenter', () => highlight(true));
+        row.addEventListener('mouseleave', () => highlight(false));
+        row.addEventListener('focus', () => highlight(true));
+        row.addEventListener('blur', () => highlight(false));
+      });
     }
 
     // Initial Dashboard Load
