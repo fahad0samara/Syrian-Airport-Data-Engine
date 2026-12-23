@@ -14084,7 +14084,7 @@
         ]
       },
       "status": {
-        "live": true,
+        "live": false,
         "text": "Departed 08:26",
         "icon": "green",
         "estimated": null,
@@ -14197,14 +14197,14 @@
         },
         "real": {
           "departure": 1798003618,
-          "arrival": null
+          "arrival": 1798005737
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798005585
+          "arrival": null
         },
         "other": {
-          "eta": 1798005585,
+          "eta": 1798005737,
           "duration": null
         }
       }
@@ -14223,7 +14223,7 @@
         "codeshare": null
       },
       "status": {
-        "live": true,
+        "live": false,
         "text": "Departed 08:20",
         "icon": "green",
         "estimated": null,
@@ -14336,14 +14336,14 @@
         },
         "real": {
           "departure": 1798003225,
-          "arrival": null
+          "arrival": 1798007652
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798007801
+          "arrival": null
         },
         "other": {
-          "eta": 1798007801,
+          "eta": 1798007652,
           "duration": null
         }
       }
@@ -19931,8 +19931,8 @@
         },
         "callsign": null,
         "codeshare": [
-          "A15246",
-          "X11516"
+          "X11516",
+          "A15246"
         ]
       },
       "status": {
@@ -20860,7 +20860,7 @@
           "info": {
             "terminal": "1",
             "baggage": null,
-            "gate": null
+            "gate": "22"
           },
           "name": "Kuwait International Airport",
           "position": {
@@ -22110,7 +22110,7 @@
           "info": {
             "terminal": "A",
             "baggage": null,
-            "gate": null
+            "gate": "A8"
           },
           "name": "Abu Dhabi Zayed International Airport",
           "position": {
@@ -24279,7 +24279,7 @@
           },
           "info": {
             "terminal": "3",
-            "baggage": "4",
+            "baggage": "3",
             "gate": null
           },
           "name": "Dubai International Airport",
@@ -26567,7 +26567,7 @@
           },
           "info": {
             "terminal": "3",
-            "baggage": "14",
+            "baggage": "1",
             "gate": null
           },
           "name": "Dubai International Airport",
@@ -26710,6 +26710,1082 @@
         "scheduled": {
           "departure": 1798126200,
           "arrival": 1798131600
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "431972ff",
+        "row": 5899599804,
+        "number": {
+          "default": "FZ1116",
+          "alternative": null
+        },
+        "callsign": "FDB1116",
+        "codeshare": [
+          "EK2180"
+        ]
+      },
+      "status": {
+        "live": true,
+        "text": "Estimated dep 10:55",
+        "icon": "green",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "estimated",
+            "type": "departure",
+            "color": "green",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798012500,
+            "local": 1798023300
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": "Boeing 737-8KN"
+        },
+        "registration": "A6-FEP",
+        "country": {
+          "id": 234,
+          "name": "United Arab Emirates",
+          "alpha2": "AE",
+          "alpha3": "ARE"
+        },
+        "hex": "8963B2",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "flydubai",
+        "code": {
+          "iata": "FZ",
+          "icao": "FDB"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/647.png"
+      },
+      "airline": {
+        "name": "flydubai",
+        "code": {
+          "iata": "FZ",
+          "icao": "FDB"
+        },
+        "short": "flydubai"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "DXB",
+            "icao": "OMDB"
+          },
+          "timezone": {
+            "name": "Asia/Dubai",
+            "offset": 14400,
+            "abbr": "+04",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": "3",
+            "baggage": "2",
+            "gate": null
+          },
+          "name": "Dubai International Airport",
+          "position": {
+            "latitude": 25.252769,
+            "longitude": 55.364441,
+            "country": {
+              "name": "United Arab Emirates",
+              "code": "AE",
+              "id": 234
+            },
+            "region": {
+              "city": "Dubai"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798012500,
+          "arrival": 1798023300
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": 1798012500,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "43196541",
+        "row": 5899852520,
+        "number": {
+          "default": "BB756",
+          "alternative": null
+        },
+        "callsign": "FBL756",
+        "codeshare": null
+      },
+      "status": {
+        "live": true,
+        "text": "Departed 10:40",
+        "icon": "green",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "departed",
+            "type": "departure",
+            "color": "green",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798011611,
+            "local": 1798022411
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": "Airbus A320-214"
+        },
+        "registration": "YI-EBL",
+        "country": {
+          "id": 105,
+          "name": "Iraq",
+          "alpha2": "IQ",
+          "alpha3": "IRQ"
+        },
+        "hex": "72944C",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "Fly Erbil",
+        "code": {
+          "iata": "BB",
+          "icao": "FBL"
+        },
+        "logo": null
+      },
+      "airline": {
+        "name": "Fly Erbil",
+        "code": {
+          "iata": "BB",
+          "icao": "FBL"
+        },
+        "short": "Fly Erbil"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "EBL",
+            "icao": "ORER"
+          },
+          "timezone": {
+            "name": "Asia/Baghdad",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Erbil International Airport",
+          "position": {
+            "latitude": 36.240482,
+            "longitude": 43.946671,
+            "country": {
+              "name": "Iraq",
+              "code": "IQ",
+              "id": 105
+            },
+            "region": {
+              "city": "Erbil"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798011000,
+          "arrival": 1798016400
+        },
+        "real": {
+          "departure": 1798011611,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": 1798015802
+        },
+        "other": {
+          "eta": 1798015802,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "43196364",
+        "row": 5902454468,
+        "number": {
+          "default": "A3945",
+          "alternative": null
+        },
+        "callsign": "AEE945",
+        "codeshare": null
+      },
+      "status": {
+        "live": true,
+        "text": "Departed 10:30",
+        "icon": "green",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "departed",
+            "type": "departure",
+            "color": "green",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798011045,
+            "local": 1798021845
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": "Airbus A320-232"
+        },
+        "registration": "SX-DVQ",
+        "country": {
+          "id": 86,
+          "name": "Greece",
+          "alpha2": "GR",
+          "alpha3": "GRC"
+        },
+        "hex": "4692D1",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "Aegean Airlines",
+        "code": {
+          "iata": "A3",
+          "icao": "AEE"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/80.png"
+      },
+      "airline": {
+        "name": "Aegean Airlines (Star Alliance Livery)",
+        "code": {
+          "iata": "A3",
+          "icao": "AEE"
+        },
+        "short": "Aegean Airlines"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "ATH",
+            "icao": "LGAV"
+          },
+          "timezone": {
+            "name": "Europe/Athens",
+            "offset": 7200,
+            "abbr": "EET",
+            "abbrName": "Eastern European Time",
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": "03",
+            "gate": null
+          },
+          "name": "Athens Eleftherios Venizelos",
+          "position": {
+            "latitude": 37.936352,
+            "longitude": 23.94446,
+            "country": {
+              "name": "Greece",
+              "code": "GR",
+              "id": 86
+            },
+            "region": {
+              "city": "Athens"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798010100,
+          "arrival": 1798017900
+        },
+        "real": {
+          "departure": 1798011045,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": 1798018582
+        },
+        "other": {
+          "eta": 1798018582,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "431950f2",
+        "row": 5902973275,
+        "number": {
+          "default": "RB515",
+          "alternative": null
+        },
+        "callsign": "SYR515",
+        "codeshare": null
+      },
+      "status": {
+        "live": true,
+        "text": "Departed 09:53",
+        "icon": "green",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "departed",
+            "type": "departure",
+            "color": "green",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798008781,
+            "local": 1798019581
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": "Airbus A320-214"
+        },
+        "registration": "YK-AKI",
+        "country": {
+          "id": 217,
+          "name": "Syria",
+          "alpha2": "SY",
+          "alpha3": "SYR"
+        },
+        "hex": "778569",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "SyrianAir",
+        "code": {
+          "iata": "RB",
+          "icao": "SYR"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/119.png"
+      },
+      "airline": {
+        "name": "SyrianAir",
+        "code": {
+          "iata": "RB",
+          "icao": "SYR"
+        },
+        "short": "SyrianAir"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "DXB",
+            "icao": "OMDB"
+          },
+          "timezone": {
+            "name": "Asia/Dubai",
+            "offset": 14400,
+            "abbr": "+04",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": "1",
+            "baggage": "6",
+            "gate": null
+          },
+          "name": "Dubai International Airport",
+          "position": {
+            "latitude": 25.252769,
+            "longitude": 55.364441,
+            "country": {
+              "name": "United Arab Emirates",
+              "code": "AE",
+              "id": 234
+            },
+            "region": {
+              "city": "Dubai"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798008300,
+          "arrival": 1798020000
+        },
+        "real": {
+          "departure": 1798008781,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": 1798017821
+        },
+        "other": {
+          "eta": 1798017821,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "43194402",
+        "row": 5902973274,
+        "number": {
+          "default": "RB521",
+          "alternative": null
+        },
+        "callsign": "SYR521",
+        "codeshare": null
+      },
+      "status": {
+        "live": true,
+        "text": "Departed 09:33",
+        "icon": "yellow",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "departed",
+            "type": "departure",
+            "color": "yellow",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798007595,
+            "local": 1798018395
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": "Airbus A320-233"
+        },
+        "registration": "YK-AKJ",
+        "country": {
+          "id": 217,
+          "name": "Syria",
+          "alpha2": "SY",
+          "alpha3": "SYR"
+        },
+        "hex": "77856A",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "SyrianAir",
+        "code": {
+          "iata": "RB",
+          "icao": "SYR"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/119.png"
+      },
+      "airline": {
+        "name": "SyrianAir",
+        "code": {
+          "iata": "RB",
+          "icao": "SYR"
+        },
+        "short": "SyrianAir"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "DOH",
+            "icao": "OTHH"
+          },
+          "timezone": {
+            "name": "Asia/Qatar",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": "3",
+            "gate": null
+          },
+          "name": "Doha Hamad International Airport",
+          "position": {
+            "latitude": 25.272524,
+            "longitude": 51.608604,
+            "country": {
+              "name": "Qatar",
+              "code": "QA",
+              "id": 179
+            },
+            "region": {
+              "city": "Doha"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798006500,
+          "arrival": 1798016400
+        },
+        "real": {
+          "departure": 1798007595,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": 1798015891
+        },
+        "other": {
+          "eta": 1798015891,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "431937eb",
+        "row": 5908338590,
+        "number": {
+          "default": "RB201",
+          "alternative": null
+        },
+        "callsign": "SYR201",
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Departed 09:16",
+        "icon": "yellow",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "departed",
+            "type": "departure",
+            "color": "yellow",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798006560,
+            "local": 1798017360
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B735",
+          "text": "Boeing 737-5L9"
+        },
+        "registration": "YK-SYR",
+        "country": {
+          "id": 217,
+          "name": "Syria",
+          "alpha2": "SY",
+          "alpha3": "SYR"
+        },
+        "hex": "77CF32",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "SyrianAir",
+        "code": {
+          "iata": "RB",
+          "icao": "SYR"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/119.png"
+      },
+      "airline": {
+        "name": "SyrianAir",
+        "code": {
+          "iata": "RB",
+          "icao": "SYR"
+        },
+        "short": "SyrianAir"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "CAI",
+            "icao": "HECA"
+          },
+          "timezone": {
+            "name": "Africa/Cairo",
+            "offset": 7200,
+            "abbr": "EET",
+            "abbrName": "Eastern European Time",
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Cairo International Airport",
+          "position": {
+            "latitude": 30.121941,
+            "longitude": 31.40555,
+            "country": {
+              "name": "Egypt",
+              "code": "EG",
+              "id": 66
+            },
+            "region": {
+              "city": "Cairo"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798004700,
+          "arrival": 1798011900
+        },
+        "real": {
+          "departure": 1798006560,
+          "arrival": 1798012000
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": 1798012000,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5903037571,
+        "number": {
+          "default": "FZ1114",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": [
+          "EK2213"
+        ]
+      },
+      "status": {
+        "live": false,
+        "text": "Canceled",
+        "icon": "red",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "canceled",
+            "type": "departure",
+            "color": "red",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "flydubai",
+        "code": {
+          "iata": "FZ",
+          "icao": "FDB"
+        },
+        "short": "flydubai"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "DXB",
+            "icao": "OMDB"
+          },
+          "timezone": {
+            "name": "Asia/Dubai",
+            "offset": 14400,
+            "abbr": "+04",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": "3",
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Dubai International Airport",
+          "position": {
+            "latitude": 25.252769,
+            "longitude": 55.364441,
+            "country": {
+              "name": "United Arab Emirates",
+              "code": "AE",
+              "id": 234
+            },
+            "region": {
+              "city": "Dubai"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798138500,
+          "arrival": 1798149300
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5900392699,
+        "number": {
+          "default": "BB756",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "departure",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "Seaborne",
+        "code": {
+          "iata": "BB",
+          "icao": "SBS"
+        },
+        "short": "Seaborne"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "EBL",
+            "icao": "ORER"
+          },
+          "timezone": {
+            "name": "Asia/Baghdad",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Erbil International Airport",
+          "position": {
+            "latitude": 36.240482,
+            "longitude": 43.946671,
+            "country": {
+              "name": "Iraq",
+              "code": "IQ",
+              "id": 105
+            },
+            "region": {
+              "city": "Erbil"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798140600,
+          "arrival": 1798145700
         },
         "real": {
           "departure": null,

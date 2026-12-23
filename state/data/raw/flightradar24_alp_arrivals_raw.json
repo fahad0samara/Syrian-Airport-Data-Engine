@@ -7144,21 +7144,21 @@
         "codeshare": null
       },
       "status": {
-        "live": true,
-        "text": "Estimated 09:58",
+        "live": false,
+        "text": "Landed 09:54",
         "icon": "green",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "estimated",
+            "text": "landed",
             "type": "arrival",
             "color": "green",
             "diverted": null
           },
           "eventTime": {
-            "utc": 1798009107,
-            "local": 1798019907
+            "utc": 1798008883,
+            "local": 1798019683
           }
         }
       },
@@ -7257,15 +7257,15 @@
         },
         "real": {
           "departure": 1798004153,
-          "arrival": null
+          "arrival": 1798008883
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798009107
+          "arrival": null
         },
         "other": {
-          "eta": 1798009107,
-          "duration": null
+          "eta": 1798008883,
+          "duration": 4740
         }
       }
     }
@@ -7379,7 +7379,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": 1798009500,
+          "departure": 1798011900,
           "arrival": null
         },
         "other": {
@@ -7475,7 +7475,7 @@
           "info": {
             "terminal": "1",
             "baggage": "175-",
-            "gate": "106C"
+            "gate": "132"
           },
           "name": "Riyadh King Khalid International Airport",
           "position": {
@@ -7779,7 +7779,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": 1798019700,
+          "departure": 1798020300,
           "arrival": null
         },
         "other": {
@@ -7854,7 +7854,7 @@
           },
           "info": {
             "terminal": null,
-            "baggage": null,
+            "baggage": "E-F",
             "gate": null
           },
           "name": "Istanbul Airport",
@@ -8571,7 +8571,7 @@
           "info": {
             "terminal": "3",
             "baggage": null,
-            "gate": "C32"
+            "gate": "B4"
           },
           "name": "Dubai International Airport",
           "position": {

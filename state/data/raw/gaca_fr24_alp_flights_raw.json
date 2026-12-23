@@ -45,7 +45,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "RJA431",
       "codeshares": [],
@@ -59,7 +59,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 5,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "RB441-DAM-ALP-1797982200",
@@ -105,7 +105,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "SYR441",
       "codeshares": [],
@@ -119,7 +119,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 8,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "PC770-SAW-ALP-1797993900",
@@ -165,7 +165,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "PGT770",
       "codeshares": [],
@@ -179,7 +179,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 22,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "VF6653-SAW-ALP-1798002300",
@@ -224,8 +224,8 @@
       "time": "10:00",
       "gate": "",
       "aircraft": "",
-      "status": "departed",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "status": "arrived",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "TKJ6653",
       "codeshares": [],
@@ -233,13 +233,13 @@
       "estimatedDepartureAt": "2026-12-23T05:20:00Z",
       "actualDepartureAt": "2026-12-23T05:35:53Z",
       "scheduledArrivalAt": "2026-12-23T07:00:00Z",
-      "estimatedArrivalAt": "2026-12-23T07:00:00Z",
-      "actualArrivalAt": null,
+      "estimatedArrivalAt": null,
+      "actualArrivalAt": "2026-12-23T06:54:43Z",
       "departureConfirmed": true,
-      "arrivalConfirmed": false,
+      "arrivalConfirmed": true,
       "delayMinutes": 31,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "RB442-SVO-ALP-1798009500",
@@ -284,22 +284,22 @@
       "time": "14:30",
       "gate": "",
       "aircraft": "",
-      "status": "scheduled",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "status": "delayed",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "SYR442",
       "codeshares": [],
       "scheduledDepartureAt": "2026-12-23T07:05:00Z",
-      "estimatedDepartureAt": null,
+      "estimatedDepartureAt": "2026-12-23T07:45:00Z",
       "actualDepartureAt": null,
       "scheduledArrivalAt": "2026-12-23T11:30:00Z",
       "estimatedArrivalAt": null,
       "actualArrivalAt": null,
       "departureConfirmed": false,
       "arrivalConfirmed": false,
-      "delayMinutes": null,
+      "delayMinutes": 40,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "XY229-RUH-ALP-1798015500",
@@ -345,7 +345,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "KNE229",
       "codeshares": [],
@@ -359,7 +359,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "DN551-OTP-ALP-1798021500",
@@ -405,7 +405,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "DNA551",
       "codeshares": [],
@@ -419,7 +419,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "XY559-JED-ALP-1798022100",
@@ -465,12 +465,12 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "KNE559",
       "codeshares": [],
       "scheduledDepartureAt": "2026-12-23T10:35:00Z",
-      "estimatedDepartureAt": "2026-12-23T09:55:00Z",
+      "estimatedDepartureAt": "2026-12-23T10:05:00Z",
       "actualDepartureAt": null,
       "scheduledArrivalAt": "2026-12-23T12:30:00Z",
       "estimatedArrivalAt": null,
@@ -479,7 +479,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 0,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "6Q761-ALP-SHJ-1797974100",
@@ -525,7 +525,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "FYC761",
       "codeshares": [],
@@ -539,7 +539,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 28,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "RB441-ALP-SVO-1797989400",
@@ -584,8 +584,8 @@
       "time": "04:30",
       "gate": "",
       "aircraft": "",
-      "status": "departed",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "status": "arrived",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "SYR441",
       "codeshares": [],
@@ -593,13 +593,13 @@
       "estimatedDepartureAt": "2026-12-23T01:40:00Z",
       "actualDepartureAt": "2026-12-23T01:33:24Z",
       "scheduledArrivalAt": "2026-12-23T06:00:00Z",
-      "estimatedArrivalAt": "2026-12-23T05:56:25Z",
+      "estimatedArrivalAt": "2026-12-23T06:20:43Z",
       "actualArrivalAt": null,
       "departureConfirmed": true,
       "arrivalConfirmed": false,
       "delayMinutes": 3,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "RJ432-ALP-AMM-1797993600",
@@ -645,7 +645,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "RJA432",
       "codeshares": [],
@@ -659,7 +659,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 0,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "PC771-ALP-SAW-1798003500",
@@ -704,8 +704,8 @@
       "time": "08:25",
       "gate": "",
       "aircraft": "",
-      "status": "departed",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "status": "arrived",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "PGT771",
       "codeshares": [],
@@ -713,13 +713,13 @@
       "estimatedDepartureAt": "2026-12-23T05:07:00Z",
       "actualDepartureAt": "2026-12-23T05:21:32Z",
       "scheduledArrivalAt": "2026-12-23T07:10:00Z",
-      "estimatedArrivalAt": "2026-12-23T06:48:40Z",
-      "actualArrivalAt": null,
+      "estimatedArrivalAt": null,
+      "actualArrivalAt": "2026-12-23T06:46:22Z",
       "departureConfirmed": true,
-      "arrivalConfirmed": false,
+      "arrivalConfirmed": true,
       "delayMinutes": 0,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "VF6654-ALP-SAW-1798012800",
@@ -765,7 +765,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "TKJ6654",
       "codeshares": [],
@@ -779,7 +779,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "RB442-ALP-DAM-1798029000",
@@ -825,7 +825,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "SYR442",
       "codeshares": [],
@@ -839,7 +839,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "XY230-ALP-RUH-1798029300",
@@ -885,7 +885,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "KNE230",
       "codeshares": [],
@@ -899,7 +899,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "DN552-ALP-OTP-1798031700",
@@ -945,7 +945,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "DNA552",
       "codeshares": [],
@@ -959,7 +959,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     },
     {
       "id": "XY560-ALP-JED-1798035600",
@@ -1005,7 +1005,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T05:49:05Z",
+      "createdAt": "2026-12-23T07:58:47Z",
       "recordOrigin": "fr24",
       "callsign": "KNE560",
       "codeshares": [],
@@ -1019,21 +1019,21 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T05:49:05Z"
+      "sourceUpdatedAt": "2026-12-23T07:58:47Z"
     }
   ],
   "source": {
-    "raw_html_sha256": "4c511a75aabc5001d7dac48615caa2cb23927b93fd8b692d8d5ee801cf5db520",
+    "raw_html_sha256": "5b53b6d244cb7465320274ba76142b5a2351b630229a350beff74d7e54da8895",
     "provider": "gaca.gov.sy",
     "url": "https://gaca.gov.sy/ar/airports/alp",
     "airport_id": "ALP",
     "upstream_source": "fr24",
     "meta": {
-      "as_of": "2026-12-23T05:47:52Z",
+      "as_of": "2026-12-23T07:58:28Z",
       "source": "fr24",
       "freshness_basis": "observed",
       "stale": false,
-      "age_seconds": 87,
+      "age_seconds": 36,
       "mode": "live",
       "local_date": "2026-12-23",
       "timezone": "Asia/Damascus"

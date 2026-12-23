@@ -9,9 +9,9 @@
     "PMS",
     "OMDM"
   ],
-  "total_canonical_events": 2112,
+  "total_canonical_events": 2119,
   "events_per_airport": {
-    "DAM": 1770,
+    "DAM": 1777,
     "ALP": 328,
     "LTK": 0,
     "DEZ": 14,
@@ -32,5 +32,5 @@
   "historical_2024_rows": 578,
   "historical_2024_earliest_date": "2024-01-01",
   "historical_2024_latest_date": "2024-10-15",
-  "deduplication_audited_count": 401
+  "deduplication_audited_count": 409
 }

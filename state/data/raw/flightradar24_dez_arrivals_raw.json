@@ -871,5 +871,144 @@
         }
       }
     }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "431944a8",
+        "row": 5902643085,
+        "number": {
+          "default": "KK480",
+          "alternative": null
+        },
+        "callsign": "NGN480",
+        "codeshare": null
+      },
+      "status": {
+        "live": true,
+        "text": "Estimated 13:27",
+        "icon": "green",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "estimated",
+            "type": "arrival",
+            "color": "green",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798021632,
+            "local": 1798032432
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": "Airbus A320-232"
+        },
+        "registration": "D-ANDI",
+        "country": {
+          "id": 83,
+          "name": "Germany",
+          "alpha2": "DE",
+          "alpha3": "DEU"
+        },
+        "hex": "3C7889",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "LEAV Aviation",
+        "code": {
+          "iata": "KK",
+          "icao": "NGN"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/2094.png"
+      },
+      "airline": {
+        "name": "LEAV Aviation",
+        "code": {
+          "iata": "KK",
+          "icao": "NGN"
+        },
+        "short": "LEAV Aviation"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "CGN",
+            "icao": "EDDK"
+          },
+          "timezone": {
+            "name": "Europe/Berlin",
+            "offset": 3600,
+            "abbr": "CET",
+            "abbrName": "Central European Time",
+            "isDst": false
+          },
+          "info": {
+            "terminal": "2",
+            "baggage": "311-",
+            "gate": "D61"
+          },
+          "name": "Cologne Bonn Airport",
+          "position": {
+            "latitude": 50.866001,
+            "longitude": 7.143,
+            "country": {
+              "name": "Germany",
+              "code": "DE",
+              "id": 83
+            },
+            "region": {
+              "city": "Cologne"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798005600,
+          "arrival": 1798020900
+        },
+        "real": {
+          "departure": 1798007653,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": 1798021632
+        },
+        "other": {
+          "eta": 1798021632,
+          "duration": null
+        }
+      }
+    }
   }
 ]

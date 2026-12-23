@@ -4343,7 +4343,7 @@
         "codeshare": null
       },
       "status": {
-        "live": true,
+        "live": false,
         "text": "Departed 08:21",
         "icon": "green",
         "estimated": null,
@@ -4429,7 +4429,7 @@
           },
           "info": {
             "terminal": null,
-            "baggage": null,
+            "baggage": "4",
             "gate": null
           },
           "name": "Istanbul Sabiha Gokcen International Airport",
@@ -4456,14 +4456,14 @@
         },
         "real": {
           "departure": 1798003292,
-          "arrival": null
+          "arrival": 1798008382
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798008575
+          "arrival": null
         },
         "other": {
-          "eta": 1798008575,
+          "eta": 1798008382,
           "duration": null
         }
       }
@@ -4859,7 +4859,7 @@
         "codeshare": null
       },
       "status": {
-        "live": true,
+        "live": false,
         "text": "Departed 04:33",
         "icon": "green",
         "estimated": null,
@@ -4945,7 +4945,7 @@
           },
           "info": {
             "terminal": "C",
-            "baggage": "2",
+            "baggage": "3",
             "gate": null
           },
           "name": "Moscow Sheremetyevo International Airport",
@@ -4976,10 +4976,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798005385
+          "arrival": 1798006730
         },
         "other": {
-          "eta": 1798005385,
+          "eta": 1798006730,
           "duration": null
         }
       }
