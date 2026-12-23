@@ -536,6 +536,8 @@ def evaluate_cross_source_match(
     """
     Evaluates cross-source event matching between two flight records using multi-factor criteria:
     - Primary Factors (Hard Prerequisites): Airport, movement type, flight date, flight identity.
+    - Route Compatibility: Explicit conflict if both records name a connected
+      airport (IATA or ICAO) and the codes differ; a missing code is not a conflict.
     - Airframe Compatibility: Explicit conflict if non-empty registrations or hexes differ.
     - Operating Carrier / Codeshare Compatibility: Explicit conflict if carriers differ without codeshare.
     - Temporal Window Comparison:
@@ -598,6 +600,47 @@ def evaluate_cross_source_match(
             "conflict_reason": f"Different flight numbers: {fn_a} vs {fn_b}",
             "time_diff_minutes": None
         }
+
+    # Connected-airport (route) conflict check: the same flight number, date,
+    # direction and time window must not merge two records that explicitly
+    # name different connected airports (e.g. a diversion, a source error,
+    # or a reused flight number). A code missing on one side is not a
+    # conflict and does not block the merge, mirroring the registration
+    # check below; it simply provides no route corroboration.
+    def _connected_code(event: Dict[str, Any], field: str) -> str:
+        return str(event.get(field) or "").strip().upper().replace(" ", "")
+
+    conn_iata_a = _connected_code(event_a, "connected_airport_iata")
+    conn_iata_b = _connected_code(event_b, "connected_airport_iata")
+    conn_icao_a = _connected_code(event_a, "connected_airport_icao")
+    conn_icao_b = _connected_code(event_b, "connected_airport_icao")
+
+    # Sources sometimes place a code in the wrong field or use a city code
+    # beside the airport code (observed in the raw data for Bucharest:
+    # official BUH/OTP vs Flightradar24 OTP/LROP). A code that appears as
+    # one record's IATA and the other's ICAO is positive evidence both
+    # records name the same connected airport, so it overrides the
+    # same-field differences instead of splitting a verified merge.
+    cross_field_alias = bool(
+        (conn_iata_a and conn_iata_a == conn_icao_b)
+        or (conn_icao_a and conn_icao_a == conn_iata_b)
+    )
+    if not cross_field_alias:
+        for code_label, conn_a, conn_b in (
+            ("IATA", conn_iata_a, conn_iata_b),
+            ("ICAO", conn_icao_a, conn_icao_b),
+        ):
+            if conn_a and conn_b and conn_a != conn_b:
+                return {
+                    "can_merge": False,
+                    "match_status": "CONFLICT_CONNECTED_AIRPORT",
+                    "confidence_score": 0.0,
+                    "conflict_reason": (
+                        f"Conflicting connected airport {code_label} codes: "
+                        f"{conn_a} vs {conn_b}"
+                    ),
+                    "time_diff_minutes": None
+                }
 
     # Airframe conflict check
     reg_a = str(event_a.get("aircraft_registration") or "").strip().upper()
@@ -715,7 +758,7 @@ def deduplicate_with_audit(
     Conservative deduplication:
     - Partitioned by airport_id and movement_type (arrivals and departures are NEVER merged).
     - Matches identical normalized flight number on the same local date using evaluate_cross_source_match.
-    - Evaluates carrier, airframe registration, and temporal reference window.
+    - Evaluates connected airport, carrier, airframe registration, and temporal reference window.
     """
     audit_log = []
     stats = {
@@ -841,6 +884,25 @@ def deduplicate_with_audit(
 
                     placed = True
                     break
+                elif match_res["match_status"] == "CONFLICT_CONNECTED_AIRPORT":
+                    # Record the rejection so a route conflict that used to
+                    # merge silently is visible in the deduplication audit.
+                    audit_log.append({
+                        "canonical_event_id": lead["event_id"],
+                        "airport_id": lead["airport_id"],
+                        "flight_number": lead["flight_number"],
+                        "movement_type": lead["movement_type"],
+                        "flight_date": lead["flight_date"],
+                        "source_a": lead["source"],
+                        "source_a_record_id": lead["source_record_id"],
+                        "source_a_raw_time": lead_raw_time,
+                        "source_b": cand["source"],
+                        "source_b_record_id": cand["source_record_id"],
+                        "source_b_raw_time": cand_raw_time,
+                        "time_difference_minutes": match_res["time_diff_minutes"],
+                        "matching_rule": match_res["match_status"],
+                        "resolution_status": "CONFLICT_KEPT_SEPARATE",
+                    })
                 elif match_res["match_status"] in ("POTENTIAL_MATCH_AMBIGUOUS_DELTA", "POTENTIAL_MATCH_LACKS_TIME"):
                     stats["flagged_ambiguous_count"] += 1
                     audit_log.append({
