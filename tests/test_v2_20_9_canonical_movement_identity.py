@@ -179,7 +179,7 @@ class TestCanonicalEventIdentityV2209:
             assert day["resolved_commercial_movement_count"] + day["ambiguous_movement_identity_count"] <= day["total_records"]
 
     def test_null_or_unavailable_movement_identity_on_schedule_only_dates(self):
-        """Verifies dates with only timetable slots have 0 resolved operational movements."""
+        """Schedule-only dates: derived movement counts are null, not zero."""
         res = client.get("/api/movements/comparison?airport_id=DAM&start_date=2026-10-01&end_date=2026-10-01")
         assert res.status_code == 200
         rows = res.json()["comparison"]
@@ -187,8 +187,10 @@ class TestCanonicalEventIdentityV2209:
         day = rows[0]
         assert day["scheduled_record_count"] > 0
         assert day["commercial_operational_event_count"] == 0
-        assert day["resolved_commercial_movement_count"] == 0
-        assert day["unique_operating_flight_count"] == 0
+        # No operational observation that day: unknown (null), not zero.
+        assert day["resolved_commercial_movement_count"] is None
+        assert day["unique_operating_flight_count"] is None
+        assert day["observation_status"] == "no_operational_observation"
 
 
 class TestClassificationConsistencyV2209:

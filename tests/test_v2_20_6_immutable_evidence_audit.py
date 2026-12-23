@@ -224,8 +224,12 @@ class TestMovementIdentityAndCounting:
         assert res.status_code == 200
         data = res.json()
         for row in data["comparison"]:
-            assert row["confirmed_unique_movement_count"] <= row["commercially_reported_count"]
-            assert row["confirmed_unique_movement_count"] + row["ambiguous_movement_identity_count"] <= row["total_records"]
+            if row["commercially_reported_count"] == 0:
+                # No operational observation: unknown (null), not zero.
+                assert row["confirmed_unique_movement_count"] is None
+            else:
+                assert row["confirmed_unique_movement_count"] <= row["commercially_reported_count"]
+                assert row["confirmed_unique_movement_count"] + row["ambiguous_movement_identity_count"] <= row["total_records"]
 
     def test_carrier_conflict_prevents_merge(self):
         ev1 = {"airport_id": "DAM", "movement_type": "departure", "flight_date": "2026-10-10", "flight_number": "RB100", "airline_name": "Syrian Air", "actual_dep_time": "2026-10-10T08:00:00Z"}

@@ -182,6 +182,10 @@ class TestMovementMetricsSemanticsV2207:
             codeshares = row["codeshare_record_count"]
             total_recs = row["total_records"]
 
+            if comm_events == 0:
+                # No operational observation: unknown (null), not zero.
+                assert resolved is None
+                continue
             # Resolved count cannot exceed commercial operational events
             assert resolved <= comm_events
             # Codeshares are separate from resolved operating movements

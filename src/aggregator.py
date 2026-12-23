@@ -116,7 +116,7 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
             "flight_date": date_str,
             "arrival_count": arr_count,
             "departure_count": dep_count,
-            "completed_movements": completed_movements,
+            "completed_movements": completed_movements if (is_physical.any() or landed_count or departed_count or active_count) else None,
             "scheduled_movements": scheduled_movements,
             "total_movements": total_movements,
             "total_records": total_records,
@@ -128,7 +128,7 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
             "active_count": active_count,
             "domestic_count": domestic_count,
             "international_count": international_count,
-            "unique_aircraft_count": len(aircraft_ids),
+            "unique_aircraft_count": len(aircraft_ids) if aircraft_ids else None,
             "unique_airlines_count": len(airlines),
             "passengers": None,  # Strictly null: no speculative capacity guessing
             "cargo": None,       # Strictly null: no speculative capacity guessing
