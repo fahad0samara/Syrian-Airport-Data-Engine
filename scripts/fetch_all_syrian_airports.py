@@ -12,19 +12,26 @@ sys.path.insert(0, str(root_dir))
 
 from src.config import RAW_DATA_DIR, AVIATIONSTACK_KEY
 from src.adapters.flightradar24 import Flightradar24Adapter
+from src.adapters.gaca_portal import (
+    GacaPortalError, fetch_gaca_payload, payload_is_stale, save_html_snapshot,
+)
 
 logger = logging.getLogger(__name__)
 
-# Official FIDS portals: (source name, URL, raw filename, timeout seconds)
+# Official portals: (source name, URL, raw filename, timeout, airport).
+# DAM/ALP/DEZ migrated to gaca.gov.sy pages embedding todays_flights
+# (FR24-republished data, hence the gaca_fr24_* source identity — not
+# the retired official-board identity). KAC has no GACA page and its
+# legacy endpoint still answers (currently zero flights).
 OFFICIAL_PORTALS = [
-    ("damairport_official", "https://damairport.gov.sy/api/flights.php",
-     "damairport_official_flights_raw.json", 15),
-    ("alpairport_official", "https://alpairport.gov.sy/api/flights.php",
-     "alpairport_official_flights_raw.json", 15),
+    ("gaca_fr24_dam", "https://gaca.gov.sy/ar/airports/dam",
+     "gaca_fr24_dam_flights_raw.json", 15, "DAM"),
+    ("gaca_fr24_alp", "https://gaca.gov.sy/ar/airports/alp",
+     "gaca_fr24_alp_flights_raw.json", 15, "ALP"),
     ("qamishliairport_official", "https://qamishliairport.gov.sy/api/flights.php",
-     "qamishliairport_official_flights_raw.json", 10),
-    ("deirezzorairport_official", "https://deirezzorairport.gov.sy/api/flights.php",
-     "deirezzorairport_official_flights_raw.json", 10),
+     "qamishliairport_official_flights_raw.json", 10, "KAC"),
+    ("gaca_fr24_dez", "https://gaca.gov.sy/ar/airports/dez",
+     "gaca_fr24_dez_flights_raw.json", 10, "DEZ"),
 ]
 
 FR24_AIRPORT_CODES = ["dam", "alp", "ltk", "kac", "dez"]
@@ -89,7 +96,9 @@ def fetch_all() -> dict:
         # connection/timeout), or http_error. Failures still count
         # toward the exit code; classification never hides them.
         from src.adapters.base import classify_fetch_error
-        if isinstance(error, urllib.error.HTTPError):
+        if isinstance(error, GacaPortalError):
+            category = error.error_category
+        elif isinstance(error, urllib.error.HTTPError):
             category = classify_fetch_error(error.code, str(error))
         elif isinstance(error, (urllib.error.URLError, TimeoutError, OSError)):
             category = "unreachable"
@@ -107,11 +116,34 @@ def fetch_all() -> dict:
     print("FETCHING REAL AVIATION DATA FOR ALL SYRIAN AIRPORTS")
     print("=" * 60)
 
-    # 1-4. Official airport portals
-    for idx, (source, url, filename, timeout) in enumerate(OFFICIAL_PORTALS, start=1):
+    # 1-4. Official airport portals (GACA pages + legacy KAC)
+    for idx, (source, url, filename, timeout, airport) in enumerate(OFFICIAL_PORTALS, start=1):
         print(f"\n[{idx}] Fetching {source} ({url})...")
         try:
-            data = _fetch_json(url, timeout)
+            if source.startswith("gaca_fr24_"):
+                def _fetch_text(_url, _timeout=timeout):
+                    req = urllib.request.Request(
+                        _url, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req, timeout=_timeout) as res:
+                        return res.read().decode("utf-8", errors="replace")
+                html_holder = {}
+                def _capture(_url):
+                    html_holder["html"] = _fetch_text(_url)
+                    return html_holder["html"]
+                data = fetch_gaca_payload(airport, _capture)
+                save_html_snapshot(html_holder["html"], airport)
+                if payload_is_stale(data):
+                    # Stale upstream data: EMPTY, never a success,
+                    # and do not overwrite the raw file with it.
+                    summary["sources_empty"] += 1
+                    summary["warnings"].append(
+                        {"source": source, "error": "GACA payload meta.stale=true",
+                         "error_category": "stale_source"})
+                    print(f" -> {source}: EMPTY (stale_source)")
+                    logger.warning("fetch_all: %s EMPTY (stale_source)", source)
+                    continue
+            else:
+                data = _fetch_json(url, timeout)
             save_payload(filename, data)
             count = len(data) if isinstance(data, list) else len(data.get("flights", []))
             if count > 0:

@@ -30,6 +30,7 @@ DAILY_SOURCE_SLA_HOURS = 26.0
 SOURCE_TYPE_SLA_HOURS: Dict[str, Optional[float]] = {
     # Live sources polled by the daily refresh.
     "official_portal": DAILY_SOURCE_SLA_HOURS,
+    "republished_commercial_feed": DAILY_SOURCE_SLA_HOURS,
     "terrestrial_adsb_radar": DAILY_SOURCE_SLA_HOURS,
     "commercial_api_feed": DAILY_SOURCE_SLA_HOURS,
     # Static / archival sources: age alone never makes them "stale".
