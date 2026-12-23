@@ -112,6 +112,18 @@ python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
 - **توثيق واجهة البرمجة (Swagger UI)**: عبر الرابط `http://127.0.0.1:8000/docs`.
 - **التوثيق البديل (ReDoc)**: عبر الرابط `http://127.0.0.1:8000/redoc`.
 
+### تشغيل بـ Docker (عرض للقراءة فقط)
+
+```bash
+docker compose up --build
+# ثم افتح http://127.0.0.1:8000/
+```
+
+الصورة تحمل لقطة بيانات عرض منقّاة (~30MB بدل 116MB) وتعمل كمستخدم غير
+root مع healthcheck على `/health`، ولا تحتاج أي سرّ للعرض. تفاصيل النشر
+ومتغيرات البيئة وتحديث اللقطة من فرع `data/daily` في
+[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
 ---
 
 ## 6. واجهات API
