@@ -255,7 +255,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt 'httpx>=0.24.0,<1.0.0'
       - uses: actions/download-artifact@v4
         with:
           name: state-bundle-${{ github.run_id }}
