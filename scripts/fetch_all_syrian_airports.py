@@ -1,4 +1,5 @@
 import urllib.request
+import urllib.error
 import json
 import logging
 from datetime import datetime, timezone
@@ -76,16 +77,31 @@ def fetch_all() -> dict:
     summary = {
         "sources_succeeded": 0,
         "sources_failed": 0,
+        "sources_empty": 0,
         "sources_skipped": 0,
         "failures": [],
         "warnings": [],
     }
 
     def record_failure(source: str, error: Exception) -> None:
+        # Classify so the summary says why: endpoint_gone (404, portal
+        # migrated), blocked (401/403/418/429), unreachable (DNS/
+        # connection/timeout), or http_error. Failures still count
+        # toward the exit code; classification never hides them.
+        from src.adapters.base import classify_fetch_error
+        if isinstance(error, urllib.error.HTTPError):
+            category = classify_fetch_error(error.code, str(error))
+        elif isinstance(error, (urllib.error.URLError, TimeoutError, OSError)):
+            category = "unreachable"
+        else:
+            category = classify_fetch_error(0, str(error)) if "HTTP Error 404" in str(error) else "error"
+            if "404" in str(error):
+                category = "endpoint_gone"
         summary["sources_failed"] += 1
-        summary["failures"].append({"source": source, "error": str(error)})
-        print(f"Error fetching {source}: {error}")
-        logger.error("fetch_all: source %s failed: %s", source, error)
+        summary["failures"].append(
+            {"source": source, "error": str(error), "error_category": category})
+        print(f"Error fetching {source} [{category}]: {error}")
+        logger.error("fetch_all: source %s failed [%s]: %s", source, category, error)
 
     print("=" * 60)
     print("FETCHING REAL AVIATION DATA FOR ALL SYRIAN AIRPORTS")
@@ -97,7 +113,14 @@ def fetch_all() -> dict:
         try:
             data = _fetch_json(url, timeout)
             save_payload(filename, data)
-            summary["sources_succeeded"] += 1
+            count = len(data) if isinstance(data, list) else len(data.get("flights", []))
+            if count > 0:
+                summary["sources_succeeded"] += 1
+            else:
+                # 200 with no flights is EMPTY, not a success.
+                summary["sources_empty"] += 1
+                print(f" -> {source}: EMPTY (200, 0 flights)")
+                logger.warning("fetch_all: %s EMPTY (200, 0 flights)", source)
         except Exception as e:
             record_failure(source, e)
 
@@ -140,9 +163,10 @@ def fetch_all() -> dict:
         elif page_errors:
             record_failure(source, RuntimeError("; ".join(page_errors)))
         else:
-            # Reachable but genuinely no flights: not a failure.
-            summary["sources_succeeded"] += 1
-            print(f" -> FR24 {code.upper()}: 0 flights reported")
+            # Reachable but genuinely no flights: EMPTY, not success
+            # and not failure.
+            summary["sources_empty"] += 1
+            print(f" -> FR24 {code.upper()}: EMPTY (0 flights reported)")
 
     # 6. AviationStack (if key is set)
     if AVIATIONSTACK_KEY:
@@ -165,6 +189,7 @@ def fetch_all() -> dict:
     print(
         "RAW DATA FETCHING COMPLETED: "
         f"{summary['sources_succeeded']} succeeded, "
+        f"{summary['sources_empty']} empty, "
         f"{summary['sources_failed']} failed, "
         f"{summary['sources_skipped']} skipped"
     )

@@ -34,7 +34,10 @@ def run_daily_refresh():
         ingest_summary = run_ingestion_pipeline()
         failed = ingest_summary.get('sources_failed', 0)
         sources_failed += failed
-        logging.info(f"Ingestion pipeline: {ingest_summary['sources_succeeded']} succeeded, {failed} failed, {ingest_summary.get('sources_skipped', 0)} skipped, {ingest_summary['total_records_fetched']} records fetched.")
+        logging.info(f"Ingestion pipeline: {ingest_summary['sources_succeeded']} succeeded, {ingest_summary.get('sources_empty', 0)} empty, {failed} failed, {ingest_summary.get('sources_skipped', 0)} skipped, {ingest_summary['total_records_fetched']} records fetched.")
+        for run in ingest_summary.get('runs', []):
+            if run.get('status') == 'FAILED':
+                logging.error(f"Ingestion source failed: {run.get('adapter')} [{run.get('error_category', 'error')}]: {run.get('error')}")
     except Exception:
         sources_failed += 1
         logging.exception("Ingestion pipeline raised; continuing with fetch_all and existing data.")
@@ -43,9 +46,9 @@ def run_daily_refresh():
         fetch_summary = fetch_all() or {}
         failed = fetch_summary.get('sources_failed', 0)
         sources_failed += failed
-        logging.info(f"fetch_all: {fetch_summary.get('sources_succeeded', 0)} succeeded, {failed} failed, {fetch_summary.get('sources_skipped', 0)} skipped.")
+        logging.info(f"fetch_all: {fetch_summary.get('sources_succeeded', 0)} succeeded, {fetch_summary.get('sources_empty', 0)} empty, {failed} failed, {fetch_summary.get('sources_skipped', 0)} skipped.")
         for failure in fetch_summary.get('failures', []):
-            logging.error(f"fetch_all source failed: {failure['source']}: {failure['error']}")
+            logging.error(f"fetch_all source failed: {failure['source']} [{failure.get('error_category', 'error')}]: {failure['error']}")
     except Exception:
         sources_failed += 1
         logging.exception("fetch_all raised; continuing with existing data.")
