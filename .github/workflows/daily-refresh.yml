@@ -1,50 +1,69 @@
 name: Daily ingestion refresh
 
-# Scheduled daily ingestion for Syrian-Airport-Data-Engine.
+# Scheduled daily ingestion for Syrian-Airport-Data-Engine, with
+# accumulating operational state on the orphan `data/daily` branch.
 #
-# IMPORTANT — data persistence: this workflow deliberately does NOT commit
-# updated .db / data files back to master. Committing an ~11 MB binary
-# database every day would bloat git history and break the protected
-# baseline hash tests. Instead, each run uploads its outputs as a build
-# artifact (retained 30 days). That captures a daily snapshot but does
-# NOT accumulate data across runs: every run starts from the tracked
-# baseline in master. Before relying on the schedule, choose a durable
-# home for the accumulating data — see docs/daily-ingestion-runbook.md
-# (data branch, GitHub Releases, or external storage) and wire the
-# download/upload steps accordingly.
+# DESIGN (see docs/daily-ingestion-runbook.md)
+# - Two jobs with split privileges.  `fetch` (contents: read, holds the
+#   AviationStack secret, processes untrusted external content) can
+#   never write to the repo.  `push-state` (contents: write, no secret,
+#   no external content) only verifies and pushes the state bundle the
+#   fetch job produced.  Nothing is ever committed to master, so the
+#   protected baseline and its hash tests are untouched.
+# - State = minimum for continuity: operational DB + processed exports
+#   + rolling raw JSON + manifest (SHA-256 per file, record counts).
+#   Raw snapshots/reports stay in the 30-day artifact / monthly archive.
+# - State is pushed only if publishing completed (daily_refresh writes
+#   DAILY_REFRESH_STATUS_FILE).  A source failure with completed
+#   publishing still snapshots (state is consistent; run stays red for
+#   alerting).  A publish crash never snapshots.
+# - Push guards: manifest hashes + SQLite integrity/foreign-key check +
+#   record-shrink guard + file allowlist (scripts/data_state.py), the
+#   data-branch head must not have moved since fetch started, and
+#   --force is never used.  Same-day identical state is a no-op.
 #
-# Activation: scheduled workflows only run from the default branch, so
-# this file must land on master first. AVIATIONSTACK_KEY must be added
-# as a repository secret (Settings -> Secrets and variables -> Actions);
-# without it that source is counted as skipped, not failed.
+# ACTIVATION: master branch protection is a precondition (see runbook).
+# This file must replace .github/workflows/daily-refresh.yml on master
+# (scheduled workflows only run from the default branch).
 
 on:
   schedule:
     # 03:17 UTC daily (~06:17 Asia/Damascus in winter, 07:17 in summer).
-    # Off-the-hour minute avoids GitHub's peak cron congestion.
     - cron: "17 3 * * *"
   workflow_dispatch:
 
-# Least privilege: the job only reads the repo and uploads artifacts.
+# Read-only by default; only the push job below gets write.
 permissions:
   contents: read
 
 # Never run two refreshes at once; queue instead of cancelling so a
-# manual dispatch cannot kill a scheduled capture mid-flight.
+# manual dispatch cannot kill a scheduled capture mid-flight.  This
+# also serializes state pushes.
 concurrency:
   group: daily-ingestion-refresh
   cancel-in-progress: false
 
 jobs:
-  refresh:
+  fetch:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
     env:
       AVIATIONSTACK_KEY: ${{ secrets.AVIATIONSTACK_KEY }}
       PYTHONUNBUFFERED: "1"
+      DAILY_REFRESH_STATUS_FILE: ${{ github.workspace }}/.daily_refresh_status.json
+      STATE_DIR: ${{ github.workspace }}/../data-state
+    outputs:
+      publish_completed: ${{ steps.outcome.outputs.publish_completed }}
+      refresh_outcome: ${{ steps.refresh.outcome }}
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Do not leave the token in .git/config while untrusted
+          # external content is being processed.
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -57,15 +76,64 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Check out accumulating state (data/daily, read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$remote" data/daily >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch data/daily "$remote" "$STATE_DIR"
+            base_head="$(git -C "$STATE_DIR" rev-parse HEAD)"
+            echo "Checked out existing data/daily state at $base_head."
+          else
+            # First run: empty state; restore seeds from the tracked
+            # baseline, and the push job creates the orphan branch.
+            mkdir -p "$STATE_DIR"
+            base_head="none"
+            echo "No data/daily branch yet; will seed from master baseline."
+          fi
+          echo "$base_head" > "$GITHUB_WORKSPACE/.state_base_head"
+
+      - name: Restore accumulating state
+        run: |
+          python scripts/data_state.py restore \
+            --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
+
       - name: Run daily refresh
         id: refresh
-        # Continue on error so artifacts upload even on partial failure;
-        # the final step re-raises the failure so the run goes red and
-        # GitHub's failure notification fires.
         continue-on-error: true
         run: python scripts/daily_refresh.py
 
-      - name: Upload refresh outputs
+      - name: Snapshot state bundle (local only; push job publishes)
+        id: outcome
+        if: always()
+        run: |
+          publish_completed="$(python -c "import json,os; p=os.environ['DAILY_REFRESH_STATUS_FILE']; print(str(json.load(open(p))['publish_completed']).lower() if os.path.exists(p) else 'false')")"
+          echo "publish_completed=$publish_completed" >> "$GITHUB_OUTPUT"
+          if [ "$publish_completed" != "true" ]; then
+            echo "::warning::Publishing did not complete; state will NOT be pushed. Last good state on data/daily is preserved."
+            exit 0
+          fi
+          python scripts/data_state.py snapshot \
+            --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE" \
+            --run-id "${{ github.run_id }}" --code-sha "${{ github.sha }}"
+          python scripts/data_state.py verify \
+            --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
+          mkdir -p "$GITHUB_WORKSPACE/state-bundle"
+          cp -r "$STATE_DIR/state" "$GITHUB_WORKSPACE/state-bundle/state"
+          cp "$GITHUB_WORKSPACE/.state_base_head" "$GITHUB_WORKSPACE/state-bundle/base_head.txt"
+          du -sh "$GITHUB_WORKSPACE/state-bundle" | cut -f1 > "$GITHUB_WORKSPACE/state-bundle/size.txt"
+
+      - name: Upload state bundle for push job
+        if: steps.outcome.outputs.publish_completed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: state-bundle-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: error
+          path: state-bundle/
+
+      - name: Upload refresh outputs (backup)
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -79,19 +147,98 @@ jobs:
             data/raw/snapshots/
             reports/
 
+  push-state:
+    needs: fetch
+    if: needs.fetch.outputs.publish_completed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      STATE_DIR: ${{ github.workspace }}/../data-state
+
+    steps:
+      # Code checkout only for scripts/data_state.py verification;
+      # no secret and no external content in this job.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download state bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: state-bundle-${{ github.run_id }}
+          path: state-bundle
+
+      - name: Verify bundle and push to data/daily
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          base_head="$(cat state-bundle/base_head.txt)"
+          if git ls-remote --exit-code --heads "$remote" data/daily >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch data/daily "$remote" "$STATE_DIR"
+            current_head="$(git -C "$STATE_DIR" rev-parse HEAD)"
+            if [ "$current_head" != "$base_head" ]; then
+              echo "::error::data/daily head moved since fetch started ($base_head -> $current_head); refusing to push over a newer state. Re-run the workflow."
+              exit 1
+            fi
+          else
+            if [ "$base_head" != "none" ]; then
+              echo "::error::data/daily existed at fetch time but is gone now; refusing."
+              exit 1
+            fi
+            mkdir -p "$STATE_DIR"
+            git -C "$STATE_DIR" init -q
+            git -C "$STATE_DIR" remote add origin "$remote"
+          fi
+          git -C "$STATE_DIR" config user.name "github-actions[bot]"
+          git -C "$STATE_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Replace state/ with the verified bundle, then re-verify in
+          # place (hashes, SQLite integrity/FK, allowlist) before commit.
+          rm -rf "$STATE_DIR/state"
+          cp -r state-bundle/state "$STATE_DIR/state"
+          python scripts/data_state.py verify \
+            --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
+          cd "$STATE_DIR"
+          git add -A
+          # Allowlist on the staged commit itself: only state/ paths.
+          staged="$(git diff --cached --name-only)"
+          echo "$staged" | grep -v '^state/' && { echo "::error::Staged paths outside state/ allowlist."; exit 1; } || true
+          if git diff --cached --quiet; then
+            echo "State unchanged (same-day identical); nothing to push."
+            exit 0
+          fi
+          git commit -q -m "data: daily state $(date -u +%F) (run ${{ github.run_id }})"
+          # Never --force: a rejected push means a newer state landed
+          # first; fail loudly, the artifact bundle is the backup.
+          git push origin HEAD:data/daily
+          echo "Pushed accumulated state to data/daily. Bundle size: $(cat "$GITHUB_WORKSPACE/state-bundle/size.txt")"
+
       - name: Summarize result
         if: always()
         run: |
           {
             echo "## Daily ingestion refresh"
             echo ""
-            echo "- Refresh step outcome: **${{ steps.refresh.outcome }}**"
-            echo "- Outputs are in the \`daily-refresh-${{ github.run_id }}\` artifact (30-day retention)."
-            echo "- Nothing was committed to master; see docs/daily-ingestion-runbook.md for the data-persistence decision."
+            echo "- Refresh outcome: **${{ needs.fetch.outputs.refresh_outcome }}**"
+            echo "- Accumulated state: \`data/daily\` branch, \`state/manifest.json\`"
+            echo "- Backup: \`daily-refresh-${{ github.run_id }}\` artifact (30-day retention)"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  report-failure:
+    needs: [fetch, push-state]
+    if: always() && needs.fetch.outputs.refresh_outcome == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
       - name: Fail the run if ingestion failed
-        if: steps.refresh.outcome == 'failure'
         run: |
-          echo "::error::Daily refresh reported failed source(s); see the refresh step log and the uploaded artifact."
+          echo "::error::Daily refresh reported failed source(s) or a publish failure; see the fetch job log and the uploaded artifact."
           exit 1
