@@ -8,6 +8,7 @@ from fastapi import FastAPI, Query, HTTPException, Response
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 import sqlite3
 
 from src.config import (
@@ -47,13 +48,97 @@ ALLOWED_ORIGINS = (
     else ["http://localhost:8000", "http://127.0.0.1:8000"]
 )
 
+# The API is read-only (GET endpoints only, no cookies), so CORS is
+# least-privilege: GET from explicit origins, no credentials.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["*"],
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=["Accept"],
 )
+
+# Compress larger responses (dashboards, flight lists) when the client
+# accepts gzip; small responses such as /health stay untouched.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+
+class SecurityAndCacheHeadersMiddleware:
+    """Pure-ASGI middleware adding security and cache headers.
+
+    Security headers are added to every HTTP response. Cache policy:
+    static assets may be cached for an hour, dashboard HTML must
+    revalidate so UI updates show immediately, health/export responses
+    are never stored, and other successful GET API responses get a
+    short shared cache. Payloads are never modified.
+    """
+
+    _SECURITY_HEADERS = (
+        (b"x-content-type-options", b"nosniff"),
+        (b"x-frame-options", b"DENY"),
+        (b"referrer-policy", b"same-origin"),
+        (b"permissions-policy", b"camera=(), microphone=(), geolocation=()"),
+        # Light CSP that does not break the current inline scripts/styles
+        # or Google Fonts; a strict script-src waits for frontend unification.
+        (b"content-security-policy",
+         b"frame-ancestors 'none'; base-uri 'self'; object-src 'none'"),
+    )
+    _DASHBOARD_PATHS = {"/", "/data", "/monitor", "/air-traffic"}
+
+    def __init__(self, app):
+        self.app = app
+
+    def _cache_control(self, path, method, status):
+        if method != "GET" or status != 200:
+            return None
+        if path.startswith("/static/"):
+            return b"public, max-age=3600"
+        if path in self._DASHBOARD_PATHS:
+            return b"no-cache"
+        if path == "/health" or "/export" in path:
+            return b"no-store"
+        if path.startswith("/api/"):
+            return b"public, max-age=60"
+        return None
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                headers = message.setdefault("headers", [])
+                present = {name.lower() for name, _ in headers}
+                for name, value in self._SECURITY_HEADERS:
+                    if name not in present:
+                        headers.append((name, value))
+                # HSTS only over HTTPS (direct or via a trusted proxy header)
+                forwarded_proto = dict(scope.get("headers") or []).get(
+                    b"x-forwarded-proto", b""
+                )
+                if scope.get("scheme") == "https" or forwarded_proto == b"https":
+                    if b"strict-transport-security" not in present:
+                        headers.append(
+                            (b"strict-transport-security",
+                             b"max-age=31536000; includeSubDomains")
+                        )
+                if b"cache-control" not in present:
+                    cache_control = self._cache_control(
+                        scope.get("path", ""),
+                        scope.get("method", ""),
+                        message.get("status", 0),
+                    )
+                    if cache_control:
+                        headers.append((b"cache-control", cache_control))
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+# Added last so it wraps CORS/GZip and headers also cover preflight and
+# compressed responses.
+app.add_middleware(SecurityAndCacheHeadersMiddleware)
 
 # Static files for Data Tab UI
 if STATIC_DIR.exists():

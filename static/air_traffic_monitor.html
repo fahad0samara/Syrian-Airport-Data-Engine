@@ -1191,6 +1191,13 @@
 
   <!-- JavaScript Logic -->
   <script>
+
+    // Escape externally-sourced values before injecting them via innerHTML.
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
     (function() {
       // Elements
       const airportSelect = document.getElementById('filter-airport');
@@ -1377,7 +1384,7 @@
           renderChart(rows);
         } catch (err) {
           console.error(err);
-          tableBody.innerHTML = `<tr><td colspan="16" style="text-align:center; padding: 20px; color: #DC2626;">تعذر تحميل ملخص البيانات: ${err.message}</td></tr>`;
+          tableBody.innerHTML = `<tr><td colspan="16" style="text-align:center; padding: 20px; color: #DC2626;">تعذر تحميل ملخص البيانات: ${escapeHtml(err.message)}</td></tr>`;
           chartList.innerHTML = `<div style="text-align:center; padding: 20px; color: #DC2626;">تعذر تحميل المخطط البياني.</div>`;
         }
       }
@@ -1391,28 +1398,28 @@
         let html = '';
         rows.forEach(r => {
           const actualCell = r.actual_movements !== null
-            ? `<span class="cell-actual-val" title="عينة 9-10 تشرين الأول فقط">${Number(r.actual_movements).toLocaleString('ar-SY')} <small style="font-weight:500; color:var(--text-muted);">(48 ساعة)</small></span>`
+            ? `<span class="cell-actual-val" title="عينة 9-10 تشرين الأول فقط">${escapeHtml(Number(r.actual_movements).toLocaleString('ar-SY'))} <small style="font-weight:500; color:var(--text-muted);">(48 ساعة)</small></span>`
             : `<span class="cell-unobserved" title="فترة غير مرصودة في التتبع التجاري: فجوة بيانات معلنة">فجوة رصد (Null)</span>`;
 
           const passengerCell = `<span class="cell-null-passengers">غير متاح / Null</span>`;
 
           html += `
             <tr>
-              <td class="cell-numeric" style="font-weight:700;">${r.month}</td>
-              <td><strong>${r.airport_id}</strong></td>
-              <td class="cell-numeric cell-sched-val">${Number(r.scheduled_flights).toLocaleString('ar-SY')}</td>
-              <td class="cell-numeric">${Number(r.scheduled_arrivals || 0).toLocaleString('ar-SY')}</td>
-              <td class="cell-numeric">${Number(r.scheduled_departures || 0).toLocaleString('ar-SY')}</td>
-              <td class="cell-numeric">${Number(r.scheduled_airlines || 0).toLocaleString('ar-SY')}</td>
-              <td class="cell-numeric">${Number(r.scheduled_destinations || 0).toLocaleString('ar-SY')}</td>
-              <td><span class="status-pill status-available">${r.schedule_coverage_status}</span></td>
+              <td class="cell-numeric" style="font-weight:700;">${escapeHtml(r.month)}</td>
+              <td><strong>${escapeHtml(r.airport_id)}</strong></td>
+              <td class="cell-numeric cell-sched-val">${escapeHtml(Number(r.scheduled_flights).toLocaleString('ar-SY'))}</td>
+              <td class="cell-numeric">${escapeHtml(Number(r.scheduled_arrivals || 0).toLocaleString('ar-SY'))}</td>
+              <td class="cell-numeric">${escapeHtml(Number(r.scheduled_departures || 0).toLocaleString('ar-SY'))}</td>
+              <td class="cell-numeric">${escapeHtml(Number(r.scheduled_airlines || 0).toLocaleString('ar-SY'))}</td>
+              <td class="cell-numeric">${escapeHtml(Number(r.scheduled_destinations || 0).toLocaleString('ar-SY'))}</td>
+              <td><span class="status-pill status-available">${escapeHtml(r.schedule_coverage_status)}</span></td>
               <td class="cell-numeric">${actualCell}</td>
-              <td class="cell-numeric">${r.observed_arrivals !== null ? Number(r.observed_arrivals).toLocaleString('ar-SY') : '—'}</td>
-              <td class="cell-numeric">${r.observed_departures !== null ? Number(r.observed_departures).toLocaleString('ar-SY') : '—'}</td>
-              <td class="cell-numeric">${r.observed_airlines !== null ? Number(r.observed_airlines).toLocaleString('ar-SY') : '—'}</td>
-              <td class="cell-numeric">${r.observed_destinations !== null ? Number(r.observed_destinations).toLocaleString('ar-SY') : '—'}</td>
-              <td><span class="${r.actual_movements !== null ? 'status-pill status-available' : 'status-pill status-nodata'}">${r.observation_coverage_status}</span></td>
-              <td><span class="status-pill status-unknown">${r.monitoring_outside_status}</span></td>
+              <td class="cell-numeric">${escapeHtml(r.observed_arrivals !== null ? Number(r.observed_arrivals).toLocaleString('ar-SY') : '—')}</td>
+              <td class="cell-numeric">${escapeHtml(r.observed_departures !== null ? Number(r.observed_departures).toLocaleString('ar-SY') : '—')}</td>
+              <td class="cell-numeric">${escapeHtml(r.observed_airlines !== null ? Number(r.observed_airlines).toLocaleString('ar-SY') : '—')}</td>
+              <td class="cell-numeric">${escapeHtml(r.observed_destinations !== null ? Number(r.observed_destinations).toLocaleString('ar-SY') : '—')}</td>
+              <td><span class="${escapeHtml(r.actual_movements !== null ? 'status-pill status-available' : 'status-pill status-nodata')}">${escapeHtml(r.observation_coverage_status)}</span></td>
+              <td><span class="status-pill status-unknown">${escapeHtml(r.monitoring_outside_status)}</span></td>
               <td>${passengerCell}</td>
             </tr>
           `;
@@ -1450,11 +1457,11 @@
             const actualPct = Math.min(100, Math.max(3, (r.actual_movements / maxVal) * 100));
             actualBarContent = `
               <div class="bar-track">
-                <div class="bar-fill fill-actual" style="width: ${actualPct}%;">
-                  <span>${r.actual_movements}</span>
+                <div class="bar-fill fill-actual" style="width: ${escapeHtml(actualPct)}%;">
+                  <span>${escapeHtml(r.actual_movements)}</span>
                 </div>
               </div>
-              <span class="bar-count-label">${Number(r.actual_movements).toLocaleString('ar-SY')} حركة <small style="color:#B45309; font-weight:600;">(عينة 9-10 تشرين الأول فقط)</small></span>
+              <span class="bar-count-label">${escapeHtml(Number(r.actual_movements).toLocaleString('ar-SY'))} حركة <small style="color:#B45309; font-weight:600;">(عينة 9-10 تشرين الأول فقط)</small></span>
             `;
           } else {
             actualBarContent = `
@@ -1468,8 +1475,8 @@
           html += `
             <div class="chart-bar-group">
               <div class="bar-group-meta">
-                <span class="group-title">${apName}</span>
-                <span class="group-sub">شهر: ${r.month}</span>
+                <span class="group-title">${escapeHtml(apName)}</span>
+                <span class="group-sub">شهر: ${escapeHtml(r.month)}</span>
               </div>
               <div class="bar-group-bars">
                 <!-- Actual Movements Bar -->
@@ -1481,11 +1488,11 @@
                 <div class="bar-row">
                   <span class="bar-label" style="font-weight:600; color:var(--accent);">الرحلات المجدولة (كامل الشهر):</span>
                   <div class="bar-track">
-                    <div class="bar-fill fill-sched" style="width: ${schedPct}%;">
-                      <span>${r.scheduled_flights}</span>
+                    <div class="bar-fill fill-sched" style="width: ${escapeHtml(schedPct)}%;">
+                      <span>${escapeHtml(r.scheduled_flights)}</span>
                     </div>
                   </div>
-                  <span class="bar-count-label">${Number(r.scheduled_flights).toLocaleString('ar-SY')} رحلة <small style="color:var(--text-light);">(كامل الشهر)</small></span>
+                  <span class="bar-count-label">${escapeHtml(Number(r.scheduled_flights).toLocaleString('ar-SY'))} رحلة <small style="color:var(--text-light);">(كامل الشهر)</small></span>
                 </div>
               </div>
             </div>

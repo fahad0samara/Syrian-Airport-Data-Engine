@@ -1908,6 +1908,23 @@
 
   <!-- Application Logic -->
   <script>
+
+    // Escape externally-sourced values before injecting them via innerHTML.
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    // Only allow http(s) URLs from data into href attributes.
+    function safeHttpUrl(value) {
+      try {
+        const url = new URL(String(value ?? ''));
+        return (url.protocol === 'https:' || url.protocol === 'http:') ? escapeHtml(url.href) : '#';
+      } catch (e) {
+        return '#';
+      }
+    }
     function switchTab(tabId) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -2010,7 +2027,7 @@
           if (f.record_nature === 'physical_movement') {
             natureBadge = '<span class="badge badge-success">مرصودة تجارياً (Commercially Reported)</span>';
           } else if (f.record_nature === 'marketing_codeshare') {
-            natureBadge = `<span class="badge badge-primary">رمز مشترك (Codeshare)</span>${f.operating_flight_number ? '<br><small style="color:var(--text-muted);">(مشغلة: ' + f.operating_flight_number + ')</small>' : ''}`;
+            natureBadge = `<span class="badge badge-primary">رمز مشترك (Codeshare)</span>${f.operating_flight_number ? '<br><small style="color:var(--text-muted);">(مشغلة: ' + escapeHtml(f.operating_flight_number) + ')</small>' : ''}`;
           } else if (f.record_nature === 'unverified_movement') {
             natureBadge = '<span class="badge badge-warning">غير مؤكدة (Unverified)</span>';
           } else {
@@ -2032,20 +2049,20 @@
 
           return `
           <tr>
-            <td><strong>${f.airport_id || f.airport_iata}</strong></td>
+            <td><strong>${escapeHtml(f.airport_id || f.airport_iata)}</strong></td>
             <td>${moveTypeBadge}</td>
-            <td><strong class="mono">${f.flight_number}</strong></td>
+            <td><strong class="mono">${escapeHtml(f.flight_number)}</strong></td>
             <td>${natureBadge}</td>
-            <td>${f.airline_name || f.airline_iata || '-'}</td>
-            <td>${f.connected_airport_name ? f.connected_airport_name + ' (' + (f.connected_airport_iata || f.connected_airport_icao) + ')' : (f.connected_airport_iata || '-')}</td>
-            <td><span class="mono">${f.flight_date}</span></td>
-            <td><span class="mono">${(f.scheduled_dep_time || f.scheduled_arr_time || '-').replace('T', ' ').replace('Z', '')}</span></td>
-            <td><span class="mono">${(f.estimated_dep_time || f.estimated_arr_time || '-').replace('T', ' ').replace('Z', '')}</span></td>
-            <td><span class="mono">${(f.actual_dep_time || f.actual_arr_time || '-').replace('T', ' ').replace('Z', '')}</span></td>
-            <td><span class="mono">${f.aircraft_registration || f.aircraft_model || '-'}</span></td>
-            <td><small><strong>النطاق:</strong> ${f.geographic_scope || f.airport_id}<br><strong>المستوى:</strong> ${f.evidence_level || '-'}<br><strong>المدرج:</strong> ${runwayStatus}<br><strong>المزودون:</strong> ${f.provider_count ?? 1} (مستقل: ${f.independent_provider_count ?? 'غير مؤكد'})</small></td>
-            <td><span class="badge ${statusBadgeClass}">${statusTextAr}</span></td>
-            <td><small class="mono">${f.source}</small></td>
+            <td>${escapeHtml(f.airline_name || f.airline_iata || '-')}</td>
+            <td>${escapeHtml(f.connected_airport_name ? f.connected_airport_name + ' (' + (f.connected_airport_iata || f.connected_airport_icao) + ')' : (f.connected_airport_iata || '-'))}</td>
+            <td><span class="mono">${escapeHtml(f.flight_date)}</span></td>
+            <td><span class="mono">${escapeHtml((f.scheduled_dep_time || f.scheduled_arr_time || '-').replace('T', ' ').replace('Z', ''))}</span></td>
+            <td><span class="mono">${escapeHtml((f.estimated_dep_time || f.estimated_arr_time || '-').replace('T', ' ').replace('Z', ''))}</span></td>
+            <td><span class="mono">${escapeHtml((f.actual_dep_time || f.actual_arr_time || '-').replace('T', ' ').replace('Z', ''))}</span></td>
+            <td><span class="mono">${escapeHtml(f.aircraft_registration || f.aircraft_model || '-')}</span></td>
+            <td><small><strong>النطاق:</strong> ${escapeHtml(f.geographic_scope || f.airport_id)}<br><strong>المستوى:</strong> ${escapeHtml(f.evidence_level || '-')}<br><strong>المدرج:</strong> ${runwayStatus}<br><strong>المزودون:</strong> ${escapeHtml(f.provider_count ?? 1)} (مستقل: ${escapeHtml(f.independent_provider_count ?? 'غير مؤكد')})</small></td>
+            <td><span class="badge ${escapeHtml(statusBadgeClass)}">${escapeHtml(statusTextAr)}</span></td>
+            <td><small class="mono">${escapeHtml(f.source)}</small></td>
           </tr>
         `;
         }).join('');
@@ -2076,12 +2093,12 @@
           const ratio = sched > 0 ? ((comm / sched) * 100).toFixed(0) + '%' : (comm > 0 ? '100%' : '0%');
           return `
             <tr>
-              <td><strong class="mono">${c.flight_date}</strong></td>
-              <td><span class="badge badge-purple">${sched} مجدول</span></td>
-              <td><span class="badge badge-success">${comm} مرصود</span></td>
-              <td><strong>${uniqueOp}</strong></td>
-              <td>${csTotal} <small>(${csMatched} مطابق / ${csAmbig} ملتبس)</small></td>
-              <td><strong class="mono">${ratio}</strong></td>
+              <td><strong class="mono">${escapeHtml(c.flight_date)}</strong></td>
+              <td><span class="badge badge-purple">${escapeHtml(sched)} مجدول</span></td>
+              <td><span class="badge badge-success">${escapeHtml(comm)} مرصود</span></td>
+              <td><strong>${escapeHtml(uniqueOp)}</strong></td>
+              <td>${escapeHtml(csTotal)} <small>(${escapeHtml(csMatched)} مطابق / ${escapeHtml(csAmbig)} ملتبس)</small></td>
+              <td><strong class="mono">${escapeHtml(ratio)}</strong></td>
             </tr>
           `;
         }).join('');
@@ -2105,12 +2122,12 @@
         };
         tbody.innerHTML = data.timeline.map(m => `
           <tr style="border-bottom: 1px solid var(--border);">
-            <td style="padding: 6px 10px;"><strong class="mono">${m.source_period}</strong></td>
-            <td style="padding: 6px 10px;"><small>${m.geographic_scope}</small></td>
-            <td style="padding: 6px 10px;"><span class="badge ${catBadges[m.dataset_category] || 'badge-secondary'}">${m.dataset_category}</span></td>
-            <td style="padding: 6px 10px;"><small>${m.evidence_level}</small></td>
-            <td style="padding: 6px 10px;"><strong>${m.record_count}</strong></td>
-            <td style="padding: 6px 10px;"><small style="color: var(--text-muted);">${m.explicit_warning}</small></td>
+            <td style="padding: 6px 10px;"><strong class="mono">${escapeHtml(m.source_period)}</strong></td>
+            <td style="padding: 6px 10px;"><small>${escapeHtml(m.geographic_scope)}</small></td>
+            <td style="padding: 6px 10px;"><span class="badge ${escapeHtml(catBadges[m.dataset_category] || 'badge-secondary')}">${escapeHtml(m.dataset_category)}</span></td>
+            <td style="padding: 6px 10px;"><small>${escapeHtml(m.evidence_level)}</small></td>
+            <td style="padding: 6px 10px;"><strong>${escapeHtml(m.record_count)}</strong></td>
+            <td style="padding: 6px 10px;"><small style="color: var(--text-muted);">${escapeHtml(m.explicit_warning)}</small></td>
           </tr>
         `).join('');
       } catch (e) {
@@ -2150,7 +2167,7 @@
             "future_schedule": "badge-cyan"
           };
           badgeCont.innerHTML = Object.entries(data.classification_breakdown).map(([k, v]) => `
-            <span class="badge ${classColors[k] || 'badge-primary'}">${k.replace(/_/g, ' ')}: <strong>${v}</strong></span>
+            <span class="badge ${escapeHtml(classColors[k] || 'badge-primary')}">${escapeHtml(k.replace(/_/g, ' '))}: <strong>${escapeHtml(v)}</strong></span>
           `).join('');
         }
         document.getElementById('matrix-count').textContent = `عرض ${data.matrix.length} من أصل ${data.total_cells} خلية`;
@@ -2171,14 +2188,14 @@
 
         tbody.innerHTML = data.matrix.map(r => `
           <tr>
-            <td><strong>${r.airport_id}</strong></td>
-            <td><span class="mono">${r.flight_date}</span></td>
-            <td><span class="badge ${classBadgeMap[r.coverage_classification] || 'badge-primary'}">${r.coverage_classification.replace(/_/g, ' ')}</span></td>
-            <td>${r.verified_movements_count}</td>
-            <td>${r.commercial_records_count}</td>
-            <td><small>${r.sources_checked || '-'}</small></td>
-            <td><small>${r.evidence_basis}</small></td>
-            <td><small style="color:var(--text-muted);">${r.notes || '-'}</small></td>
+            <td><strong>${escapeHtml(r.airport_id)}</strong></td>
+            <td><span class="mono">${escapeHtml(r.flight_date)}</span></td>
+            <td><span class="badge ${escapeHtml(classBadgeMap[r.coverage_classification] || 'badge-primary')}">${escapeHtml(r.coverage_classification.replace(/_/g, ' '))}</span></td>
+            <td>${escapeHtml(r.verified_movements_count)}</td>
+            <td>${escapeHtml(r.commercial_records_count)}</td>
+            <td><small>${escapeHtml(r.sources_checked || '-')}</small></td>
+            <td><small>${escapeHtml(r.evidence_basis)}</small></td>
+            <td><small style="color:var(--text-muted);">${escapeHtml(r.notes || '-')}</small></td>
           </tr>
         `).join('');
       } catch (e) {
@@ -2195,9 +2212,9 @@
         if (cardCont && data.summary) {
           cardCont.innerHTML = Object.entries(data.summary).map(([k, v]) => `
             <div class="stat-card" style="padding: 16px;">
-              <div class="stat-title">${k}</div>
-              <div class="stat-value" style="font-size: 24px;">${v.count}</div>
-              <div class="stat-desc">${v.records} سجلاً مسترجعاً</div>
+              <div class="stat-title">${escapeHtml(k)}</div>
+              <div class="stat-value" style="font-size: 24px;">${escapeHtml(v.count)}</div>
+              <div class="stat-desc">${escapeHtml(v.records)} سجلاً مسترجعاً</div>
             </div>
           `).join('');
         }
@@ -2206,15 +2223,15 @@
         if (sBody && data.sources_health) {
           sBody.innerHTML = data.sources_health.map(s => `
             <tr>
-              <td><strong class="mono">${s.source_id}</strong></td>
-              <td>${s.provider_name}</td>
-              <td><span class="badge badge-primary">${s.source_type}</span></td>
-              <td>${s.supported_airports}</td>
-              <td><span class="badge ${s.access_status === 'available' ? 'badge-success' : 'badge-danger'}">${s.access_status === 'available' ? 'متاح (Available)' : 'محظور (Restricted)'}</span></td>
-              <td><span class="badge ${s.freshness_indicator === 'fresh' ? 'badge-success' : 'badge-warning'}">${s.freshness_indicator}</span></td>
-              <td><small>${s.reliability_indicator}</small></td>
-              <td><span class="mono">${s.last_successful_retrieval || 'غير متوفر'}</span></td>
-              <td><small style="color:var(--text-muted);">${s.known_limitations || '-'}</small></td>
+              <td><strong class="mono">${escapeHtml(s.source_id)}</strong></td>
+              <td>${escapeHtml(s.provider_name)}</td>
+              <td><span class="badge badge-primary">${escapeHtml(s.source_type)}</span></td>
+              <td>${escapeHtml(s.supported_airports)}</td>
+              <td><span class="badge ${escapeHtml(s.access_status === 'available' ? 'badge-success' : 'badge-danger')}">${escapeHtml(s.access_status === 'available' ? 'متاح (Available)' : 'محظور (Restricted)')}</span></td>
+              <td><span class="badge ${escapeHtml(s.freshness_indicator === 'fresh' ? 'badge-success' : 'badge-warning')}">${escapeHtml(s.freshness_indicator)}</span></td>
+              <td><small>${escapeHtml(s.reliability_indicator)}</small></td>
+              <td><span class="mono">${escapeHtml(s.last_successful_retrieval || 'غير متوفر')}</span></td>
+              <td><small style="color:var(--text-muted);">${escapeHtml(s.known_limitations || '-')}</small></td>
             </tr>
           `).join('');
         }
@@ -2223,14 +2240,14 @@
         if (rBody && data.recent_runs) {
           rBody.innerHTML = data.recent_runs.map(r => `
             <tr>
-              <td><small class="mono">${r.run_timestamp.replace('T', ' ').substring(0, 19)}</small></td>
-              <td><strong class="mono">${r.source_id}</strong></td>
-              <td><strong>${r.airport_id || 'ALL'}</strong></td>
-              <td><span class="badge ${r.status === 'SUCCESS' ? 'badge-success' : (r.status === 'EMPTY' ? 'badge-warning' : (r.status.includes('RESTRICTED') ? 'badge-purple' : 'badge-danger'))}">${r.status}</span></td>
-              <td><strong>${r.records_fetched}</strong></td>
-              <td><span class="mono">${r.http_status || '-'}</span></td>
-              <td><span class="mono">${r.duration_seconds ? r.duration_seconds.toFixed(2) + ' ث' : '-'}</span></td>
-              <td><small style="color:var(--text-muted);">${r.error_message || '-'}</small></td>
+              <td><small class="mono">${escapeHtml(r.run_timestamp.replace('T', ' ').substring(0, 19))}</small></td>
+              <td><strong class="mono">${escapeHtml(r.source_id)}</strong></td>
+              <td><strong>${escapeHtml(r.airport_id || 'ALL')}</strong></td>
+              <td><span class="badge ${escapeHtml(r.status === 'SUCCESS' ? 'badge-success' : (r.status === 'EMPTY' ? 'badge-warning' : (r.status.includes('RESTRICTED') ? 'badge-purple' : 'badge-danger')))}">${escapeHtml(r.status)}</span></td>
+              <td><strong>${escapeHtml(r.records_fetched)}</strong></td>
+              <td><span class="mono">${escapeHtml(r.http_status || '-')}</span></td>
+              <td><span class="mono">${escapeHtml(r.duration_seconds ? r.duration_seconds.toFixed(2) + ' ث' : '-')}</span></td>
+              <td><small style="color:var(--text-muted);">${escapeHtml(r.error_message || '-')}</small></td>
             </tr>
           `).join('');
         }
@@ -2252,18 +2269,18 @@
 
         tbody.innerHTML = data.daily_movements.map(r => `
           <tr>
-            <td><strong>${r.airport_id}</strong></td>
-            <td><span class="mono">${r.flight_date}</span></td>
-            <td>${r.arrival_count}</td>
-            <td>${r.departure_count}</td>
-            <td><strong>${r.completed_movements}</strong></td>
-            <td>${r.scheduled_movements}</td>
-            <td><strong>${r.total_movements}</strong></td>
-            <td>${r.domestic_count}</td>
-            <td>${r.international_count}</td>
-            <td>${r.unique_aircraft_count}</td>
-            <td>${r.unique_airlines_count}</td>
-            <td><span class="badge badge-${r.coverage_status === 'observed' ? 'success' : 'warning'}">${r.coverage_status}</span></td>
+            <td><strong>${escapeHtml(r.airport_id)}</strong></td>
+            <td><span class="mono">${escapeHtml(r.flight_date)}</span></td>
+            <td>${escapeHtml(r.arrival_count)}</td>
+            <td>${escapeHtml(r.departure_count)}</td>
+            <td><strong>${escapeHtml(r.completed_movements)}</strong></td>
+            <td>${escapeHtml(r.scheduled_movements)}</td>
+            <td><strong>${escapeHtml(r.total_movements)}</strong></td>
+            <td>${escapeHtml(r.domestic_count)}</td>
+            <td>${escapeHtml(r.international_count)}</td>
+            <td>${escapeHtml(r.unique_aircraft_count)}</td>
+            <td>${escapeHtml(r.unique_airlines_count)}</td>
+            <td><span class="badge badge-${escapeHtml(r.coverage_status === 'observed' ? 'success' : 'warning')}">${escapeHtml(r.coverage_status)}</span></td>
           </tr>
         `).join('');
       } catch (e) {
@@ -2278,16 +2295,16 @@
         const tbody = document.getElementById('airports-table-body');
         tbody.innerHTML = rows.map(a => `
           <tr>
-            <td><strong>${a.airport_id}</strong></td>
-            <td><span class="mono">${a.iata_code || '-'} / ${a.icao_code}</span></td>
-            <td><strong>${a.name_ar || a.name}</strong><br><small style="color: var(--text-muted);">${a.name}</small></td>
-            <td>${a.city_ar || a.city}</td>
-            <td><span class="badge badge-primary">${a.airport_type}</span> <small>${a.classification}</small></td>
-            <td><span class="badge badge-${a.operational_status === 'active' ? 'success' : 'warning'}">${a.operational_status}</span></td>
-            <td><span class="mono">${a.latitude ? a.latitude.toFixed(4) + '°, ' + a.longitude.toFixed(4) + '°' : '-'}</span></td>
-            <td><span class="mono">${a.elevation_ft ? a.elevation_ft + ' قدم' : '-'}</span></td>
-            <td><small>${(a.runways || []).map(r => '<span class="mono">' + r.ident + '</span> (' + r.length_ft + ' قدم)').join('<br>') || '-'}</small></td>
-            <td>${a.official_portal_url ? '<a href="' + a.official_portal_url + '" target="_blank" class="mono" style="color:var(--primary); font-size:12px;">' + a.official_portal_url.replace('https://', '') + ' ↗</a>' : '-'}</td>
+            <td><strong>${escapeHtml(a.airport_id)}</strong></td>
+            <td><span class="mono">${escapeHtml(a.iata_code || '-')} / ${escapeHtml(a.icao_code)}</span></td>
+            <td><strong>${escapeHtml(a.name_ar || a.name)}</strong><br><small style="color: var(--text-muted);">${escapeHtml(a.name)}</small></td>
+            <td>${escapeHtml(a.city_ar || a.city)}</td>
+            <td><span class="badge badge-primary">${escapeHtml(a.airport_type)}</span> <small>${escapeHtml(a.classification)}</small></td>
+            <td><span class="badge badge-${escapeHtml(a.operational_status === 'active' ? 'success' : 'warning')}">${escapeHtml(a.operational_status)}</span></td>
+            <td><span class="mono">${escapeHtml(a.latitude ? a.latitude.toFixed(4) + '°, ' + a.longitude.toFixed(4) + '°' : '-')}</span></td>
+            <td><span class="mono">${escapeHtml(a.elevation_ft ? a.elevation_ft + ' قدم' : '-')}</span></td>
+            <td><small>${(a.runways || []).map(r => '<span class="mono">' + escapeHtml(r.ident) + '</span> (' + escapeHtml(r.length_ft) + ' قدم)').join('<br>') || '-'}</small></td>
+            <td>${a.official_portal_url ? '<a href="' + safeHttpUrl(a.official_portal_url) + '" target="_blank" rel="noopener noreferrer" class="mono" style="color:var(--primary); font-size:12px;">' + escapeHtml(a.official_portal_url.replace('https://', '')) + ' ↗</a>' : '-'}</td>
           </tr>
         `).join('');
       } catch (e) {
@@ -2306,16 +2323,16 @@
         const tbody = document.getElementById('hist-table-body');
         tbody.innerHTML = data.records.map(r => `
           <tr>
-            <td><span class="mono">${r.flight_date}</span></td>
-            <td><span class="badge ${r.movement_type === 'arrival' ? 'badge-success' : 'badge-primary'}">${r.movement_type === 'arrival' ? 'وصول' : 'مغادرة'}</span></td>
-            <td><small><strong>${r.scope}</strong></small></td>
-            <td>${r.landed}</td>
-            <td>${r.active}</td>
-            <td>${r.scheduled}</td>
-            <td>${r.cancelled}</td>
-            <td>${r.diverted}</td>
-            <td>${r.unknown}</td>
-            <td><strong>${r.total_recorded_operations}</strong></td>
+            <td><span class="mono">${escapeHtml(r.flight_date)}</span></td>
+            <td><span class="badge ${escapeHtml(r.movement_type === 'arrival' ? 'badge-success' : 'badge-primary')}">${escapeHtml(r.movement_type === 'arrival' ? 'وصول' : 'مغادرة')}</span></td>
+            <td><small><strong>${escapeHtml(r.scope)}</strong></small></td>
+            <td>${escapeHtml(r.landed)}</td>
+            <td>${escapeHtml(r.active)}</td>
+            <td>${escapeHtml(r.scheduled)}</td>
+            <td>${escapeHtml(r.cancelled)}</td>
+            <td>${escapeHtml(r.diverted)}</td>
+            <td>${escapeHtml(r.unknown)}</td>
+            <td><strong>${escapeHtml(r.total_recorded_operations)}</strong></td>
           </tr>
         `).join('');
       } catch (e) {
@@ -2333,16 +2350,16 @@
           if (r.data_category.includes("paid")) cardClass = "paid";
           if (r.data_category.includes("blocked") || r.data_category.includes("unknown")) cardClass = "blocked";
           return `
-            <div class="coverage-card ${cardClass}">
+            <div class="coverage-card ${escapeHtml(cardClass)}">
               <div class="coverage-title">
-                <span>${r.source} &mdash; <em>${r.scope}</em></span>
-                <span class="badge ${cardClass === 'blocked' ? 'badge-danger' : (cardClass === 'paid' ? 'badge-warning' : 'badge-success')}">${r.data_category}</span>
+                <span>${escapeHtml(r.source)} &mdash; <em>${escapeHtml(r.scope)}</em></span>
+                <span class="badge ${escapeHtml(cardClass === 'blocked' ? 'badge-danger' : (cardClass === 'paid' ? 'badge-warning' : 'badge-success'))}">${escapeHtml(r.data_category)}</span>
               </div>
               <div class="coverage-meta">
-                <strong>المقياس:</strong> ${r.metric} | <strong>النوع:</strong> ${r.metric_type}<br>
-                <strong>نافذة الرصد:</strong> <span class="mono">${r.earliest_observed_date}</span> إلى <span class="mono">${r.latest_observed_date}</span> (${r.observed_dates_count} يوماً مرصوداً، ${r.total_observed_records} سجلاً)<br>
-                <strong>حالة التحقق:</strong> ${r.verification_status}<br>
-                <strong>الترخيص:</strong> ${r.source_licensing}
+                <strong>المقياس:</strong> ${escapeHtml(r.metric)} | <strong>النوع:</strong> ${escapeHtml(r.metric_type)}<br>
+                <strong>نافذة الرصد:</strong> <span class="mono">${escapeHtml(r.earliest_observed_date)}</span> إلى <span class="mono">${escapeHtml(r.latest_observed_date)}</span> (${escapeHtml(r.observed_dates_count)} يوماً مرصوداً، ${escapeHtml(r.total_observed_records)} سجلاً)<br>
+                <strong>حالة التحقق:</strong> ${escapeHtml(r.verification_status)}<br>
+                <strong>الترخيص:</strong> ${escapeHtml(r.source_licensing)}
               </div>
             </div>
           `;
@@ -2363,15 +2380,15 @@
         const tbody = document.getElementById('dedup-table-body');
         tbody.innerHTML = data.records.map(r => `
           <tr>
-            <td><strong>${r.airport_id}</strong></td>
-            <td><strong class="mono">${r.flight_number}</strong></td>
-            <td><span class="badge ${r.movement_type === 'arrival' ? 'badge-success' : 'badge-primary'}">${r.movement_type === 'arrival' ? 'وصول' : 'مغادرة'}</span></td>
-            <td><span class="mono">${r.flight_date}</span></td>
-            <td><small><strong>${r.source_a}</strong>: <span class="mono">${r.source_a_raw_time || '-'}</span></small></td>
-            <td><small><strong>${r.source_b}</strong>: <span class="mono">${r.source_b_raw_time || '-'}</span></small></td>
-            <td><span class="mono">${r.time_difference_minutes !== null ? r.time_difference_minutes + ' د' : '-'}</span></td>
-            <td><small>${r.matching_rule}</small></td>
-            <td><span class="badge ${r.resolution_status === 'MERGED_VERIFIED' ? 'badge-success' : (r.resolution_status === 'AMBIGUOUS_KEPT_SEPARATE' ? 'badge-warning' : 'badge-primary')}">${r.resolution_status}</span></td>
+            <td><strong>${escapeHtml(r.airport_id)}</strong></td>
+            <td><strong class="mono">${escapeHtml(r.flight_number)}</strong></td>
+            <td><span class="badge ${escapeHtml(r.movement_type === 'arrival' ? 'badge-success' : 'badge-primary')}">${escapeHtml(r.movement_type === 'arrival' ? 'وصول' : 'مغادرة')}</span></td>
+            <td><span class="mono">${escapeHtml(r.flight_date)}</span></td>
+            <td><small><strong>${escapeHtml(r.source_a)}</strong>: <span class="mono">${escapeHtml(r.source_a_raw_time || '-')}</span></small></td>
+            <td><small><strong>${escapeHtml(r.source_b)}</strong>: <span class="mono">${escapeHtml(r.source_b_raw_time || '-')}</span></small></td>
+            <td><span class="mono">${escapeHtml(r.time_difference_minutes !== null ? r.time_difference_minutes + ' د' : '-')}</span></td>
+            <td><small>${escapeHtml(r.matching_rule)}</small></td>
+            <td><span class="badge ${escapeHtml(r.resolution_status === 'MERGED_VERIFIED' ? 'badge-success' : (r.resolution_status === 'AMBIGUOUS_KEPT_SEPARATE' ? 'badge-warning' : 'badge-primary'))}">${escapeHtml(r.resolution_status)}</span></td>
           </tr>
         `).join('');
       } catch (e) {
@@ -2386,16 +2403,16 @@
         const container = document.getElementById('quality-container');
         container.innerHTML = `
           <div style="margin-bottom: 20px; padding: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);">
-            <h3 style="margin-bottom: 6px;">الحالة الكلية للنزاهة الهيكلية: <span class="badge ${d.overall_status === 'PASSED' ? 'badge-success' : 'badge-danger'}">${d.overall_status === 'PASSED' ? 'اجتياز تام (PASSED)' : 'إخفاق (FAILED)'}</span></h3>
-            <p style="font-size: 13px; color: var(--text-muted); margin: 0;">الفحوصات المجتازة: <strong>${d.passed_checks} من أصل ${d.total_checks}</strong> | توقيت التدقيق الأخير: <span class="mono">${d.audit_timestamp}</span></p>
+            <h3 style="margin-bottom: 6px;">الحالة الكلية للنزاهة الهيكلية: <span class="badge ${escapeHtml(d.overall_status === 'PASSED' ? 'badge-success' : 'badge-danger')}">${escapeHtml(d.overall_status === 'PASSED' ? 'اجتياز تام (PASSED)' : 'إخفاق (FAILED)')}</span></h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin: 0;">الفحوصات المجتازة: <strong>${escapeHtml(d.passed_checks)} من أصل ${escapeHtml(d.total_checks)}</strong> | توقيت التدقيق الأخير: <span class="mono">${escapeHtml(d.audit_timestamp)}</span></p>
           </div>
         ` + d.checks.map(c => `
-          <div class="coverage-card ${c.passed ? '' : 'blocked'}" style="margin-bottom: 10px;">
+          <div class="coverage-card ${escapeHtml(c.passed ? '' : 'blocked')}" style="margin-bottom: 10px;">
             <div class="coverage-title">
-              <span>القاعدة المدققة: <code class="mono">${c.check_name}</code></span>
-              <span class="badge ${c.passed ? 'badge-success' : 'badge-danger'}">${c.passed ? 'اجتياز (PASSED)' : 'إخفاق (FAILED)'}</span>
+              <span>القاعدة المدققة: <code class="mono">${escapeHtml(c.check_name)}</code></span>
+              <span class="badge ${escapeHtml(c.passed ? 'badge-success' : 'badge-danger')}">${escapeHtml(c.passed ? 'اجتياز (PASSED)' : 'إخفاق (FAILED)')}</span>
             </div>
-            <div class="coverage-meta" style="margin-top: 6px;">${c.details}</div>
+            <div class="coverage-meta" style="margin-top: 6px;">${escapeHtml(c.details)}</div>
           </div>
         `).join('');
       } catch (e) {
@@ -2440,9 +2457,9 @@
             const arrH = Math.round((r.arrival_records / maxDaily) * 100);
             const depH = Math.round((r.departure_records / maxDaily) * 100);
             return `
-              <div class="daily-bar-col" title="${r.flight_date}: ${r.total_scheduled_records} رحلة (وصول: ${r.arrival_records}، مغادرة: ${r.departure_records})">
-                <div class="daily-bar-dep" style="height: ${depH}%;"></div>
-                <div class="daily-bar-arr" style="height: ${arrH}%;"></div>
+              <div class="daily-bar-col" title="${escapeHtml(r.flight_date)}: ${escapeHtml(r.total_scheduled_records)} رحلة (وصول: ${escapeHtml(r.arrival_records)}، مغادرة: ${escapeHtml(r.departure_records)})">
+                <div class="daily-bar-dep" style="height: ${escapeHtml(depH)}%;"></div>
+                <div class="daily-bar-arr" style="height: ${escapeHtml(arrH)}%;"></div>
               </div>
             `;
           }).join('');
@@ -2450,15 +2467,15 @@
           const dailyTbody = document.getElementById('fids-daily-table-body');
           dailyTbody.innerHTML = records.map(r => `
             <tr>
-              <td><strong class="mono">${r.flight_date}</strong></td>
-              <td><strong>${r.total_scheduled_records}</strong></td>
-              <td><span class="badge badge-success">${r.arrival_records}</span></td>
-              <td><span class="badge badge-primary">${r.departure_records}</span></td>
-              <td>${r.unique_displayed_flight_numbers}</td>
-              <td>${r.unique_displayed_airline_brands}</td>
-              <td>${r.scheduled_status_count}</td>
-              <td>${r.other_display_status_count > 0 ? '<span class="badge badge-warning">' + r.other_display_status_count + ' (وصلت)</span>' : '0'}</td>
-              <td>${r.duplicate_candidates_count > 0 ? '<span class="badge badge-danger">' + r.duplicate_candidates_count + ' مرشحة</span>' : '0'}</td>
+              <td><strong class="mono">${escapeHtml(r.flight_date)}</strong></td>
+              <td><strong>${escapeHtml(r.total_scheduled_records)}</strong></td>
+              <td><span class="badge badge-success">${escapeHtml(r.arrival_records)}</span></td>
+              <td><span class="badge badge-primary">${escapeHtml(r.departure_records)}</span></td>
+              <td>${escapeHtml(r.unique_displayed_flight_numbers)}</td>
+              <td>${escapeHtml(r.unique_displayed_airline_brands)}</td>
+              <td>${escapeHtml(r.scheduled_status_count)}</td>
+              <td>${r.other_display_status_count > 0 ? '<span class="badge badge-warning">' + escapeHtml(r.other_display_status_count) + ' (وصلت)</span>' : '0'}</td>
+              <td>${r.duplicate_candidates_count > 0 ? '<span class="badge badge-danger">' + escapeHtml(r.duplicate_candidates_count) + ' مرشحة</span>' : '0'}</td>
             </tr>
           `).join('');
         }
@@ -2474,11 +2491,11 @@
             const pct = Math.round((a.total_displayed_records / maxAl) * 100);
             return `
               <div class="bar-row">
-                <span class="bar-label" title="${a.displayed_airline_brand_ar || a.displayed_airline_brand_en}">${a.displayed_airline_brand_ar || a.displayed_airline_brand_en}</span>
+                <span class="bar-label" title="${escapeHtml(a.displayed_airline_brand_ar || a.displayed_airline_brand_en)}">${escapeHtml(a.displayed_airline_brand_ar || a.displayed_airline_brand_en)}</span>
                 <div class="bar-track">
-                  <div class="bar-fill-total" style="width: ${pct}%;"></div>
+                  <div class="bar-fill-total" style="width: ${escapeHtml(pct)}%;"></div>
                 </div>
-                <span class="bar-val">${a.total_displayed_records} (${a.percentage_of_total})</span>
+                <span class="bar-val">${escapeHtml(a.total_displayed_records)} (${escapeHtml(a.percentage_of_total)})</span>
               </div>
             `;
           }).join('');
@@ -2486,17 +2503,17 @@
           const alTbody = document.getElementById('fids-airlines-table-body');
           alTbody.innerHTML = airlines.map(a => `
             <tr>
-              <td><strong>${a.displayed_airline_brand_ar || '-'}</strong></td>
-              <td>${a.displayed_airline_brand_en}</td>
-              <td><code class="mono">${a.source_iata_code || '-'}</code></td>
-              <td><span class="badge badge-primary">${a.carrier_role_classification}</span></td>
-              <td><strong>${a.total_displayed_records}</strong></td>
-              <td><span class="mono">${a.percentage_of_total}</span></td>
-              <td>${a.arrival_records}</td>
-              <td>${a.departure_records}</td>
-              <td>${a.distinct_flight_numbers}</td>
-              <td>${a.active_days_count}</td>
-              <td><span class="mono">${a.daily_frequency_active_days} / يوم</span></td>
+              <td><strong>${escapeHtml(a.displayed_airline_brand_ar || '-')}</strong></td>
+              <td>${escapeHtml(a.displayed_airline_brand_en)}</td>
+              <td><code class="mono">${escapeHtml(a.source_iata_code || '-')}</code></td>
+              <td><span class="badge badge-primary">${escapeHtml(a.carrier_role_classification)}</span></td>
+              <td><strong>${escapeHtml(a.total_displayed_records)}</strong></td>
+              <td><span class="mono">${escapeHtml(a.percentage_of_total)}</span></td>
+              <td>${escapeHtml(a.arrival_records)}</td>
+              <td>${escapeHtml(a.departure_records)}</td>
+              <td>${escapeHtml(a.distinct_flight_numbers)}</td>
+              <td>${escapeHtml(a.active_days_count)}</td>
+              <td><span class="mono">${escapeHtml(a.daily_frequency_active_days)} / يوم</span></td>
             </tr>
           `).join('');
         }
@@ -2511,11 +2528,11 @@
             const pct = Math.round((d.scheduled_flight_count / maxDest) * 100);
             return `
               <div class="bar-row">
-                <span class="bar-label">الوجهة: <span class="mono">${d.airport_code}</span></span>
+                <span class="bar-label">الوجهة: <span class="mono">${escapeHtml(d.airport_code)}</span></span>
                 <div class="bar-track">
-                  <div class="bar-fill-dep" style="width: ${pct}%;"></div>
+                  <div class="bar-fill-dep" style="width: ${escapeHtml(pct)}%;"></div>
                 </div>
-                <span class="bar-val">${d.scheduled_flight_count} رحلة</span>
+                <span class="bar-val">${escapeHtml(d.scheduled_flight_count)} رحلة</span>
               </div>
             `;
           }).join('');
@@ -2527,11 +2544,11 @@
             const pct = Math.round((r.scheduled_records_count / maxRt) * 100);
             return `
               <div class="bar-row">
-                <span class="bar-label"><span class="mono">${r.route_pair}</span></span>
+                <span class="bar-label"><span class="mono">${escapeHtml(r.route_pair)}</span></span>
                 <div class="bar-track">
-                  <div class="bar-fill-total" style="width: ${pct}%;"></div>
+                  <div class="bar-fill-total" style="width: ${escapeHtml(pct)}%;"></div>
                 </div>
-                <span class="bar-val">${r.scheduled_records_count} رحلة</span>
+                <span class="bar-val">${escapeHtml(r.scheduled_records_count)} رحلة</span>
               </div>
             `;
           }).join('');
@@ -2539,13 +2556,13 @@
           const rtTbody = document.getElementById('fids-routes-table-body');
           rtTbody.innerHTML = routes.map(r => `
             <tr>
-              <td><strong class="mono">${r.route_pair}</strong></td>
-              <td><code class="mono">${r.origin_iata}</code></td>
-              <td><code class="mono">${r.destination_iata}</code></td>
-              <td><span class="badge ${r.movement_type === 'arrival' ? 'badge-success' : 'badge-primary'}">${r.movement_type === 'arrival' ? 'وصول' : 'مغادرة'}</span></td>
-              <td><strong>${r.scheduled_records_count}</strong></td>
-              <td>${r.unique_displayed_flight_numbers}</td>
-              <td><small>${r.airlines_list || '-'}</small></td>
+              <td><strong class="mono">${escapeHtml(r.route_pair)}</strong></td>
+              <td><code class="mono">${escapeHtml(r.origin_iata)}</code></td>
+              <td><code class="mono">${escapeHtml(r.destination_iata)}</code></td>
+              <td><span class="badge ${escapeHtml(r.movement_type === 'arrival' ? 'badge-success' : 'badge-primary')}">${escapeHtml(r.movement_type === 'arrival' ? 'وصول' : 'مغادرة')}</span></td>
+              <td><strong>${escapeHtml(r.scheduled_records_count)}</strong></td>
+              <td>${escapeHtml(r.unique_displayed_flight_numbers)}</td>
+              <td><small>${escapeHtml(r.airlines_list || '-')}</small></td>
             </tr>
           `).join('');
         }
@@ -2561,12 +2578,12 @@
             const pctDep = Math.round((h.departures / maxHr) * 100);
             return `
               <div class="bar-row">
-                <span class="bar-label"><span class="mono">${h.hour_label}</span></span>
+                <span class="bar-label"><span class="mono">${escapeHtml(h.hour_label)}</span></span>
                 <div class="bar-track">
-                  <div class="bar-fill-arr" style="width: ${pctArr}%;"></div>
-                  <div class="bar-fill-dep" style="width: ${pctDep}%;"></div>
+                  <div class="bar-fill-arr" style="width: ${escapeHtml(pctArr)}%;"></div>
+                  <div class="bar-fill-dep" style="width: ${escapeHtml(pctDep)}%;"></div>
                 </div>
-                <span class="bar-val">${h.total} (و:${h.arrivals} م:${h.departures})</span>
+                <span class="bar-val">${escapeHtml(h.total)} (و:${escapeHtml(h.arrivals)} م:${escapeHtml(h.departures)})</span>
               </div>
             `;
           }).join('');
@@ -2582,11 +2599,11 @@
             const pct = Math.round((w.average_flights_per_weekday / maxWk) * 100);
             return `
               <div class="bar-row">
-                <span class="bar-label">${w.weekday_name}</span>
+                <span class="bar-label">${escapeHtml(w.weekday_name)}</span>
                 <div class="bar-track">
-                  <div class="bar-fill-total" style="width: ${pct}%;"></div>
+                  <div class="bar-fill-total" style="width: ${escapeHtml(pct)}%;"></div>
                 </div>
-                <span class="bar-val">${w.average_flights_per_weekday} / يوم</span>
+                <span class="bar-val">${escapeHtml(w.average_flights_per_weekday)} / يوم</span>
               </div>
             `;
           }).join('');
@@ -2598,15 +2615,15 @@
           const dupTbody = document.getElementById('fids-duplicates-table-body');
           dupTbody.innerHTML = dupData.candidates.map(c => `
             <tr>
-              <td><code class="mono">${c.candidate_id}</code></td>
-              <td><span class="badge badge-warning">${c.duplicate_classification}</span></td>
-              <td><small><strong class="mono">${c.flight_number_1}</strong> (${c.airline_1})<br><span class="mono">UUID: ${c.source_uuid_1.substring(0,8)}... @ ${c.scheduled_time}</span></small></td>
-              <td><small><strong class="mono">${c.flight_number_2}</strong> (${c.airline_2})<br><span class="mono">UUID: ${c.source_uuid_2.substring(0,8)}... @ ${c.scheduled_time}</span></small></td>
-              <td><span class="mono">${c.scheduled_date}</span></td>
-              <td><span class="badge badge-primary">${c.movement_type === 'arrival' ? 'وصول' : 'مغادرة'}</span></td>
-              <td><code class="mono">${c.origin_iata}-${c.destination_iata}</code></td>
-              <td><span class="badge badge-info">${c.review_status}</span></td>
-              <td><small>${c.audit_finding}</small></td>
+              <td><code class="mono">${escapeHtml(c.candidate_id)}</code></td>
+              <td><span class="badge badge-warning">${escapeHtml(c.duplicate_classification)}</span></td>
+              <td><small><strong class="mono">${escapeHtml(c.flight_number_1)}</strong> (${escapeHtml(c.airline_1)})<br><span class="mono">UUID: ${escapeHtml(c.source_uuid_1.substring(0,8))}... @ ${escapeHtml(c.scheduled_time)}</span></small></td>
+              <td><small><strong class="mono">${escapeHtml(c.flight_number_2)}</strong> (${escapeHtml(c.airline_2)})<br><span class="mono">UUID: ${escapeHtml(c.source_uuid_2.substring(0,8))}... @ ${escapeHtml(c.scheduled_time)}</span></small></td>
+              <td><span class="mono">${escapeHtml(c.scheduled_date)}</span></td>
+              <td><span class="badge badge-primary">${escapeHtml(c.movement_type === 'arrival' ? 'وصول' : 'مغادرة')}</span></td>
+              <td><code class="mono">${escapeHtml(c.origin_iata)}-${escapeHtml(c.destination_iata)}</code></td>
+              <td><span class="badge badge-info">${escapeHtml(c.review_status)}</span></td>
+              <td><small>${escapeHtml(c.audit_finding)}</small></td>
             </tr>
           `).join('');
         }
@@ -2654,14 +2671,14 @@
           const tbody = document.getElementById('ha-captures-table-body');
           tbody.innerHTML = capData.captures.map(c => `
             <tr>
-              <td><code class="mono">${c.wayback_timestamp || c.timestamp}</code></td>
-              <td><strong>${(c.wayback_timestamp || c.timestamp).substring(0, 4)}</strong></td>
-              <td><span class="badge ${c.http_status === 200 || c.statuscode === '200' ? 'badge-success' : 'badge-warning'}">${c.http_status || c.statuscode}</span></td>
-              <td><span class="badge badge-info">${c.capture_type || 'unfiltered_endpoint'}</span></td>
-              <td><small>${c.direction_filter ? 'dir=' + c.direction_filter : 'none'} ${c.date_filter && c.date_filter !== 'none' ? '| ' + c.date_filter : ''}</small></td>
-              <td><small><code class="mono">${(c.content_digest || c.digest || '').substring(0, 16)}...</code></small></td>
-              <td><span class="badge ${c.retrieval_status === 'validated' || c.retrieval_status === 'acquired' ? 'badge-success' : (c.retrieval_status === 'rate_limited_429' ? 'badge-danger' : 'badge-warning')}">${c.retrieval_status}</span></td>
-              <td><a href="https://web.archive.org/web/${c.wayback_timestamp || c.timestamp}id_/${c.original_url || c.original}" target="_blank" class="btn btn-outline btn-sm">معاينة ↗</a></td>
+              <td><code class="mono">${escapeHtml(c.wayback_timestamp || c.timestamp)}</code></td>
+              <td><strong>${escapeHtml((c.wayback_timestamp || c.timestamp).substring(0, 4))}</strong></td>
+              <td><span class="badge ${escapeHtml(c.http_status === 200 || c.statuscode === '200' ? 'badge-success' : 'badge-warning')}">${escapeHtml(c.http_status || c.statuscode)}</span></td>
+              <td><span class="badge badge-info">${escapeHtml(c.capture_type || 'unfiltered_endpoint')}</span></td>
+              <td><small>${escapeHtml(c.direction_filter ? 'dir=' + c.direction_filter : 'none')} ${escapeHtml(c.date_filter && c.date_filter !== 'none' ? '| ' + c.date_filter : '')}</small></td>
+              <td><small><code class="mono">${escapeHtml((c.content_digest || c.digest || '').substring(0, 16))}...</code></small></td>
+              <td><span class="badge ${escapeHtml(c.retrieval_status === 'validated' || c.retrieval_status === 'acquired' ? 'badge-success' : (c.retrieval_status === 'rate_limited_429' ? 'badge-danger' : 'badge-warning'))}">${escapeHtml(c.retrieval_status)}</span></td>
+              <td><a href="https://web.archive.org/web/${escapeHtml(c.wayback_timestamp || c.timestamp)}id_/${escapeHtml(c.original_url || c.original)}" target="_blank" class="btn btn-outline btn-sm">معاينة ↗</a></td>
             </tr>
           `).join('');
           document.getElementById('ha-stat-captures').innerText = capData.total_discovered_captures || capData.captures.length;
@@ -2678,13 +2695,13 @@
           const tbody = document.getElementById('ha-coverage-table-body');
           tbody.innerHTML = schedCov.map(m => `
             <tr>
-              <td><strong class="mono">${m.month}</strong></td>
-              <td><strong>${m.total_fids_record_observations || m.total_scheduled_records}</strong></td>
-              <td>${m.scheduled_arrivals_observations || m.arrival_count}</td>
-              <td>${m.scheduled_departures_observations || m.departure_count}</td>
-              <td>${m.distinct_scheduled_dates_count || m.distinct_days_covered}</td>
-              <td><span class="mono">${Math.round(((m.total_fids_record_observations || m.total_scheduled_records) / (m.distinct_scheduled_dates_count || m.distinct_days_covered || 1)) * 10) / 10}</span></td>
-              <td><small><code class="mono">${m.snapshots_representing ? m.snapshots_representing.join(', ') : (m.covering_snapshots ? m.covering_snapshots.join(', ') : 'snap_wayback_20260709234230')}</code></small></td>
+              <td><strong class="mono">${escapeHtml(m.month)}</strong></td>
+              <td><strong>${escapeHtml(m.total_fids_record_observations || m.total_scheduled_records)}</strong></td>
+              <td>${escapeHtml(m.scheduled_arrivals_observations || m.arrival_count)}</td>
+              <td>${escapeHtml(m.scheduled_departures_observations || m.departure_count)}</td>
+              <td>${escapeHtml(m.distinct_scheduled_dates_count || m.distinct_days_covered)}</td>
+              <td><span class="mono">${escapeHtml(Math.round(((m.total_fids_record_observations || m.total_scheduled_records) / (m.distinct_scheduled_dates_count || m.distinct_days_covered || 1)) * 10) / 10)}</span></td>
+              <td><small><code class="mono">${escapeHtml(m.snapshots_representing ? m.snapshots_representing.join(', ') : (m.covering_snapshots ? m.covering_snapshots.join(', ') : 'snap_wayback_20260709234230'))}</code></small></td>
             </tr>
           `).join('');
         }
@@ -2695,14 +2712,14 @@
           const tbody = document.getElementById('ha-snapshots-table-body');
           tbody.innerHTML = snapData.snapshots.map(s => `
             <tr>
-              <td><strong class="mono">${s.snapshot_id}</strong></td>
-              <td><code class="mono">${s.wayback_timestamp}</code></td>
-              <td><strong>${s.total_records}</strong></td>
-              <td><span class="badge ${s.validation_status.includes('VALID') || s.validation_status === 'PASSED' ? 'badge-success' : 'badge-warning'}">${s.validation_status}</span></td>
-              <td><span class="badge badge-info">${s.comparison_eligibility || 'full_snapshot_comparison'}</span></td>
-              <td><small>${s.comparison_scope || 'all_movements'}</small></td>
-              <td><small><code class="mono">${s.json_sha256 ? s.json_sha256.substring(0, 16) + '...' : '-'}</code></small></td>
-              <td><small><code class="mono">${s.raw_sha256 ? s.raw_sha256.substring(0, 16) + '...' : '-'}</code></small></td>
+              <td><strong class="mono">${escapeHtml(s.snapshot_id)}</strong></td>
+              <td><code class="mono">${escapeHtml(s.wayback_timestamp)}</code></td>
+              <td><strong>${escapeHtml(s.total_records)}</strong></td>
+              <td><span class="badge ${escapeHtml(s.validation_status.includes('VALID') || s.validation_status === 'PASSED' ? 'badge-success' : 'badge-warning')}">${escapeHtml(s.validation_status)}</span></td>
+              <td><span class="badge badge-info">${escapeHtml(s.comparison_eligibility || 'full_snapshot_comparison')}</span></td>
+              <td><small>${escapeHtml(s.comparison_scope || 'all_movements')}</small></td>
+              <td><small><code class="mono">${escapeHtml(s.json_sha256 ? s.json_sha256.substring(0, 16) + '...' : '-')}</code></small></td>
+              <td><small><code class="mono">${escapeHtml(s.raw_sha256 ? s.raw_sha256.substring(0, 16) + '...' : '-')}</code></small></td>
             </tr>
           `).join('');
           document.getElementById('ha-stat-validated').innerText = snapData.total_snapshots || snapData.snapshots.length;
@@ -2718,18 +2735,18 @@
           } else {
             tbody.innerHTML = compData.comparisons.map(c => `
               <tr>
-                <td><strong class="mono">${c.baseline_snapshot_id}</strong></td>
-                <td><strong class="mono">${c.comparison_snapshot_id}</strong></td>
-                <td>${c.total_baseline_records || '-'}</td>
-                <td>${c.total_comparison_records || '-'}</td>
-                <td><span class="badge badge-success">${c.identical_records || 0}</span></td>
-                <td>${c.time_rescheduled_count || 0}</td>
-                <td>${c.status_altered_count || 0}</td>
-                <td>${c.route_changed_count || 0}</td>
-                <td>${c.displayed_airline_changed_count || c.airline_changed_count || 0}</td>
-                <td>${c.ambiguous_changes_count || 0}</td>
-                <td><span class="badge badge-warning">${c.removed_records_count || 0}</span></td>
-                <td><span class="badge badge-primary">${c.added_records_count || 0}</span></td>
+                <td><strong class="mono">${escapeHtml(c.baseline_snapshot_id)}</strong></td>
+                <td><strong class="mono">${escapeHtml(c.comparison_snapshot_id)}</strong></td>
+                <td>${escapeHtml(c.total_baseline_records || '-')}</td>
+                <td>${escapeHtml(c.total_comparison_records || '-')}</td>
+                <td><span class="badge badge-success">${escapeHtml(c.identical_records || 0)}</span></td>
+                <td>${escapeHtml(c.time_rescheduled_count || 0)}</td>
+                <td>${escapeHtml(c.status_altered_count || 0)}</td>
+                <td>${escapeHtml(c.route_changed_count || 0)}</td>
+                <td>${escapeHtml(c.displayed_airline_changed_count || c.airline_changed_count || 0)}</td>
+                <td>${escapeHtml(c.ambiguous_changes_count || 0)}</td>
+                <td><span class="badge badge-warning">${escapeHtml(c.removed_records_count || 0)}</span></td>
+                <td><span class="badge badge-primary">${escapeHtml(c.added_records_count || 0)}</span></td>
               </tr>
             `).join('');
           }
