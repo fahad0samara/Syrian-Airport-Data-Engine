@@ -99,6 +99,25 @@ jobs:
           python scripts/data_state.py restore \
             --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
 
+      # Idempotent Nov-Dec 2026 gap backfill (195 Wayback GACA events,
+      # see docs/backfill-nov-dec-2026.md). Runs after restore so
+      # --db upserts into the restored operational state DB in the
+      # workspace (never a committed baseline; nothing here is pushed
+      # to master), and the publish reconcile in daily_refresh then
+      # carries the events into exports and the state snapshot that
+      # push-state publishes to data/daily. --raw-dir alone would NOT
+      # survive: the live GACA fetch overwrites the rolling raw files
+      # before normalize reads them, so the DB upsert is the carrier.
+      # Re-runs insert zero (INSERT OR IGNORE + idempotent raw merge).
+      # continue-on-error: a Wayback outage must never block the daily
+      # capture; the step simply retries on the next run, and events
+      # already applied stay in the accumulating DB.
+      - name: Backfill Nov-Dec 2026 gap (Wayback, idempotent)
+        continue-on-error: true
+        run: |
+          python scripts/backfill_nov_dec.py \
+            --raw-dir data/raw --db data/damascus_airport.db
+
       - name: Run daily refresh
         id: refresh
         continue-on-error: true
