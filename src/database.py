@@ -7,6 +7,11 @@ def get_connection() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+    # busy_timeout avoids immediate "database is locked" errors under
+    # concurrent API traffic. Note: journal_mode is intentionally left
+    # untouched — switching to WAL rewrites the database header, which
+    # would break the protected-baseline hash checks on the tracked DB.
+    conn.execute("PRAGMA busy_timeout = 5000;")
     return conn
 
 def init_db(drop_existing: bool = False):
