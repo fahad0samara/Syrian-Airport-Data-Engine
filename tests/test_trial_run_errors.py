@@ -112,20 +112,26 @@ def test_fetch_all_portal_404_and_empty_classified(monkeypatch):
     import scripts.fetch_all_syrian_airports as fa
 
     def fake_fetch(url, timeout, user_agent="Mozilla/5.0"):
-        if "damairport" in url:
-            raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
         if "qamishli" in url:
             return {"flights": []}
         raise urllib.error.URLError("Name or service not known")
 
+    def fake_urlopen(req, timeout=None):
+        # GACA pages: DAM 404 (endpoint gone), ALP/DEZ unreachable.
+        if req.full_url.endswith("/dam"):
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", None, None)
+        raise urllib.error.URLError("Name or service not known")
+
     monkeypatch.setattr(fa, "_fetch_json", fake_fetch)
+    monkeypatch.setattr(fa.urllib.request, "urlopen", fake_urlopen)
     monkeypatch.setattr(fa, "save_payload", lambda fn, data: None)
+    monkeypatch.setattr(fa, "save_html_snapshot", lambda html, airport: None)
     monkeypatch.setattr(fa, "AVIATIONSTACK_KEY", None)
     monkeypatch.setattr(fa, "FR24_AIRPORT_CODES", [])
     summary = fa.fetch_all()
     cats = {f["source"]: f["error_category"] for f in summary["failures"]}
-    assert cats["damairport_official"] == "endpoint_gone"
-    assert cats["alpairport_official"] == "unreachable"
+    assert cats["gaca_fr24_dam"] == "endpoint_gone"
+    assert cats["gaca_fr24_alp"] == "unreachable"
     assert summary["sources_empty"] == 1  # KAC 200/0 flights, not success
     assert summary["sources_succeeded"] == 0
     assert summary["sources_failed"] == 3

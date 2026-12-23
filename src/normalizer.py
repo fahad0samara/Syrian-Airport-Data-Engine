@@ -191,6 +191,27 @@ def normalize_official_portal_flights(raw_data: List[Dict[str, Any]], airport_id
         raw_sched_dep = raw_time if movement_type == "departure" else None
         sched_arr = utc_iso if movement_type == "arrival" else None
         raw_sched_arr = raw_time if movement_type == "arrival" else None
+        est_dep = est_arr = act_dep = act_arr = None
+        raw_est_dep = raw_est_arr = raw_act_dep = raw_act_arr = None
+
+        # GACA-republished records carry explicit UTC times and a
+        # recordOrigin. They are FR24 data republished by the
+        # authority, NOT an independent official board: distinct
+        # source identity, no physical_movement from GACA alone, and
+        # actual times only when the matching *_confirmed is true.
+        is_gaca = "recordOrigin" in item
+        if is_gaca:
+            raw_sched_dep, sched_dep = parse_timestamp_to_utc(item.get("scheduledDepartureAt"))
+            raw_sched_arr, sched_arr = parse_timestamp_to_utc(item.get("scheduledArrivalAt"))
+            raw_est_dep, est_dep = parse_timestamp_to_utc(item.get("estimatedDepartureAt"))
+            raw_est_arr, est_arr = parse_timestamp_to_utc(item.get("estimatedArrivalAt"))
+            if item.get("departureConfirmed"):
+                raw_act_dep, act_dep = parse_timestamp_to_utc(item.get("actualDepartureAt"))
+            if item.get("arrivalConfirmed"):
+                raw_act_arr, act_arr = parse_timestamp_to_utc(item.get("actualArrivalAt"))
+            # flight_date stays the Asia/Damascus operational date
+            # (already derived from the local scheduled date/time).
+            utc_iso = sched_arr if movement_type == "arrival" else sched_dep
 
         raw_status = str(item.get("status") or "scheduled")
         flight_status = normalize_status(raw_status)
@@ -201,13 +222,24 @@ def normalize_official_portal_flights(raw_data: List[Dict[str, Any]], airport_id
         else:
             record_nature = "scheduled_service"
 
+        if is_gaca:
+            source_label = f"gaca_fr24_{airport_id.lower()}"
+            quality_flags = "republished_fr24"
+            if flight_status == "unknown":
+                quality_flags += ";unknown_status_code"
+            if item.get("divertedTo"):
+                quality_flags += ";diverted"
+        else:
+            source_label = f"{airport_id.lower()}airport_official"
+            quality_flags = "official_authority_source"
+
         event_id = generate_event_id(airport_id, movement_type, flight_number, local_operational_date, utc_iso)
 
         records.append({
             "event_id": event_id,
             "airport_id": airport_id,
-            "source": f"{airport_id.lower()}airport_official",
-            "source_record_id": str(item.get("id") or f"off_{airport_id}_{local_operational_date}_{flight_number}"),
+            "source": source_label,
+            "source_record_id": (f"gaca_{item.get('id')}" if is_gaca and item.get("id") else str(item.get("id") or f"off_{airport_id}_{local_operational_date}_{flight_number}")),
             "movement_type": movement_type,
             "airport_iata": airport_iata,
             "airport_icao": airport_icao,
@@ -219,23 +251,23 @@ def normalize_official_portal_flights(raw_data: List[Dict[str, Any]], airport_id
             "route_type": route_type,
             "airline_name": airline_name,
             "airline_iata": airline_iata,
-            "airline_icao": None,
+            "airline_icao": airline_info.get("icao") or None,
             "flight_number": flight_number,
             "flight_date": local_operational_date,
             "local_operational_date": local_operational_date,
             "flight_status": flight_status,
             "scheduled_dep_time": sched_dep,
-            "estimated_dep_time": None,
-            "actual_dep_time": None,
+            "estimated_dep_time": est_dep,
+            "actual_dep_time": act_dep,
             "scheduled_arr_time": sched_arr,
-            "estimated_arr_time": None,
-            "actual_arr_time": None,
+            "estimated_arr_time": est_arr,
+            "actual_arr_time": act_arr,
             "raw_scheduled_dep_time": raw_sched_dep,
-            "raw_estimated_dep_time": None,
-            "raw_actual_dep_time": None,
+            "raw_estimated_dep_time": raw_est_dep,
+            "raw_actual_dep_time": raw_act_dep,
             "raw_scheduled_arr_time": raw_sched_arr,
-            "raw_estimated_arr_time": None,
-            "raw_actual_arr_time": None,
+            "raw_estimated_arr_time": raw_est_arr,
+            "raw_actual_arr_time": raw_act_arr,
             "aircraft_model": item.get("aircraft") or None,
             "aircraft_registration": None,
             "aircraft_icao24": None,
@@ -243,7 +275,7 @@ def normalize_official_portal_flights(raw_data: List[Dict[str, Any]], airport_id
             "operating_flight_number": flight_number,
             "operating_carrier": airline_name,
             "observed_or_derived": "observed",
-            "quality_flags": "official_authority_source",
+            "quality_flags": quality_flags,
             "normalization_version": "2.0",
             "raw_json": json.dumps(item, ensure_ascii=False),
         })
@@ -960,23 +992,24 @@ def deduplicate_with_audit(
 def load_and_normalize_all_events() -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:
     all_raw_events = []
 
-    # A. Official Damascus Airport Portal (damairport.gov.sy)
-    dam_off_file = RAW_DATA_DIR / "damairport_official_flights_raw.json"
-    if dam_off_file.exists():
-        with open(dam_off_file, "r", encoding="utf-8") as f:
-            d = json.load(f)
-            flist = d.get("flights", []) if isinstance(d, dict) else d
-            norm = normalize_official_portal_flights(flist, "DAM")
-            all_raw_events.extend(norm)
-
-    # B. Official Aleppo Airport Portal (alpairport.gov.sy)
-    alp_off_file = RAW_DATA_DIR / "alpairport_official_flights_raw.json"
-    if alp_off_file.exists():
-        with open(alp_off_file, "r", encoding="utf-8") as f:
-            d = json.load(f)
-            flist = d.get("flights", []) if isinstance(d, dict) else d
-            norm = normalize_official_portal_flights(flist, "ALP")
-            all_raw_events.extend(norm)
+    # A. Official airport portals: legacy board files (historical
+    # series, DAM/ALP/KAC) plus GACA FR24-republished files
+    # (DAM/ALP/DEZ, new series with its own source identity).
+    for filename, apt_id in [
+        ("damairport_official_flights_raw.json", "DAM"),
+        ("alpairport_official_flights_raw.json", "ALP"),
+        ("qamishliairport_official_flights_raw.json", "KAC"),
+        ("gaca_fr24_dam_flights_raw.json", "DAM"),
+        ("gaca_fr24_alp_flights_raw.json", "ALP"),
+        ("gaca_fr24_dez_flights_raw.json", "DEZ"),
+    ]:
+        off_file = RAW_DATA_DIR / filename
+        if off_file.exists():
+            with open(off_file, "r", encoding="utf-8") as f:
+                d = json.load(f)
+                flist = d.get("flights", []) if isinstance(d, dict) else d
+                all_raw_events.extend(
+                    normalize_official_portal_flights(flist, apt_id))
 
     # C. AviationStack DAM Live Data
     as_dep_file = RAW_DATA_DIR / "aviationstack_dam_departures_raw.json"

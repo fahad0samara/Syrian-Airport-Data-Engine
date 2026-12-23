@@ -21,7 +21,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 class _FakeResponse:
     def __init__(self, payload):
-        self._body = json.dumps(payload).encode("utf-8")
+        if isinstance(payload, (str, bytes)):
+            self._body = payload.encode("utf-8") if isinstance(payload, str) else payload
+        else:
+            self._body = json.dumps(payload).encode("utf-8")
 
     def read(self):
         return self._body
@@ -33,6 +36,16 @@ class _FakeResponse:
         return False
 
 
+def _gaca_page(flights=1):
+    todays = {"status": "ok",
+              "arrivals": [{"id": "RB101", "flight_number": "RB101"}] * flights,
+              "departures": [],
+              "meta": {"source": "fr24", "stale": False}}
+    rsc = '10:{"todays_flights":' + json.dumps(todays) + "}"
+    return ("<html><script>self.__next_f.push([1,"
+            + json.dumps(rsc) + "])</script></html>")
+
+
 @pytest.fixture
 def no_save(monkeypatch):
     saved = []
@@ -41,6 +54,8 @@ def no_save(monkeypatch):
         lambda filename, data: saved.append(filename),
     )
     monkeypatch.setattr(fetch_module, "AVIATIONSTACK_KEY", "")
+    monkeypatch.setattr(
+        fetch_module, "save_html_snapshot", lambda html, airport: None)
     return saved
 
 
@@ -65,15 +80,15 @@ def test_fetch_all_counts_every_failure(monkeypatch, no_save):
     assert summary["sources_skipped"] == 1
     assert len(summary["failures"]) == 9
     assert {f["source"] for f in summary["failures"]} >= {
-        "damairport_official", "flightradar24_dam", "flightradar24_dez",
+        "gaca_fr24_dam", "flightradar24_dam", "flightradar24_dez",
     }
     assert no_save == []
 
 
 def test_fetch_all_partial_success_still_counts_failures(monkeypatch, no_save):
     def only_damascus(url):
-        if "damairport.gov.sy" in url:
-            return _FakeResponse({"flights": [{"flight": "RB101"}]})
+        if "gaca.gov.sy/ar/airports/dam" in url:
+            return _FakeResponse(_gaca_page(1))
         raise urllib.error.URLError("down")
     _stub_urlopen(monkeypatch, only_damascus)
 
@@ -81,7 +96,7 @@ def test_fetch_all_partial_success_still_counts_failures(monkeypatch, no_save):
 
     assert summary["sources_succeeded"] == 1
     assert summary["sources_failed"] == 8
-    assert no_save == ["damairport_official_flights_raw.json"]
+    assert no_save == ["gaca_fr24_dam_flights_raw.json"]
 
 
 def test_fetch_all_fr24_empty_is_not_failure_but_page_error_is(monkeypatch, no_save):
@@ -93,6 +108,8 @@ def test_fetch_all_fr24_empty_is_not_failure_but_page_error_is(monkeypatch, no_s
                 "pluginData": {"schedule": {
                     "arrivals": {"data": []}, "departures": {"data": []},
                 }}}}}})
+        if "gaca.gov.sy" in url:
+            return _FakeResponse(_gaca_page(0))
         return _FakeResponse({"flights": []})
     _stub_urlopen(monkeypatch, handler)
 
@@ -117,6 +134,8 @@ def test_fetch_all_aviationstack_failures_counted(monkeypatch, no_save):
                 "pluginData": {"schedule": {
                     "arrivals": {"data": [{}]}, "departures": {"data": []},
                 }}}}}})
+        if "gaca.gov.sy" in url:
+            return _FakeResponse(_gaca_page(0))
         return _FakeResponse({"flights": []})
     _stub_urlopen(monkeypatch, handler)
     monkeypatch.setattr(

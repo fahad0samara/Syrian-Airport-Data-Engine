@@ -44,8 +44,8 @@ SYRIAN_AIRPORTS_REGISTRY = {
             {"ident": "05R/23L", "length_m": 3600, "length_ft": 11811, "surface": "Asphalt"},
             {"ident": "05L/23R", "length_m": 3000, "length_ft": 9843, "surface": "Asphalt"}
         ],
-        "official_portal_url": "https://damairport.gov.sy/",
-        "api_endpoint": "https://damairport.gov.sy/api/flights.php",
+        "official_portal_url": "https://gaca.gov.sy/ar/airports/dam",
+        "api_endpoint": "https://gaca.gov.sy/ar/airports/dam",
         "metadata_source": "Syrian eAIP & OurAirports",
     },
     "ALP": {
@@ -67,8 +67,8 @@ SYRIAN_AIRPORTS_REGISTRY = {
         "runways": [
             {"ident": "09/27", "length_m": 3110, "length_ft": 10203, "surface": "Asphalt"}
         ],
-        "official_portal_url": "https://alpairport.gov.sy/",
-        "api_endpoint": "https://alpairport.gov.sy/api/flights.php",
+        "official_portal_url": "https://gaca.gov.sy/ar/airports/alp",
+        "api_endpoint": "https://gaca.gov.sy/ar/airports/alp",
         "metadata_source": "Syrian eAIP & OurAirports",
     },
     "LTK": {
@@ -114,8 +114,8 @@ SYRIAN_AIRPORTS_REGISTRY = {
         "runways": [
             {"ident": "10/28", "length_m": 3000, "length_ft": 9843, "surface": "Asphalt"}
         ],
-        "official_portal_url": "https://deirezzorairport.gov.sy/",
-        "api_endpoint": "https://deirezzorairport.gov.sy/api/flights.php",
+        "official_portal_url": "https://gaca.gov.sy/ar/airports/dez",
+        "api_endpoint": "https://gaca.gov.sy/ar/airports/dez",
         "metadata_source": "Syrian eAIP & OurAirports",
     },
     "KAC": {

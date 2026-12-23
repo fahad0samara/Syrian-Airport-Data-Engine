@@ -4,19 +4,23 @@ from typing import Dict, Any, List
 from pathlib import Path
 
 from src.adapters.base import BaseSourceAdapter, classify_fetch_error
+from src.adapters.gaca_portal import (
+    GacaPortalError, fetch_gaca_payload, gaca_airport_url,
+    payload_is_stale, save_html_snapshot,
+)
 
 OFFICIAL_PORTAL_CONFIGS = {
     "DAM": {
-        "source_id": "damairport_official",
-        "name": "Damascus International Airport Authority",
-        "url": "https://damairport.gov.sy/api/flights.php",
-        "filename": "damairport_official_flights_raw.json",
+        "source_id": "gaca_fr24_dam",
+        "name": "GACA portal (FR24-republished) — Damascus",
+        "url": "https://gaca.gov.sy/ar/airports/dam",
+        "filename": "gaca_fr24_dam_flights_raw.json",
     },
     "ALP": {
-        "source_id": "alpairport_official",
-        "name": "Aleppo International Airport Authority",
-        "url": "https://alpairport.gov.sy/api/flights.php",
-        "filename": "alpairport_official_flights_raw.json",
+        "source_id": "gaca_fr24_alp",
+        "name": "GACA portal (FR24-republished) — Aleppo",
+        "url": "https://gaca.gov.sy/ar/airports/alp",
+        "filename": "gaca_fr24_alp_flights_raw.json",
     },
     "KAC": {
         "source_id": "qamishliairport_official",
@@ -25,10 +29,10 @@ OFFICIAL_PORTAL_CONFIGS = {
         "filename": "qamishliairport_official_flights_raw.json",
     },
     "DEZ": {
-        "source_id": "deirezzorairport_official",
-        "name": "Deir ez-Zor Airport Authority",
-        "url": "https://deirezzorairport.gov.sy/api/flights.php",
-        "filename": "deirezzorairport_official_flights_raw.json",
+        "source_id": "gaca_fr24_dez",
+        "name": "GACA portal (FR24-republished) — Deir ez-Zor",
+        "url": "https://gaca.gov.sy/ar/airports/dez",
+        "filename": "gaca_fr24_dez_flights_raw.json",
     }
 }
 
@@ -63,7 +67,31 @@ class OfficialAirportAdapter(BaseSourceAdapter):
 
         if status_code == 200 and content:
             try:
-                data = json.loads(content.decode("utf-8"))
+                if gaca_airport_url(self.airport_id):
+                    # Migrated portal: flights are embedded in the
+                    # GACA Next.js page, not a JSON endpoint.
+                    html = content.decode("utf-8", errors="replace")
+                    save_html_snapshot(html, self.airport_id)
+                    data = fetch_gaca_payload(
+                        self.airport_id, lambda _url: html)
+                    if payload_is_stale(data):
+                        # GACA flags its own data stale: EMPTY, never
+                        # a success that refreshes freshness.
+                        self.record_failure(
+                            self.airport_id,
+                            "GACA payload meta.stale=true (stale_source)",
+                            status_code, duration)
+                        return {
+                            "status": "EMPTY",
+                            "airport_id": self.airport_id,
+                            "records_fetched": 0,
+                            "http_status": status_code,
+                            "duration_seconds": duration,
+                            "error": "GACA payload stale",
+                            "error_category": "stale_source",
+                        }
+                else:
+                    data = json.loads(content.decode("utf-8"))
                 saved_path = self.save_raw_payload(
                     filename=self.filename,
                     data=data,
@@ -87,6 +115,17 @@ class OfficialAirportAdapter(BaseSourceAdapter):
                     "http_status": status_code,
                     "duration_seconds": duration,
                     "error": None
+                }
+            except GacaPortalError as ex:
+                self.record_failure(self.airport_id, str(ex), status_code, duration)
+                return {
+                    "status": "FAILED",
+                    "airport_id": self.airport_id,
+                    "records_fetched": 0,
+                    "http_status": status_code,
+                    "duration_seconds": duration,
+                    "error": str(ex),
+                    "error_category": ex.error_category
                 }
             except Exception as ex:
                 self.record_failure(self.airport_id, f"JSON parse error: {ex}", status_code, duration)
