@@ -4,6 +4,7 @@ import os
 import re
 import base64
 from datetime import datetime, timezone
+from typing import Any
 import numpy as np
 import pandas as pd
 from src.config import AVIATIONSTACK_KEY, RAW_DATA_DIR, PROCESSED_DATA_DIR, REPORTS_DIR
@@ -27,29 +28,31 @@ def main():
     PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1. AviationStack DAM departures & arrivals
+    # 1. AviationStack DAM departures & arrivals -- through the
+    # adapter, never a direct query: the adapter reserves each
+    # request in the persistent quota ledger before issuing it, so
+    # this manual script cannot bypass the 96/100 free-tier plan or
+    # re-burn a capture already taken today. Set
+    # AVIATIONSTACK_FORCE_CAPTURE=1 for a deliberate re-capture
+    # (still capped at 100/month).
     if AVIATIONSTACK_KEY:
-        print("1. Fetching AviationStack DAM departures...")
-        try:
-            url_dep = f"https://api.aviationstack.com/v1/flights?access_key={AVIATIONSTACK_KEY}&dep_iata=DAM&limit=100"
-            res = urllib.request.urlopen(url_dep, timeout=20)
-            as_dep = json.loads(res.read())
-            save_with_snapshot("aviationstack_dam_departures_raw.json", as_dep)
-            count_dep = len(as_dep.get("data", []))
-            print(f"Saved AviationStack departures: {count_dep} flights")
-        except Exception as e:
-            print(f"AviationStack dep error: {e}")
+        from src.adapters.aviationstack import AviationStackAdapter
 
-        print("Fetching AviationStack DAM arrivals...")
-        try:
-            url_arr = f"https://api.aviationstack.com/v1/flights?access_key={AVIATIONSTACK_KEY}&arr_iata=DAM&limit=100"
-            res = urllib.request.urlopen(url_arr, timeout=20)
-            as_arr = json.loads(res.read())
-            save_with_snapshot("aviationstack_dam_arrivals_raw.json", as_arr)
-            count_arr = len(as_arr.get("data", []))
-            print(f"Saved AviationStack arrivals: {count_arr} flights")
-        except Exception as e:
-            print(f"AviationStack arr error: {e}")
+        capture_mode = (
+            "forced"
+            if os.environ.get("AVIATIONSTACK_FORCE_CAPTURE", "").strip() == "1"
+            else "scheduled"
+        )
+        print(f"1. Fetching AviationStack DAM via quota-guarded adapter ({capture_mode})...")
+        res = AviationStackAdapter().fetch_airport_flights(
+            "DAM", capture_mode=capture_mode)
+        for dir_res in res.get("directions", []):
+            print(f"AviationStack DAM {dir_res['direction']}: "
+                  f"{dir_res['status']} ({dir_res['records_fetched']} flights)"
+                  + (f" -- {dir_res['error']}" if dir_res.get("error") else ""))
+        if not res.get("directions"):
+            print(f"AviationStack DAM: {res['status']} -- "
+                  f"{res.get('message') or res.get('error')}")
     else:
         print("1. AVIATIONSTACK_KEY environment variable not set. Using existing verified raw snapshot.")
 

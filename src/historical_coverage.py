@@ -1,19 +1,38 @@
 import sqlite3
 import json
 import csv
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
+from zoneinfo import ZoneInfo
 
-from src.config import DB_PATH, PROCESSED_DATA_DIR, REPORTS_DIR
+from src.config import PROCESSED_DATA_DIR
 from src.database import get_connection
 
 SEM_GATEWAY_AIRPORTS = {"DAM", "ALP", "LTK"}
 ALL_EVALUATED_AIRPORTS = ["DAM", "ALP", "LTK", "DEZ", "KAC"]
 
 START_DATE = date(2024, 1, 1)
-END_DATE = date(2026, 10, 31)
-RETRIEVAL_DATE = date(2026, 10, 10)
+# Published-schedule horizon past the retrieval date. The original
+# frozen matrix ran 2026-10-10 (retrieval) to 2026-10-31 (end);
+# keeping the same 21-day horizon dynamically preserves that shape
+# without freezing the classification of new data.
+FUTURE_HORIZON_DAYS = 21
+
+
+def retrieval_date(today: Optional[date] = None) -> date:
+    """The date this matrix is built as of (Asia/Damascus operational
+    date). Dynamic on purpose: the previous hard-coded 2026-10-10
+    cutoff classified every later event -- including physically
+    observed December movements -- as a future published schedule."""
+    if today is not None:
+        return today
+    return datetime.now(timezone.utc).astimezone(ZoneInfo("Asia/Damascus")).date()
+
+
+def coverage_end_date(today: Optional[date] = None) -> date:
+    return retrieval_date(today) + timedelta(days=FUTURE_HORIZON_DAYS)
+
 
 def generate_date_range(start: date, end: date) -> List[str]:
     curr = start
@@ -23,37 +42,64 @@ def generate_date_range(start: date, end: date) -> List[str]:
         curr += timedelta(days=1)
     return dates
 
-def build_historical_coverage_matrix() -> Dict[str, Any]:
-    """
-    Constructs an evidence-backed historical coverage matrix from 2024-01-01 to 2026-10-31
-    for all Syrian aerodromes (DAM, ALP, LTK, DEZ, KAC).
-    
-    Strictly distinguishes the 5 required categories:
-    - verified_coverage: corroborated radar or confirmed ground telemetry
-    - commercial_schedule_only: flight board published slot without independent ground verification
-    - source_checked_no_records: adapter successfully queried the source, and source legitimately reported no movements for that date
-    - unverified_data_gap: no data retrieved, source query failed, source does not cover date, or query returned empty/partial response without independent operational confirmation that aerodrome had zero operations
-    - future_schedule: dates after the retrieval timestamp with published timetable slots
-    """
-    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    all_dates = generate_date_range(START_DATE, END_DATE)
 
-    with get_connection() as conn:
+def build_historical_coverage_matrix(
+    today: Optional[date] = None,
+    connection: Optional[sqlite3.Connection] = None,
+    processed_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """
+    Constructs an evidence-backed historical coverage matrix from
+    2024-01-01 to the current Asia/Damascus date plus a 21-day
+    published-schedule horizon, for all Syrian aerodromes
+    (DAM, ALP, LTK, DEZ, KAC). Rebuilt daily, so both the retrieval
+    cutoff and the end date move with the run date.
+
+    Strictly distinguishes the 5 required categories:
+    - verified_coverage: physical movements recorded on/before the
+      retrieval date (sources listed are the events' actual sources)
+    - commercial_schedule_only: flight board published slot without
+      a recorded physical movement
+    - source_checked_no_records: retained category; only claimed
+      with explicit per-day source-check evidence, which the current
+      ingestion ledger does not provide, so it is not asserted here
+    - unverified_data_gap: no data retrieved / no records preserved;
+      never presented as confirmed zero operations
+    - future_schedule: dates after the retrieval date with
+      published timetable slots
+    """
+    retrieved_on = retrieval_date(today)
+    end_date = coverage_end_date(retrieved_on)
+    out_dir = processed_dir if processed_dir is not None else PROCESSED_DATA_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    all_dates = generate_date_range(START_DATE, end_date)
+
+    own_connection = connection is None
+    conn = get_connection() if own_connection else connection
+    try:
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
 
-        # 1. Fetch all observed canonical events grouped by (airport_id, flight_date, record_nature)
+        # 1. Observed canonical events grouped by
+        # (airport_id, flight_date, record_nature), with the actual
+        # sources behind them so sources_checked is derived from the
+        # records, never a hard-coded claim.
         cur.execute("""
-            SELECT airport_id, flight_date, record_nature, count(*) as cnt
+            SELECT airport_id, flight_date, record_nature, source, count(*) as cnt
             FROM flight_events
-            GROUP BY airport_id, flight_date, record_nature
+            GROUP BY airport_id, flight_date, record_nature, source
         """)
-        events_by_date = {}
+        events_by_date: Dict[Any, Dict[str, Any]] = {}
         for r in cur.fetchall():
             key = (r["airport_id"], r["flight_date"])
-            events_by_date.setdefault(key, {})[r["record_nature"]] = r["cnt"]
+            bucket = events_by_date.setdefault(
+                key, {"counts": {}, "sources": {}, "all_sources": set()})
+            bucket["counts"][r["record_nature"]] = (
+                bucket["counts"].get(r["record_nature"], 0) + r["cnt"])
+            bucket["sources"].setdefault(r["record_nature"], set()).add(r["source"])
+            bucket["all_sources"].add(r["source"])
 
-        # 2. Fetch SEM historical records for 2024 (DAM_ALP_LTK scope)
+        # 2. SEM historical records for 2024 (DAM_ALP_LTK scope)
         cur.execute("""
             SELECT flight_date, total_recorded_operations, coverage_status, status_note
             FROM historical_daily_movements_2024
@@ -73,76 +119,65 @@ def build_historical_coverage_matrix() -> Dict[str, Any]:
         for aid in ALL_EVALUATED_AIRPORTS:
             for d_str in all_dates:
                 d_obj = datetime.strptime(d_str, "%Y-%m-%d").date()
-                ev_counts = events_by_date.get((aid, d_str), {})
+                bucket = events_by_date.get(
+                    (aid, d_str),
+                    {"counts": {}, "sources": {}, "all_sources": set()})
+                ev_counts = bucket["counts"]
                 phys_count = ev_counts.get("physical_movement", 0)
                 codeshare_count = ev_counts.get("marketing_codeshare", 0)
-                sched_count = ev_counts.get("scheduled_service", 0) + ev_counts.get("unverified_movement", 0)
+                sched_count = (ev_counts.get("scheduled_service", 0)
+                               + ev_counts.get("unverified_movement", 0))
                 comm_count = codeshare_count + sched_count
+                all_sources = "; ".join(sorted(bucket["all_sources"]))
+                phys_sources = "; ".join(
+                    sorted(bucket["sources"].get("physical_movement", set())))
 
                 classification = "unverified_data_gap"
                 evidence = "No empirical public records preserved for this calendar date."
                 sources_checked = ""
                 notes = None
 
-                # Case 1: Future dates after retrieval cutoff (2026-10-10) with published schedules
-                if d_obj > RETRIEVAL_DATE:
+                if d_obj > retrieved_on:
+                    # Future relative to this build: anything recorded
+                    # is a published slot, never an observed movement.
                     if (phys_count + comm_count) > 0:
                         classification = "future_schedule"
-                        sources_checked = f"{aid.lower()}airport_official; Flightradar24; AviationStack"
-                        evidence = f"{phys_count + comm_count} published timetable flight slots recorded for future calendar date."
+                        sources_checked = all_sources
+                        evidence = (
+                            f"{phys_count + comm_count} published timetable flight "
+                            f"slots recorded for a date after the retrieval date "
+                            f"{retrieved_on.isoformat()}.")
                         notes = "Timetable schedule published in advance of physical aircraft operation."
-                    elif d_obj <= date(2026, 10, 31):
-                        if aid == "ALP":
-                            classification = "source_checked_no_records"
-                            sources_checked = "alpairport_official; Flightradar24"
-                            evidence = "Aleppo authority flight board queried; schedule boundary terminates on 2026-10-11."
-                            notes = "Authority has not populated schedules beyond current rotation."
-                        elif aid in ("KAC", "DEZ"):
-                            classification = "unverified_data_gap"
-                            sources_checked = f"{aid.lower()}airport_official; Flightradar24"
-                            evidence = f"Official {aid} Airport portal responsive (HTTP 200) with empty array; zero operations unconfirmed."
-                            notes = "Empty response without operational confirmation of aerodrome closure."
-                        elif aid == "LTK":
-                            classification = "source_checked_no_records"
-                            sources_checked = "Flightradar24; Syrian eAIP"
-                            evidence = "Flightradar24 feed queried; no scheduled passenger movements published for Latakia."
-                            notes = "Commercial passenger operations unlisted; military/cargo restrictions apply."
                     else:
                         classification = "unverified_data_gap"
-                        evidence = "Beyond current publication horizon."
-
-                # Case 2: Past or current evaluation dates with verified physical radar telemetry
+                        evidence = (
+                            f"Future date after the retrieval date "
+                            f"{retrieved_on.isoformat()}; no published schedule "
+                            "recorded for this aerodrome.")
+                        notes = "Absence of a published slot is not confirmed zero operations."
                 elif phys_count > 0:
+                    # Physical movements on/before today are coverage,
+                    # whenever they occurred -- the old frozen cutoff
+                    # misclassified post-2026-10-10 observations as
+                    # future schedules. Evidence names the records'
+                    # actual sources and claims no telemetry type the
+                    # source itself does not establish.
                     classification = "verified_coverage"
-                    sources_checked = "Flightradar24; Official Authority Portal; AviationStack"
-                    evidence = f"{phys_count} verified physical aircraft movements confirmed with Flightradar24 ground radar telemetry."
+                    sources_checked = phys_sources
+                    evidence = (
+                        f"{phys_count} physical movements recorded "
+                        f"(record_nature=physical_movement) from: {phys_sources}.")
                     notes = f"{comm_count} accompanying commercial codeshares/schedules recorded."
-
-                # Case 3: Past or current evaluation dates with flight board schedule but no radar telemetry
                 elif comm_count > 0:
                     classification = "commercial_schedule_only"
-                    sources_checked = f"{aid.lower()}airport_official; AviationStack"
-                    evidence = f"{comm_count} scheduled / operational flight events from airport public boards; lacks ground radar telemetry."
-                    notes = "Individual flight records preserved without independent radar telemetry."
-
-                # Case 4: Recent current evaluation window (2026-09-30 to 2026-10-10) without records
-                elif d_obj >= date(2026, 9, 30):
-                    if aid in ("KAC", "DEZ"):
-                        classification = "unverified_data_gap"
-                        sources_checked = f"{aid.lower()}airport_official; Flightradar24"
-                        evidence = f"Official {aid} Airport portal responsive (HTTP 200) with empty payload; aerodrome zero operations unconfirmed."
-                        notes = "Empty response without operational confirmation of aerodrome closure."
-                    elif aid == "LTK":
-                        classification = "source_checked_no_records"
-                        sources_checked = "Flightradar24; Syrian eAIP"
-                        evidence = "Latakia operational feed monitored; no active passenger scheduled movements listed."
-                        notes = "Operational flights unpublished or military/cargo restricted."
-                    else:
-                        classification = "unverified_data_gap"
-                        evidence = "No operational records listed on authority portal for this date."
-
-                # Case 5: 2024 Syria Economic Monitor series (DAM_ALP_LTK gateways aggregate)
+                    sources_checked = all_sources
+                    evidence = (
+                        f"{comm_count} scheduled / commercial flight records "
+                        f"from: {all_sources}; no physical movement recorded.")
+                    notes = "Individual flight records preserved without a recorded physical movement."
                 elif d_str in sem_by_date:
+                    # 2024 Syria Economic Monitor series
+                    # (DAM_ALP_LTK gateways aggregate)
                     sem_info = sem_by_date[d_str]
                     sources_checked = "Syria Economic Monitor (World Bank / Data Partnership)"
                     if aid in SEM_GATEWAY_AIRPORTS:
@@ -158,13 +193,13 @@ def build_historical_coverage_matrix() -> Dict[str, Any]:
                         classification = "unverified_data_gap"
                         evidence = f"Airport {aid} not tracked in Syria Economic Monitor 2024 gateway series."
                         notes = "Regional aerodrome excluded from gateway monitor; historical archive unavailable."
-
-                # Case 6: Historical archive gap (2024-10-16 to 2026-09-29)
                 else:
+                    # No records preserved for a past/current date.
+                    # Without a per-day source-check ledger this is a
+                    # gap, not "checked, no records" and not zero ops.
                     classification = "unverified_data_gap"
-                    sources_checked = "Public official web portals; OpenSky Network; FlightAware"
-                    evidence = "Historical daily flight boards prior to 2026-09-30 not hosted on public portals; institutional ADS-B archives restricted."
-                    notes = "OpenSky HTTP 403 institutional restriction; FlightAware paywall."
+                    evidence = "No empirical public records preserved for this calendar date."
+                    notes = "Absence of preserved records is not confirmed zero operations."
 
                 classification_counts[classification] += 1
                 matrix_rows.append({
@@ -191,9 +226,12 @@ def build_historical_coverage_matrix() -> Dict[str, Any]:
             )
             """, m)
         conn.commit()
+    finally:
+        if own_connection:
+            conn.close()
 
     # Export to CSV & JSON using standard library
-    csv_path = PROCESSED_DATA_DIR / "historical_coverage_matrix_2024_2026.csv"
+    csv_path = out_dir / "historical_coverage_matrix_2024_2026.csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         fieldnames = [
             "airport_id", "flight_date", "coverage_classification",
@@ -204,13 +242,14 @@ def build_historical_coverage_matrix() -> Dict[str, Any]:
         writer.writeheader()
         writer.writerows(matrix_rows)
 
-    json_path = PROCESSED_DATA_DIR / "historical_coverage_matrix_2024_2026.json"
+    json_path = out_dir / "historical_coverage_matrix_2024_2026.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(matrix_rows, f, indent=2, ensure_ascii=False)
 
     summary = {
         "start_date": str(START_DATE),
-        "end_date": str(END_DATE),
+        "retrieval_date": str(retrieved_on),
+        "end_date": str(end_date),
         "total_days_evaluated": len(all_dates),
         "total_matrix_cells": len(matrix_rows),
         "airports_evaluated": ALL_EVALUATED_AIRPORTS,
@@ -223,7 +262,7 @@ def build_historical_coverage_matrix() -> Dict[str, Any]:
 if __name__ == "__main__":
     res = build_historical_coverage_matrix()
     print("Historical coverage matrix generated:")
+    print(f"Retrieval date: {res['retrieval_date']}, end date: {res['end_date']}")
     print(f"Total cells: {res['total_matrix_cells']}")
     for k, v in res["classification_breakdown"].items():
         print(f"  {k}: {v}")
-
