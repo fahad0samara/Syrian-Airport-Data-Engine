@@ -209,8 +209,12 @@ class TestMovementCountingSemantics:
             assert "scheduled_record_count" in row
             assert "commercially_reported_count" in row
             # Confirmed unique movements must not exceed commercially reported count
-            assert row["confirmed_unique_movement_count"] <= row["commercially_reported_count"]
-            assert row["confirmed_unique_movement_count"] + row["ambiguous_movement_identity_count"] <= row["total_records"]
+            if row["commercially_reported_count"] == 0:
+                # No operational observation: unknown (null), not zero.
+                assert row["confirmed_unique_movement_count"] is None
+            else:
+                assert row["confirmed_unique_movement_count"] <= row["commercially_reported_count"]
+                assert row["confirmed_unique_movement_count"] + row["ambiguous_movement_identity_count"] <= row["total_records"]
 
 
 class TestStatsAndExportConsistency:

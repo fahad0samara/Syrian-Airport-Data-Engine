@@ -583,6 +583,14 @@ def get_daily_movements(
         cursor.execute(query, params)
         rows = [dict(r) for r in cursor.fetchall()]
 
+    for r in rows:
+        # A scheduled-only day has no observation: completed movements and
+        # distinct aircraft are unknown (null), not zero.
+        if not ((r.get("landed_count") or 0) + (r.get("departed_count") or 0)
+                + (r.get("active_count") or 0)):
+            r["completed_movements"] = None
+            r["unique_aircraft_count"] = None
+
     return {
         "airport_id": airport_id or "all",
         "total_days": len(rows),
@@ -790,6 +798,12 @@ def get_movements_comparison(
     for r in raw_rows:
         key = (r["flight_date"], r["airport_id"])
         matched_cs, ambig_candidates, unmatched_cs_rows = cs_map.get(key, (0, 0, 0))
+        # Absence of observation is not zero movement: on a day with no
+        # physical_movement records the derived operating/movement counts
+        # are unknown (null), while raw record counts stay numeric.
+        observed = (r["commercial_operational_event_count"] or 0) > 0
+        unique_operating = r["unique_operating_flight_count"] if observed else None
+        resolved = r["resolved_commercial_movement_count"] if observed else None
 
         item = {
             "flight_date": r["flight_date"],
@@ -803,17 +817,17 @@ def get_movements_comparison(
             "matched_codeshare_record_count": matched_cs,
             "unmatched_codeshare_record_count": unmatched_cs_rows,
             "unverified_record_count": r["unverified_count"],
-            "unique_operating_flight_count": r["unique_operating_flight_count"],
-            "resolved_commercial_movement_count": r["resolved_commercial_movement_count"],
-            "confirmed_unique_movement_count": r["resolved_commercial_movement_count"],
+            "unique_operating_flight_count": unique_operating,
+            "resolved_commercial_movement_count": resolved,
+            "confirmed_unique_movement_count": resolved,
             "ambiguous_movement_identity_count": ambig_candidates,
-            "unique_flight_movement_count": r["resolved_commercial_movement_count"],
+            "unique_flight_movement_count": resolved,
             # unique_event_count is what the site column
             # "unique operating flights" displays: it must be the
             # resolved distinct movement count, never COUNT(*) over
             # scheduled+codeshare+unverified rows of the same leg.
             # The raw row count stays available as total_records.
-            "unique_event_count": r["resolved_commercial_movement_count"],
+            "unique_event_count": resolved,
             "codeshare_matched_to_operating_flight": matched_cs,
             "codeshare_ambiguous_or_unmatched": ambig_candidates,
             "scheduled_count": r["scheduled_record_count"],
@@ -821,6 +835,7 @@ def get_movements_comparison(
             "codeshare_count": r["codeshare_record_count"],
             "unverified_count": r["unverified_count"],
             "total_events": r["total_record_count"],
+            "observation_status": "observed" if observed else "no_operational_observation",
         }
         rows.append(item)
 
@@ -1016,6 +1031,10 @@ def get_stats():
 
         cursor.execute("SELECT COUNT(*) FROM flight_events WHERE airport_id = 'DAM';")
         dam_count = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT COUNT(*) FROM flight_events WHERE airport_id = 'DAM' "
+            "AND record_nature = 'physical_movement';")
+        dam_physical_count = cursor.fetchone()[0]
 
         cursor.execute("SELECT COUNT(*) FROM historical_daily_movements_2024;")
         hist_2024_rows = cursor.fetchone()[0]
@@ -1034,7 +1053,9 @@ def get_stats():
         "engine_version": "2.0-all-syrian-airports",
         "iata": "DAM",
         "airport_events_breakdown": apt_stats,
-        "total_verified_flights": dam_count,
+        "total_verified_flights": dam_physical_count,
+        "dam_total_record_count": dam_count,
+        "dam_physical_movement_count": dam_physical_count,
         "flight_statuses": status_stats,
         "total_unique_aircraft": unique_aircraft,
         "unique_aircraft_tracked": unique_aircraft,
