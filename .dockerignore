@@ -1,0 +1,37 @@
+# Keep the build context (and image) to the curated serving snapshot.
+# Full data/ is ~116 MB; serving needs ~30 MB (DB + processed + report
+# CSV/JSON). Raw ingestion data, backups and staging never ship.
+
+.git
+.github
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Tests, docs and one-off scripts are not needed to serve.
+tests/
+docs/
+scripts/
+*.md
+
+# Ingestion/audit data: not serving assets.
+data/raw/
+data/staging/
+data/free_api_research/
+data/historical_sample_review/
+data/*.bak*
+data/*-journal
+data/*-wal
+data/*-shm
+# Every database except the current serving DB.
+data/*.db
+!data/damascus_airport.db
+
+# Reports: only the CSV/JSON the API serves.
+reports/*.pdf
+reports/*.md
+reports/charts/

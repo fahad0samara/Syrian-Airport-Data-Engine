@@ -1,0 +1,31 @@
+# Local trial of the read-only serving image.
+#   docker compose up --build
+#   open http://127.0.0.1:8000/  (dashboard + route map tab)
+# Override the host port with HOST_PORT, e.g. HOST_PORT=8080 docker compose up
+services:
+  web:
+    build: .
+    image: syrian-airport-data-engine:local
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    environment:
+      # Comma-separated trusted CORS origins. For a public deployment set
+      # this to your real origin(s); unset keeps localhost dev defaults.
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      PORT: "8000"
+      WEB_CONCURRENCY: "${WEB_CONCURRENCY:-1}"
+    # Read-only serving: no writable filesystem except /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    restart: unless-stopped
