@@ -10,9 +10,24 @@ from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 
 from src.config import RAW_DATA_DIR, DB_PATH
-from src.database import get_connection
+from src.database import ensure_column_migrations, get_connection
 
 logger = logging.getLogger(__name__)
+
+# ingestion_runs.direction values. NULL is reserved for rows written
+# before the direction migration (direction unknown); every new row
+# states its direction explicitly, using "combined" for a single
+# fetch that returns arrivals and departures together.
+INGESTION_DIRECTIONS = ("arrivals", "departures", "combined")
+
+
+def _validate_direction(direction: Optional[str]) -> None:
+    if direction is not None and direction not in INGESTION_DIRECTIONS:
+        raise ValueError(
+            f"direction must be one of {INGESTION_DIRECTIONS} or None, "
+            f"got {direction!r}"
+        )
+
 
 def classify_fetch_error(http_status: int = 0, error: Optional[str] = None) -> str:
     """Classify a fetch failure so logs/summaries say *why* a source failed.
@@ -98,6 +113,91 @@ class BaseSourceAdapter:
 
         return 0, None, last_error
 
+    def _record_run(
+        self,
+        *,
+        airport_id: Optional[str],
+        direction: Optional[str],
+        status: str,
+        records_fetched_this_run: int,
+        records_total_after_merge: Optional[int],
+        payload_hash: Optional[str],
+        http_status: int,
+        error_message: Optional[str],
+        duration_seconds: float,
+        iso_ts: str,
+        ts_str: str,
+    ) -> None:
+        """Insert one ingestion_runs row and update source freshness.
+
+        Semantics (the fix for the duplicate-looking FR24 pairs):
+        - direction distinguishes the arrivals row from the departures
+          row of one logical fetch ('combined' when not split).
+        - records_fetched and records_fetched_this_run are the FLOW of
+          this run only, so SUM(records_fetched) over new rows counts
+          fetched records once. They are written together, always
+          equal; the explicit column is NULL on pre-migration rows
+          whose records_fetched may be cumulative stock.
+        - records_total_after_merge is the STOCK: size of the payload
+          persisted by this run (for rolling sources, the whole
+          accumulated file after merging). NULL when no payload was
+          persisted (failure).
+        - SUCCESS is derived from the flow by the caller, never from
+          stock, so an empty fetch over a non-empty rolling file is
+          EMPTY and does not refresh freshness.
+        """
+        _validate_direction(direction)
+        with get_connection() as conn:
+            # The tracked baseline DB predates the direction/flow
+            # columns; add them idempotently before inserting, or the
+            # audit row is lost on any path that ingests before
+            # init_db()/publish runs the migration.
+            ensure_column_migrations(conn)
+            cur = conn.cursor()
+            run_id = f"run_{self.source_id}_{airport_id or 'ALL'}_{ts_str}_{uuid.uuid4().hex[:6]}"
+            cur.execute("""
+            INSERT INTO ingestion_runs (
+                run_id, run_timestamp, source_id, airport_id, direction,
+                status, records_fetched, records_fetched_this_run,
+                records_total_after_merge, payload_hash, http_status,
+                error_message, duration_seconds
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                run_id, iso_ts, self.source_id, airport_id, direction,
+                status, records_fetched_this_run,
+                records_fetched_this_run, records_total_after_merge,
+                payload_hash, http_status, error_message, duration_seconds
+            ))
+
+            # Update source_registry freshness. Only a fetch that
+            # actually returned records counts as a successful
+            # retrieval: an EMPTY 200 (reachable but no flight data)
+            # must not refresh freshness, or a dead board looks alive
+            # forever.
+            if status == "SUCCESS":
+                cur.execute("""
+                UPDATE source_registry
+                SET last_successful_retrieval = ?,
+                    freshness_indicator = 'fresh',
+                    last_checked_at = CURRENT_TIMESTAMP
+                WHERE source_id = ?
+                """, (iso_ts, self.source_id))
+            elif status == "EMPTY":
+                cur.execute("""
+                UPDATE source_registry
+                SET last_checked_at = CURRENT_TIMESTAMP
+                WHERE source_id = ?
+                """, (self.source_id,))
+            elif status == "FAILED":
+                cur.execute("""
+                UPDATE source_registry
+                SET freshness_indicator = 'stale_error',
+                    last_checked_at = CURRENT_TIMESTAMP
+                WHERE source_id = ?
+                """, (self.source_id,))
+
+            conn.commit()
+
     def save_raw_payload(
         self,
         filename: str,
@@ -106,12 +206,26 @@ class BaseSourceAdapter:
         source_url: Optional[str] = None,
         http_status: int = 200,
         error_message: Optional[str] = None,
-        duration_seconds: float = 0.0
+        duration_seconds: float = 0.0,
+        direction: Optional[str] = None,
+        records_fetched_this_run: Optional[int] = None
     ) -> Path:
         """
         Saves raw payload with timestamped snapshot, computes SHA-256 hash,
         and logs the ingestion run to the SQLite database.
+
+        `data` is the payload persisted to disk; for rolling sources it
+        is the merged cumulative stock, whose size is recorded as
+        records_total_after_merge. Callers whose payload is such a
+        merged stock MUST pass records_fetched_this_run (what this
+        fetch actually returned) so records_fetched stays a per-run
+        flow. When omitted, the payload itself is the fetch result
+        (non-rolling sources) and flow == payload size.
         """
+        _validate_direction(direction)
+        if records_fetched_this_run is not None and records_fetched_this_run < 0:
+            raise ValueError("records_fetched_this_run must be >= 0")
+
         RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
         snapshot_dir = RAW_DATA_DIR / "snapshots"
         snapshot_dir.mkdir(parents=True, exist_ok=True)
@@ -134,52 +248,33 @@ class BaseSourceAdapter:
         with open(snapshot_path, "wb") as f:
             f.write(payload_bytes)
 
-        # Count records
+        # Stock: records in the persisted payload. Flow: records this
+        # fetch returned. Status follows the flow, not the stock.
         if isinstance(data, list):
-            rec_count = len(data)
+            stock_count = len(data)
         elif isinstance(data, dict):
-            rec_count = len(data.get("flights") or data.get("data") or [])
+            stock_count = len(data.get("flights") or data.get("data") or [])
         else:
-            rec_count = 0
+            stock_count = 0
+        flow_count = stock_count if records_fetched_this_run is None else records_fetched_this_run
 
-        status = "SUCCESS" if rec_count > 0 else ("EMPTY" if http_status == 200 else "FAILED")
+        status = "SUCCESS" if flow_count > 0 else ("EMPTY" if http_status == 200 else "FAILED")
 
-        # 3. Record in database (raw_source_records & ingestion_runs)
+        # 3. Record in database (ingestion_runs)
         try:
-            with get_connection() as conn:
-                cur = conn.cursor()
-                # Log ingestion run
-                run_id = f"run_{self.source_id}_{airport_id or 'ALL'}_{ts_str}_{uuid.uuid4().hex[:6]}"
-                cur.execute("""
-                INSERT INTO ingestion_runs (
-                    run_id, run_timestamp, source_id, airport_id, status,
-                    records_fetched, payload_hash, http_status, error_message, duration_seconds
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    run_id, iso_ts, self.source_id, airport_id, status,
-                    rec_count, payload_hash, http_status, error_message, duration_seconds
-                ))
-
-                # Update source_registry freshness. Only a payload with
-                # records counts as a successful retrieval: an EMPTY
-                # 200 (reachable but no flight data) must not refresh
-                # freshness, or a dead board looks alive forever.
-                if status == "SUCCESS":
-                    cur.execute("""
-                    UPDATE source_registry
-                    SET last_successful_retrieval = ?,
-                        freshness_indicator = 'fresh',
-                        last_checked_at = CURRENT_TIMESTAMP
-                    WHERE source_id = ?
-                    """, (iso_ts, self.source_id))
-                elif status == "EMPTY":
-                    cur.execute("""
-                    UPDATE source_registry
-                    SET last_checked_at = CURRENT_TIMESTAMP
-                    WHERE source_id = ?
-                    """, (self.source_id,))
-
-                conn.commit()
+            self._record_run(
+                airport_id=airport_id,
+                direction=direction,
+                status=status,
+                records_fetched_this_run=flow_count,
+                records_total_after_merge=stock_count,
+                payload_hash=payload_hash,
+                http_status=http_status,
+                error_message=error_message,
+                duration_seconds=duration_seconds,
+                iso_ts=iso_ts,
+                ts_str=ts_str,
+            )
         except Exception:
             # The payload file is saved, but the audit log failed: never
             # swallow that silently, or ingestion_runs quietly diverges
@@ -191,39 +286,66 @@ class BaseSourceAdapter:
 
         return primary_path
 
+    def record_empty(
+        self,
+        airport_id: Optional[str],
+        direction: Optional[str] = None,
+        http_status: int = 200,
+        duration_seconds: float = 0.0,
+        records_total_after_merge: Optional[int] = None
+    ):
+        """Log a reachable-but-empty fetch (flow 0) without persisting
+        a payload or refreshing freshness. records_total_after_merge
+        may carry the untouched rolling stock for context."""
+        _validate_direction(direction)
+        now_utc = datetime.now(timezone.utc)
+        try:
+            self._record_run(
+                airport_id=airport_id,
+                direction=direction,
+                status="EMPTY",
+                records_fetched_this_run=0,
+                records_total_after_merge=records_total_after_merge,
+                payload_hash=None,
+                http_status=http_status,
+                error_message=None,
+                duration_seconds=duration_seconds,
+                iso_ts=now_utc.isoformat(),
+                ts_str=now_utc.strftime("%Y%m%d_%H%M%S"),
+            )
+        except Exception:
+            logger.exception(
+                "Failed to record empty ingestion run for source %s (airport %s)",
+                self.source_id, airport_id,
+            )
+
     def record_failure(
         self,
         airport_id: Optional[str],
         error_message: str,
         http_status: int = 0,
-        duration_seconds: float = 0.0
+        duration_seconds: float = 0.0,
+        direction: Optional[str] = None
     ):
         """
         Logs a failed ingestion run without deleting or corrupting existing data.
         """
+        _validate_direction(direction)
         now_utc = datetime.now(timezone.utc)
-        ts_str = now_utc.strftime("%Y%m%d_%H%M%S")
-        iso_ts = now_utc.isoformat()
-        run_id = f"run_{self.source_id}_{airport_id or 'ALL'}_{ts_str}_{uuid.uuid4().hex[:6]}"
         try:
-            with get_connection() as conn:
-                cur = conn.cursor()
-                cur.execute("""
-                INSERT INTO ingestion_runs (
-                    run_id, run_timestamp, source_id, airport_id, status,
-                    records_fetched, payload_hash, http_status, error_message, duration_seconds
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    run_id, iso_ts, self.source_id, airport_id, "FAILED",
-                    0, None, http_status, error_message, duration_seconds
-                ))
-                cur.execute("""
-                UPDATE source_registry
-                SET freshness_indicator = 'stale_error',
-                    last_checked_at = CURRENT_TIMESTAMP
-                WHERE source_id = ?
-                """, (self.source_id,))
-                conn.commit()
+            self._record_run(
+                airport_id=airport_id,
+                direction=direction,
+                status="FAILED",
+                records_fetched_this_run=0,
+                records_total_after_merge=None,
+                payload_hash=None,
+                http_status=http_status,
+                error_message=error_message,
+                duration_seconds=duration_seconds,
+                iso_ts=now_utc.isoformat(),
+                ts_str=now_utc.strftime("%Y%m%d_%H%M%S"),
+            )
         except Exception:
             logger.exception(
                 "Failed to record ingestion failure for source %s (airport %s): %s",

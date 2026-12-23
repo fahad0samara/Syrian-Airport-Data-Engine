@@ -58,19 +58,31 @@ class Flightradar24Adapter(BaseSourceAdapter):
                 last_error = error or f"HTTP {status_code}"
 
         duration = round(time.time() - start_t, 2)
+        # Pages -1 and 1 overlap at the boundary: the same flight can
+        # appear in both. De-duplicate per direction before counting,
+        # so the per-run flow never double-counts a boundary flight.
+        arr_all = self._dedupe_records(arr_all)
+        dep_all = self._dedupe_records(dep_all)
         total_fetched = len(arr_all) + len(dep_all)
 
         if total_fetched > 0:
             arr_merged = self.merge_rolling_records(f"flightradar24_{code_lower}_arrivals_raw.json", arr_all)
             dep_merged = self.merge_rolling_records(f"flightradar24_{code_lower}_departures_raw.json", dep_all)
 
+            # One ingestion_runs row per direction. The persisted
+            # payload is the merged cumulative stock; the flow of this
+            # run is what this fetch returned for that direction. A
+            # direction that returned nothing is EMPTY even though its
+            # rolling file is non-empty.
             self.save_raw_payload(
                 filename=f"flightradar24_{code_lower}_arrivals_raw.json",
                 data=arr_merged,
                 airport_id=code_upper,
                 source_url=f"{self.default_url}?code={code_lower}",
                 http_status=last_status,
-                duration_seconds=duration / 2
+                duration_seconds=duration / 2,
+                direction="arrivals",
+                records_fetched_this_run=len(arr_all)
             )
             self.save_raw_payload(
                 filename=f"flightradar24_{code_lower}_departures_raw.json",
@@ -78,7 +90,9 @@ class Flightradar24Adapter(BaseSourceAdapter):
                 airport_id=code_upper,
                 source_url=f"{self.default_url}?code={code_lower}",
                 http_status=last_status,
-                duration_seconds=duration / 2
+                duration_seconds=duration / 2,
+                direction="departures",
+                records_fetched_this_run=len(dep_all)
             )
             return {
                 "status": "SUCCESS",
@@ -88,32 +102,47 @@ class Flightradar24Adapter(BaseSourceAdapter):
                 "records_fetched": total_fetched,
                 "http_status": last_status,
                 "duration_seconds": duration,
+                "error": last_error
+            }
+        elif last_status == 200 and last_error is None:
+            # Reachable but empty in both directions: log one EMPTY
+            # row per direction (flow 0, stock = untouched rolling
+            # file) instead of leaving no trace of the run.
+            for direction in ("arrivals", "departures"):
+                stock = self.merge_rolling_records(
+                    f"flightradar24_{code_lower}_{direction}_raw.json", [])
+                self.record_empty(
+                    code_upper,
+                    direction=direction,
+                    http_status=200,
+                    duration_seconds=duration / 2,
+                    records_total_after_merge=len(stock),
+                )
+            return {
+                "status": "EMPTY",
+                "airport_id": code_upper,
+                "arrivals_fetched": 0,
+                "departures_fetched": 0,
+                "records_fetched": 0,
+                "http_status": 200,
+                "duration_seconds": duration,
                 "error": None
             }
         else:
-            if last_status == 200:
-                return {
-                    "status": "EMPTY",
-                    "airport_id": code_upper,
-                    "arrivals_fetched": 0,
-                    "departures_fetched": 0,
-                    "records_fetched": 0,
-                    "http_status": 200,
-                    "duration_seconds": duration,
-                    "error": None
-                }
-            else:
-                self.record_failure(code_upper, last_error or "FR24 query failed", last_status, duration)
-                return {
-                    "status": "FAILED",
-                    "airport_id": code_upper,
-                    "arrivals_fetched": 0,
-                    "departures_fetched": 0,
-                    "records_fetched": 0,
-                    "http_status": last_status,
-                    "duration_seconds": duration,
-                    "error": last_error
-                }
+            # Includes a 200 whose body failed to parse: a failure,
+            # never an EMPTY. The fetch is combined, so one row.
+            self.record_failure(code_upper, last_error or "FR24 query failed",
+                                last_status, duration, direction="combined")
+            return {
+                "status": "FAILED",
+                "airport_id": code_upper,
+                "arrivals_fetched": 0,
+                "departures_fetched": 0,
+                "records_fetched": 0,
+                "http_status": last_status,
+                "duration_seconds": duration,
+                "error": last_error
+            }
 
     def merge_rolling_records(self, filename: str, new_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """
@@ -139,19 +168,45 @@ class Flightradar24Adapter(BaseSourceAdapter):
 
         by_key = {}
         for item in existing:
-            fid = item.get("flight", {}).get("identification", {}).get("id") or (
-                item.get("flight", {}).get("identification", {}).get("number", {}).get("default"),
-                item.get("flight", {}).get("time", {}).get("scheduled", {}).get("arrival") or item.get("flight", {}).get("time", {}).get("scheduled", {}).get("departure")
-            )
+            fid = self._record_key(item)
             if fid:
                 by_key[fid] = item
 
         for item in new_items:
-            fid = item.get("flight", {}).get("identification", {}).get("id") or (
-                item.get("flight", {}).get("identification", {}).get("number", {}).get("default"),
-                item.get("flight", {}).get("time", {}).get("scheduled", {}).get("arrival") or item.get("flight", {}).get("time", {}).get("scheduled", {}).get("departure")
-            )
+            fid = self._record_key(item)
             if fid:
                 by_key[fid] = item
 
         return list(by_key.values())
+
+    @staticmethod
+    def _record_key(item: Dict[str, Any]):
+        """Identity of one FR24 schedule record: flight id when present,
+        else (flight number, scheduled time)."""
+        if not isinstance(item, dict):
+            return None
+        flight = item.get("flight", {}) or {}
+        identification = flight.get("identification", {}) or {}
+        fid = identification.get("id")
+        if fid:
+            return fid
+        number = (identification.get("number", {}) or {}).get("default")
+        scheduled = (flight.get("time", {}) or {}).get("scheduled", {}) or {}
+        when = scheduled.get("arrival") or scheduled.get("departure")
+        if number is None and when is None:
+            return None
+        return (number, when)
+
+    @classmethod
+    def _dedupe_records(cls, items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Drop duplicate records (same flight on both FR24 pages),
+        keeping the last occurrence, matching merge_rolling_records."""
+        by_key = {}
+        unkeyed = []
+        for item in items:
+            fid = cls._record_key(item)
+            if fid:
+                by_key[fid] = item
+            else:
+                unkeyed.append(item)
+        return list(by_key.values()) + unkeyed
