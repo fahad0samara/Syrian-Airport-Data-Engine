@@ -1,0 +1,97 @@
+name: Daily ingestion refresh
+
+# Scheduled daily ingestion for Syrian-Airport-Data-Engine.
+#
+# IMPORTANT — data persistence: this workflow deliberately does NOT commit
+# updated .db / data files back to master. Committing an ~11 MB binary
+# database every day would bloat git history and break the protected
+# baseline hash tests. Instead, each run uploads its outputs as a build
+# artifact (retained 30 days). That captures a daily snapshot but does
+# NOT accumulate data across runs: every run starts from the tracked
+# baseline in master. Before relying on the schedule, choose a durable
+# home for the accumulating data — see docs/daily-ingestion-runbook.md
+# (data branch, GitHub Releases, or external storage) and wire the
+# download/upload steps accordingly.
+#
+# Activation: scheduled workflows only run from the default branch, so
+# this file must land on master first. AVIATIONSTACK_KEY must be added
+# as a repository secret (Settings -> Secrets and variables -> Actions);
+# without it that source is counted as skipped, not failed.
+
+on:
+  schedule:
+    # 03:17 UTC daily (~06:17 Asia/Damascus in winter, 07:17 in summer).
+    # Off-the-hour minute avoids GitHub's peak cron congestion.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+# Least privilege: the job only reads the repo and uploads artifacts.
+permissions:
+  contents: read
+
+# Never run two refreshes at once; queue instead of cancelling so a
+# manual dispatch cannot kill a scheduled capture mid-flight.
+concurrency:
+  group: daily-ingestion-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AVIATIONSTACK_KEY: ${{ secrets.AVIATIONSTACK_KEY }}
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run daily refresh
+        id: refresh
+        # Continue on error so artifacts upload even on partial failure;
+        # the final step re-raises the failure so the run goes red and
+        # GitHub's failure notification fires.
+        continue-on-error: true
+        run: python scripts/daily_refresh.py
+
+      - name: Upload refresh outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-refresh-${{ github.run_id }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            data/damascus_airport.db
+            data/processed/
+            data/raw/*.json
+            data/raw/snapshots/
+            reports/
+
+      - name: Summarize result
+        if: always()
+        run: |
+          {
+            echo "## Daily ingestion refresh"
+            echo ""
+            echo "- Refresh step outcome: **${{ steps.refresh.outcome }}**"
+            echo "- Outputs are in the \`daily-refresh-${{ github.run_id }}\` artifact (30-day retention)."
+            echo "- Nothing was committed to master; see docs/daily-ingestion-runbook.md for the data-persistence decision."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail the run if ingestion failed
+        if: steps.refresh.outcome == 'failure'
+        run: |
+          echo "::error::Daily refresh reported failed source(s); see the refresh step log and the uploaded artifact."
+          exit 1
