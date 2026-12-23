@@ -114,7 +114,9 @@ class TestComparisonAndCodeshareCounting:
         assert day_oct9["commercial_operational_event_count"] == 51
         assert day_oct9["codeshare_record_count"] == 19
         assert day_oct9["unique_operating_flight_count"] == 51
-        assert day_oct9["unique_event_count"] == 113
+        # unique_event_count = resolved distinct movements, not COUNT(*)
+        assert day_oct9["unique_event_count"] == 51
+        assert day_oct9["total_records"] == 113
 
         # Matched vs ambiguous codeshare breakdown
         assert day_oct9["codeshare_matched_to_operating_flight"] == 17

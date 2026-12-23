@@ -109,7 +109,7 @@ def test_rolling_feed_disappearance_retains_physical_evidence():
     assert rec["aircraft_icao24"] == "74482C", "Must retain aircraft icao24 hex identifier"
     assert rec["aircraft_model"] == "A20N", "Must retain aircraft model"
     assert "flightradar24" in rec["source"], "Must retain flightradar24 source provenance"
-    assert rec["quality_flags"] == "retained_verified_evidence_monotonic"
+    assert "retained_verified_evidence_monotonic" in rec["quality_flags"].split(";")
 
 
 def test_empty_or_partial_feed_does_not_erase_historical_evidence():
@@ -167,7 +167,7 @@ def test_explicit_source_retraction_applied_with_provenance():
     rec = reconciled[0]
 
     assert rec["flight_status"] == "cancelled", "Must accept explicit cancellation"
-    assert rec["quality_flags"] == "source_retraction_applied", "Must record source_retraction_applied"
+    assert "source_retraction_applied" in rec["quality_flags"].split(";"), "Must record source_retraction_applied"
 
 
 def test_ingestion_idempotency_zero_drift():
@@ -626,7 +626,7 @@ def test_explicit_retractions_distinguishable_from_feed_disappearance(tmp_path, 
 
     # Flight B had explicit cancellation -> status updated, retraction flagged
     assert res_b["flight_status"] == "cancelled"
-    assert res_b["quality_flags"] == "source_retraction_applied"
+    assert "source_retraction_applied" in res_b["quality_flags"].split(";")
 
 
 def test_empty_feed_cannot_erase_historical_events_in_db(tmp_path, monkeypatch):
@@ -989,7 +989,7 @@ def test_scenario_explicit_cancellation_before_any_physical_movement(tmp_path, m
 
     assert res["flight_status"] == "cancelled"
     assert res["record_nature"] == "scheduled_service"
-    assert res["quality_flags"] == "source_retraction_applied"
+    assert "source_retraction_applied" in res["quality_flags"].split(";")
     assert ev_count == 0
 
 

@@ -88,10 +88,13 @@ def test_idempotent_normalization_and_deduplication():
     run1_events, run1_audit, run1_stats = load_and_normalize_all_events()
     run2_events, run2_audit, run2_stats = load_and_normalize_all_events()
 
-    assert len(run1_events) == len(run2_events) == 1830
-    assert run1_stats["merged_verified_count"] == run2_stats["merged_verified_count"] == 322
+    # 1796 (was 1830): 34 marketing codeshares now merge into their
+    # operating flights instead of double-counting as extra events;
+    # 3 unmatched codeshares remain preserved as ambiguous records.
+    assert len(run1_events) == len(run2_events) == 1796
+    assert run1_stats["merged_verified_count"] == run2_stats["merged_verified_count"] == 356
     assert run1_stats["flagged_ambiguous_count"] == run2_stats["flagged_ambiguous_count"] == 15
-    assert len(run1_audit) == len(run2_audit) == 337
+    assert len(run1_audit) == len(run2_audit) == 371
 
     for idx in range(min(50, len(run1_events))):
         assert run1_events[idx]["event_id"] == run2_events[idx]["event_id"]

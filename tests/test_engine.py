@@ -188,6 +188,9 @@ def test_aggregate_damascus_daily_movements():
             "flight_date": "2026-10-10",
             "movement_type": "arrival",
             "flight_status": "landed",
+            "record_nature": "physical_movement",
+            "actual_arr_time": "2026-10-10T12:00:00Z",
+            "actual_dep_time": "2026-10-10T09:00:00Z",
             "route_type": "international",
             "aircraft_registration": "YK-BAA",
             "airline_name": "Syrian Air"
@@ -217,7 +220,8 @@ def test_aggregate_damascus_daily_movements():
     assert d["international_count"] == 1
     assert d["unique_aircraft_count"] == 2
     assert d["unique_airlines_count"] == 2
-    assert d["completeness_status"] == "complete_verified"
+    # One arrival + one departure is presence, not verified completeness
+    assert d["completeness_status"] == "both_directions_present"
 
 def test_aggregate_daily_airport_movements_multi_airport():
     events = [
@@ -226,6 +230,9 @@ def test_aggregate_daily_airport_movements_multi_airport():
             "flight_date": "2026-10-10",
             "movement_type": "arrival",
             "flight_status": "landed",
+            "record_nature": "physical_movement",
+            "actual_arr_time": "2026-10-10T12:00:00Z",
+            "actual_dep_time": "2026-10-10T09:00:00Z",
             "route_type": "international",
             "aircraft_registration": "YK-BAA",
             "airline_name": "Syrian Air"
@@ -235,6 +242,9 @@ def test_aggregate_daily_airport_movements_multi_airport():
             "flight_date": "2026-10-10",
             "movement_type": "departure",
             "flight_status": "landed",
+            "record_nature": "physical_movement",
+            "actual_arr_time": "2026-10-10T12:00:00Z",
+            "actual_dep_time": "2026-10-10T09:00:00Z",
             "route_type": "international",
             "aircraft_registration": "YK-BAC",
             "airline_name": "Fly Cham"
@@ -280,6 +290,9 @@ def test_completed_movements_strictly_landed_not_active():
             "flight_date": "2026-10-10",
             "movement_type": "arrival",
             "flight_status": "landed",
+            "record_nature": "physical_movement",
+            "actual_arr_time": "2026-10-10T12:00:00Z",
+            "actual_dep_time": "2026-10-10T09:00:00Z",
             "route_type": "international",
             "aircraft_registration": "YK-BAB",
             "airline_name": "Fly Cham"
@@ -289,6 +302,8 @@ def test_completed_movements_strictly_landed_not_active():
             "flight_date": "2026-10-10",
             "movement_type": "departure",
             "flight_status": "departed",
+            "record_nature": "physical_movement",
+            "actual_dep_time": "2026-10-10T09:00:00Z",
             "route_type": "international",
             "aircraft_registration": "YK-BAE",
             "airline_name": "Syrian Air"
