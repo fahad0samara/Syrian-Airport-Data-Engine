@@ -11,6 +11,8 @@ Primary Data Source:
 """
 import io
 import json
+import logging
+import threading
 from typing import Optional, List, Dict, Any
 from pathlib import Path
 import pandas as pd
@@ -47,25 +49,25 @@ def get_air_traffic_monitor_page():
         raise HTTPException(status_code=404, detail="Air Traffic Monitor page not found.")
     return HTMLResponse(content=file_path.read_text(encoding="utf-8"))
 
-def load_primary_flight_events(csv_path: Optional[Path] = None) -> pd.DataFrame:
-    """
-    Loads and validates the primary CSV dataset.
-    Raises HTTPException 500 if file is missing, unreadable, or missing required columns.
-    Strictly avoids querying SQLite.
-    """
-    target_path = csv_path or PRIMARY_CSV_PATH
-    if not target_path.exists():
-        raise HTTPException(
-            status_code=500,
-            detail=f"Primary dataset file '{target_path.as_posix()}' is missing. Monitor requires CSV-first data source."
-        )
+logger = logging.getLogger(__name__)
 
+# Cache for the primary CSV, keyed by (path, mtime_ns, size) so a refreshed
+# dataset is picked up automatically without re-reading the file on every
+# request. Callers always receive a copy, so they cannot mutate the cache.
+_csv_cache: Dict[str, Any] = {}
+_csv_cache_lock = threading.Lock()
+
+
+def _read_and_validate_csv(target_path: Path) -> pd.DataFrame:
     try:
         df = pd.read_csv(target_path, dtype={"flight_number": str, "event_id": str})
-    except Exception as e:
+    except Exception:
+        # Log the real cause server-side; do not leak file paths or parser
+        # internals to API clients.
+        logger.exception("Failed to parse primary dataset CSV: %s", target_path)
         raise HTTPException(
             status_code=500,
-            detail=f"Primary dataset file '{target_path.as_posix()}' could not be parsed: {str(e)}"
+            detail="Primary dataset file could not be parsed."
         )
 
     missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
@@ -85,6 +87,33 @@ def load_primary_flight_events(csv_path: Optional[Path] = None) -> pd.DataFrame:
     df["connected_airport_iata"] = df["connected_airport_iata"].fillna("").astype(str).str.strip().str.upper()
 
     return df
+
+
+def load_primary_flight_events(csv_path: Optional[Path] = None) -> pd.DataFrame:
+    """
+    Loads and validates the primary CSV dataset (cached by file mtime/size).
+    Raises HTTPException 500 if file is missing, unreadable, or missing required columns.
+    Strictly avoids querying SQLite.
+    """
+    target_path = csv_path or PRIMARY_CSV_PATH
+    if not target_path.exists():
+        raise HTTPException(
+            status_code=500,
+            detail="Primary dataset file is missing. Monitor requires CSV-first data source."
+        )
+
+    stat = target_path.stat()
+    cache_key = (str(target_path), stat.st_mtime_ns, stat.st_size)
+    with _csv_cache_lock:
+        cached = _csv_cache.get("entry")
+        if cached is not None and cached[0] == cache_key:
+            return cached[1].copy()
+
+    df = _read_and_validate_csv(target_path)
+
+    with _csv_cache_lock:
+        _csv_cache["entry"] = (cache_key, df)
+    return df.copy()
 
 def apply_filters(
     df: pd.DataFrame,
