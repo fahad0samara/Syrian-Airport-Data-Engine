@@ -33,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt 'httpx>=0.24.0,<1.0.0'
       - name: Check out latest accumulating state (read-only)
         env:
           GH_TOKEN: ${{ github.token }}
