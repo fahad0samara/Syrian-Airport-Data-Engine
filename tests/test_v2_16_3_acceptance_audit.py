@@ -156,7 +156,7 @@ def test_json_exports_match_api(client):
 def test_dashboard_data_source_matches_verified_calculation():
     assert os.path.exists(INDEX_HTML_PATH)
     with open(INDEX_HTML_PATH, "r", encoding="utf-8") as f:
-        html = f.read()
+        html = f.read() + open("static/redesign.js", encoding="utf-8").read()
     # Dashboard must fetch live from /api/historical-archive/coverage
     assert "/api/historical-archive/coverage" in html
     # Must NOT contain hardcoded outdated synthetic figures as static values

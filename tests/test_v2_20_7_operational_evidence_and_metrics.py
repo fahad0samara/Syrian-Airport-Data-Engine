@@ -243,5 +243,5 @@ class TestCrossCheckApiAndDashboardV2207:
         html_path = Path("static/index.html")
         assert html_path.exists()
         content = html_path.read_text(encoding="utf-8")
-        assert "Segregated commercially reported operational events" in content
-        assert "ground runway sensors pending" in content
+        assert "الأحداث التجارية المُبلَّغة منفصلة" in content
+        assert "لا مستشعرات بعد" in content

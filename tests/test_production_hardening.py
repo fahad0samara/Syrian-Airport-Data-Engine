@@ -98,6 +98,8 @@ def test_cors_no_wildcard_and_no_credentials():
 def test_escape_html_defined_and_used_in_both_dashboards():
     for name in ("index.html", "air_traffic_monitor.html"):
         html = (STATIC_DIR / name).read_text(encoding="utf-8")
+        if name == "index.html":
+            html += (STATIC_DIR / "redesign.js").read_text(encoding="utf-8")
         assert "function escapeHtml(value)" in html, name
         # Definition plus many call sites wrapping dynamic values.
         assert html.count("escapeHtml(") > 10, name
@@ -106,7 +108,7 @@ def test_escape_html_defined_and_used_in_both_dashboards():
 
 
 def test_index_escapes_external_fields_and_validates_portal_url():
-    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    html = (STATIC_DIR / "index.html").read_text(encoding="utf-8") + (STATIC_DIR / "redesign.js").read_text(encoding="utf-8")
     assert "escapeHtml(f.airline_name" in html
     assert "escapeHtml(f.flight_number)" in html
     assert "function safeHttpUrl(value)" in html

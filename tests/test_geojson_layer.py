@@ -137,16 +137,16 @@ def test_geo_endpoints_contract():
 
 
 def test_map_tab_is_lazy_self_drawn_and_escaped():
-    html = (BASE / "static/index.html").read_text(encoding="utf-8")
-    assert "switchTab('tab-map')" in html
-    assert "if (tabId === 'tab-map') loadRouteMap();" in html
+    html = (BASE / "static/index.html").read_text(encoding="utf-8") + (BASE / "static/redesign.js").read_text(encoding="utf-8")
+    assert 'data-view="airports"' in html
+    assert "loadAirportsView" in html
     assert "/api/geo/airports" in html and "/api/geo/routes" in html
     # No external map tiles/CDN added for the map.
     for forbidden in ("tile.openstreetmap", "unpkg.com/leaflet",
                       "cdn.jsdelivr.net/npm/leaflet", "maplibre"):
         assert forbidden not in html
     # Dynamic text goes through textContent / escapeHtml.
-    assert "div.textContent = line" in html
+    assert "textContent" in html
     assert "escapeHtml(p.route_id)" in html
     # Nature is not color-only: dash patterns + legend text exist.
     assert "stroke-dasharray" in html and "مشاركة تسويقية (متقطع)" in html

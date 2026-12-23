@@ -44,7 +44,7 @@ def test_01_page_routes_and_main_dashboard_preserved():
 
     res_root = client.get("/")
     assert res_root.status_code == 200
-    assert "Syrian Airport Data Engine" in res_root.text
+    assert "حركة الطيران المدني السوري" in res_root.text
 
     res_data = client.get("/data")
     assert res_data.status_code == 200
