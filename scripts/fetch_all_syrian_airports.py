@@ -10,7 +10,7 @@ import sys
 root_dir = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root_dir))
 
-from src.config import RAW_DATA_DIR, AVIATIONSTACK_KEY
+from src.config import RAW_DATA_DIR
 from src.adapters.flightradar24 import Flightradar24Adapter
 from src.adapters.gaca_portal import (
     GacaPortalError, fetch_gaca_payload, payload_is_stale, save_html_snapshot,
@@ -35,7 +35,10 @@ OFFICIAL_PORTALS = [
 ]
 
 FR24_AIRPORT_CODES = ["dam", "alp", "ltk", "kac", "dez"]
-AVIATIONSTACK_AIRPORT_CODES = ["DAM", "ALP", "LTK", "KAC", "DEZ"]
+# AviationStack is intentionally NOT queried here: the ingestion
+# pipeline's AviationStackAdapter is the sole querier (one request
+# per airport/direction), because the free-tier quota is per request
+# and this script previously re-asked the same questions.
 
 
 def save_payload(filename: str, data: any) -> Path:
@@ -73,13 +76,14 @@ def fetch_all() -> dict:
         {
             "sources_succeeded": int,
             "sources_failed": int,
-            "sources_skipped": int,   # e.g. AviationStack without a key
+            "sources_skipped": int,   # kept for contract; always 0 here
             "failures": [{"source": str, "error": str}, ...],
             "warnings": [{"source": str, "error": str}, ...],  # partial data
         }
 
-    A source unit is one portal, one Flightradar24 airport, or one
-    AviationStack airport/direction query.
+    A source unit is one portal or one Flightradar24 airport.
+    AviationStack is queried only by the ingestion pipeline (quota),
+    never here; its SKIPPED-without-key counting lives there too.
     """
     summary = {
         "sources_succeeded": 0,
@@ -200,22 +204,11 @@ def fetch_all() -> dict:
             summary["sources_empty"] += 1
             print(f" -> FR24 {code.upper()}: EMPTY (0 flights reported)")
 
-    # 6. AviationStack (if key is set)
-    if AVIATIONSTACK_KEY:
-        print("\n[6] Querying AviationStack API for Syrian airports...")
-        for code in AVIATIONSTACK_AIRPORT_CODES:
-            for direction, iata_param in [("departures", "dep_iata"), ("arrivals", "arr_iata")]:
-                source = f"aviationstack_{code.lower()}_{direction}"
-                try:
-                    url = f"https://api.aviationstack.com/v1/flights?access_key={AVIATIONSTACK_KEY}&{iata_param}={code}&limit=100"
-                    as_data = _fetch_json(url, 15)
-                    save_payload(f"{source}_raw.json", as_data)
-                    summary["sources_succeeded"] += 1
-                except Exception as e:
-                    record_failure(source, e)
-    else:
-        summary["sources_skipped"] += 1
-        print("\n[6] AVIATIONSTACK_KEY not configured in env. Existing verified snapshots preserved.")
+    # 6. AviationStack: not queried here (see module note). The
+    # ingestion pipeline queries it once per airport/direction and
+    # counts it SKIPPED once when no key is configured.
+    print("\n[6] AviationStack is queried by the ingestion pipeline only "
+          "(single quota-metered fetch); skipping here by design.")
 
     print("\n" + "=" * 60)
     print(

@@ -84,9 +84,10 @@ class BaseSourceAdapter:
             except urllib.error.HTTPError as e:
                 last_error = f"HTTP {e.code}: {e.reason}"
                 # Do not retry when the endpoint is gone (404) or the
-                # client is blocked (401/403/418): retrying cannot help
-                # and only hammers the source.
-                if e.code in (401, 403, 404, 418):
+                # client is blocked / rate-limited (401/403/418/429):
+                # retrying cannot help, only hammers the source and,
+                # for quota-metered APIs, burns paid/free requests.
+                if e.code in (401, 403, 404, 418, 429):
                     return e.code, None, last_error
             except (urllib.error.URLError, TimeoutError, OSError) as e:
                 last_error = str(e)

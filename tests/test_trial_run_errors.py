@@ -126,7 +126,7 @@ def test_fetch_all_portal_404_and_empty_classified(monkeypatch):
     monkeypatch.setattr(fa.urllib.request, "urlopen", fake_urlopen)
     monkeypatch.setattr(fa, "save_payload", lambda fn, data: None)
     monkeypatch.setattr(fa, "save_html_snapshot", lambda html, airport: None)
-    monkeypatch.setattr(fa, "AVIATIONSTACK_KEY", None)
+    # AviationStack is never queried by fetch_all (ingestion only).
     monkeypatch.setattr(fa, "FR24_AIRPORT_CODES", [])
     summary = fa.fetch_all()
     cats = {f["source"]: f["error_category"] for f in summary["failures"]}

@@ -36,12 +36,19 @@ on:
     # could not show, and either run alone still covers the day if
     # the other fails. Duplicates are absorbed by the existing
     # matching/idempotent state (same-day identical = no-op).
-    # Quota note: this doubles source requests; with an
-    # AviationStack key set, budget ~2x the per-run queries
-    # (see runbook section 9) or remove the known double-fetch first.
+    # Quota note: AviationStack (free 100 requests/month) is NOT
+    # doubled: DAM+ALP both directions = 4 requests, morning capture
+    # only, on 24 evenly spread days/month = 96/month (4 spare).
+    # The evening run skips it honestly (SKIPPED, quota reason).
+    # Slot is passed via AVIATIONSTACK_CAPTURE_SLOT below.
     - cron: "17 3 * * *"
     - cron: "17 15 * * *"
   workflow_dispatch:
+    inputs:
+      force_aviationstack:
+        description: "Force an AviationStack capture (burns 4 of the free 100/month)"
+        type: boolean
+        default: false
 
 # Read-only by default; only the push job below gets write.
 permissions:
@@ -62,6 +69,12 @@ jobs:
       contents: read
     env:
       AVIATIONSTACK_KEY: ${{ secrets.AVIATIONSTACK_KEY }}
+      # Morning cron (03:17 UTC) may query AviationStack on quota
+      # capture days; evening cron (15:17 UTC) never does. Manual
+      # dispatch defaults to the morning slot (quota calendar still
+      # applies unless force_aviationstack is ticked).
+      AVIATIONSTACK_CAPTURE_SLOT: ${{ github.event.schedule == '17 15 * * *' && 'evening' || 'morning' }}
+      AVIATIONSTACK_FORCE_CAPTURE: ${{ inputs.force_aviationstack && '1' || '0' }}
       PYTHONUNBUFFERED: "1"
       DAILY_REFRESH_STATUS_FILE: ${{ github.workspace }}/.daily_refresh_status.json
       STATE_DIR: ${{ github.workspace }}/../data-state

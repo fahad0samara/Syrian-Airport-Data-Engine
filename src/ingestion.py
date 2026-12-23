@@ -70,12 +70,45 @@ def run_ingestion_pipeline(airports: List[str] = None) -> Dict[str, Any]:
         summary["runs"].append({"adapter": "flightradar24", "airport_id": aid, **res})
         tally(res)
 
-    # 3. AviationStack Feed (if key configured)
+    # 3. AviationStack Feed (if key configured) -- the ONLY
+    # AviationStack querier in the run. fetch_all() used to re-query
+    # the same airports/directions, doubling quota burn (12 requests
+    # per run for 10 answers); it no longer does. Owner decision:
+    # DAM+ALP both directions (4 requests), morning capture only,
+    # on 24 evenly spread days/month = 96 of the free 100/month
+    # (4/day every day would be 112-124/month and break the quota).
+    # Evening runs and non-capture mornings are SKIPPED once with a
+    # quota reason -- visible, not a failure, nothing queried.
+    # Without a key the source is likewise SKIPPED exactly once.
     avstack = AviationStackAdapter()
-    for aid in ["DAM"]:
-        res = avstack.fetch_airport_flights(aid)
-        summary["runs"].append({"adapter": "aviationstack_live", "airport_id": aid, **res})
+    decision = avstack.capture_decision()
+    if not avstack.api_key or not decision["capture"]:
+        reason = ("AVIATIONSTACK_KEY not configured. "
+                  "Preserving existing verified raw snapshots."
+                  if not avstack.api_key else decision["reason"])
+        res = {
+            "status": "SKIPPED",
+            "airport_id": None,
+            "records_fetched": 0,
+            "capture_slot": decision["slot"],
+            "error": reason,
+        }
+        logging.info(f"AviationStack skipped: {reason}")
+        summary["runs"].append({"adapter": "aviationstack_live", **res})
         tally(res)
+    else:
+        for aid in avstack.supported_airports:
+            res = avstack.fetch_airport_flights(aid)
+            directions = res.get("directions") or []
+            if directions:
+                for dir_res in directions:
+                    summary["runs"].append(
+                        {"adapter": "aviationstack_live", **dir_res})
+                    tally(dir_res)
+            else:
+                summary["runs"].append(
+                    {"adapter": "aviationstack_live", "airport_id": aid, **res})
+                tally(res)
 
     # 4. Formally Log Restricted Source Checks
     for rsrc in get_restricted_sources():

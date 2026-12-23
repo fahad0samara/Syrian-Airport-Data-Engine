@@ -1011,17 +1011,16 @@ def load_and_normalize_all_events() -> Tuple[List[Dict[str, Any]], List[Dict[str
                 all_raw_events.extend(
                     normalize_official_portal_flights(flist, apt_id))
 
-    # C. AviationStack DAM Live Data
-    as_dep_file = RAW_DATA_DIR / "aviationstack_dam_departures_raw.json"
-    as_arr_file = RAW_DATA_DIR / "aviationstack_dam_arrivals_raw.json"
-    if as_dep_file.exists():
-        with open(as_dep_file, "r", encoding="utf-8") as f:
-            d = json.load(f)
-            all_raw_events.extend(normalize_aviationstack(d.get("data", []), "departure", "DAM"))
-    if as_arr_file.exists():
-        with open(as_arr_file, "r", encoding="utf-8") as f:
-            d = json.load(f)
-            all_raw_events.extend(normalize_aviationstack(d.get("data", []), "arrival", "DAM"))
+    # C. AviationStack Live Data (capture scope DAM+ALP, quota-bound)
+    for code, apt_id in [("dam", "DAM"), ("alp", "ALP")]:
+        for direction, movement in [("departures", "departure"),
+                                    ("arrivals", "arrival")]:
+            as_file = RAW_DATA_DIR / f"aviationstack_{code}_{direction}_raw.json"
+            if as_file.exists():
+                with open(as_file, "r", encoding="utf-8") as f:
+                    d = json.load(f)
+                    all_raw_events.extend(
+                        normalize_aviationstack(d.get("data", []), movement, apt_id))
 
     # D. Flightradar24 for Syrian Airports (DAM, ALP, DEZ, etc.)
     for code, apt_id in [("dam", "DAM"), ("alp", "ALP"), ("dez", "DEZ"), ("ltk", "LTK"), ("kac", "KAC")]:
