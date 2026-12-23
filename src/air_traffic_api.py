@@ -438,7 +438,7 @@ def export_air_traffic_events(
     airline: Optional[str] = Query(None),
     destination: Optional[str] = Query(None),
     record_nature: Optional[str] = Query(None, description="Optional filter: scheduled_service, physical_movement, marketing_codeshare, unverified_movement"),
-    format: str = Query("csv", regex="^(csv|xlsx)$")
+    format: str = Query("csv", pattern="^(csv|xlsx)$")
 ):
     """
     Exports filtered flight events as CSV or Excel (XLSX) directly from primary CSV.
@@ -520,7 +520,7 @@ def export_air_traffic_monthly(
     end_date: Optional[str] = Query(None),
     airline: Optional[str] = Query(None),
     destination: Optional[str] = Query(None),
-    format: str = Query("csv", regex="^(csv|xlsx)$")
+    format: str = Query("csv", pattern="^(csv|xlsx)$")
 ):
     """
     Exports filtered monthly summary table derived from primary CSV.
@@ -585,7 +585,7 @@ def export_air_traffic_coverage(
     month: Optional[str] = Query(None),
     start_date: Optional[str] = Query(None),
     end_date: Optional[str] = Query(None),
-    format: str = Query("csv", regex="^(csv|xlsx)$")
+    format: str = Query("csv", pattern="^(csv|xlsx)$")
 ):
     """
     Exports independent Schedule Coverage and Actual Observation Coverage dimensions side-by-side.
