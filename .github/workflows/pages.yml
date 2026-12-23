@@ -1,13 +1,11 @@
 name: Publish static site (manual rebuild)
 
-# Manual rebuild of the free static GitHub Pages site from the CURRENT
-# published state on the data/daily branch (docs/GITHUB_PAGES.md). This is
-# the activation/first-publish path and the on-demand refresh; the daily
-# workflow (daily-refresh.yml) rebuilds it automatically after ingestion.
-#
-# ACTIVATION: Settings > Pages > Source must be "GitHub Actions" once.
-# This file must live at .github/workflows/pages.yml on master for the
-# Run-workflow button to appear. It never writes to the repository.
+# Manual/UI-change rebuild of the GitHub Pages site from the latest
+# data/daily state. The daily path lives in daily-refresh.yml
+# (build-site + deploy-pages jobs, same verified bundle); this file is
+# only for rebuilding after a dashboard change without waiting for the
+# next ingestion. Copy to .github/workflows/pages.yml to activate.
+# Free: public repo, no secrets, no card.
 
 on:
   workflow_dispatch:
@@ -20,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-site:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -36,36 +34,29 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Check out published state (data/daily, read-only)
+      - name: Check out latest accumulating state (read-only)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           if git ls-remote --exit-code --heads "$remote" data/daily >/dev/null 2>&1; then
             git clone -q --depth 1 --branch data/daily "$remote" "$STATE_DIR"
-            echo "Using published data/daily state at $(git -C "$STATE_DIR" rev-parse HEAD)."
-          else
-            # No daily state yet: build from the tracked master baseline.
-            mkdir -p "$STATE_DIR"
-            echo "No data/daily branch yet; building from master baseline."
-          fi
-      - name: Restore state and export static site
-        run: |
-          if [ -d "$STATE_DIR/state" ]; then
             python scripts/data_state.py verify \
               --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
             python scripts/data_state.py restore \
               --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
-            manifest="$STATE_DIR/state/manifest.json"
+            echo "MANIFEST=$STATE_DIR/state/manifest.json" >> "$GITHUB_ENV"
           else
-            manifest=""
+            echo "No data/daily yet; exporting tracked baseline."
+            echo "MANIFEST=" >> "$GITHUB_ENV"
           fi
-          if [ -n "$manifest" ]; then
-            python scripts/export_static_site.py --out site --manifest "$manifest"
+      - name: Export static site (strict allowlist output)
+        run: |
+          if [ -n "$MANIFEST" ]; then
+            python scripts/export_static_site.py --out site --manifest "$MANIFEST"
           else
             python scripts/export_static_site.py --out site
           fi
-          # Strict allowlist: no database or raw data may be published.
           if find site -name '*.db' -o -name '*.sqlite*' | grep -q .; then
             echo "::error::Database file in site output; refusing."
             exit 1
@@ -76,11 +67,10 @@ jobs:
         with:
           path: site
 
-  deploy:
-    needs: build
+  deploy-pages:
+    needs: build-site
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Only this job may publish Pages; it runs no project code.
     permissions:
       pages: write
       id-token: write
