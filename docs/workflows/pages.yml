@@ -1,0 +1,82 @@
+name: Publish static site (manual rebuild)
+
+# Manual/UI-change rebuild of the GitHub Pages site from the latest
+# data/daily state. The daily path lives in daily-refresh.yml
+# (build-site + deploy-pages jobs, same verified bundle); this file is
+# only for rebuilding after a dashboard change without waiting for the
+# next ingestion. Copy to .github/workflows/pages.yml to activate.
+# Free: public repo, no secrets, no card.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      STATE_DIR: ${{ github.workspace }}/../data-state
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check out latest accumulating state (read-only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git ls-remote --exit-code --heads "$remote" data/daily >/dev/null 2>&1; then
+            git clone -q --depth 1 --branch data/daily "$remote" "$STATE_DIR"
+            python scripts/data_state.py verify \
+              --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
+            python scripts/data_state.py restore \
+              --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
+            echo "MANIFEST=$STATE_DIR/state/manifest.json" >> "$GITHUB_ENV"
+          else
+            echo "No data/daily yet; exporting tracked baseline."
+            echo "MANIFEST=" >> "$GITHUB_ENV"
+          fi
+      - name: Export static site (strict allowlist output)
+        run: |
+          if [ -n "$MANIFEST" ]; then
+            python scripts/export_static_site.py --out site --manifest "$MANIFEST"
+          else
+            python scripts/export_static_site.py --out site
+          fi
+          if find site -name '*.db' -o -name '*.sqlite*' | grep -q .; then
+            echo "::error::Database file in site output; refusing."
+            exit 1
+          fi
+          du -sh site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy-pages:
+    needs: build-site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

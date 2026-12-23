@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Export a fully static copy of the dashboard for GitHub Pages.
+
+Runs the FastAPI app in-process (TestClient) and writes every response
+the dashboard can request to JSON files under <out>/api/, plus an
+index.html with STATIC_MODE injected (see static/static-mode.js).
+The output directory is a strict allowlist: HTML + JS + exported JSON
+only -- never the SQLite database, raw snapshots, or reports.
+
+Usage:
+    python scripts/export_static_site.py --out site \
+        [--manifest state/manifest.json]
+
+--manifest points at the data/daily state manifest so the banner can
+show "data as of" from the ingestion state, not the build clock.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import parse_qsl, urlparse
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+AIRPORTS = ["DAM", "ALP", "DEZ", "LTK", "KAC", "PMS"]
+NATURES = ["", "scheduled_service", "physical_movement",
+           "marketing_codeshare", "unverified_movement"]
+FIDS_DEFAULT = "start_date=2026-07-05&end_date=2026-09-09"
+
+# Every URL shape static/index.html can fetch, with the parameter
+# combinations its controls actually offer. Free-text/date filters on
+# /api/flights are handled client-side from flights-all.json; archived
+# FIDS free filters are disabled in static mode (see static-mode.js).
+def export_urls() -> list[str]:
+    urls = [
+        "/api/movements/stats",
+        "/api/movements/verified?limit=1",
+        "/api/movements/scheduled?limit=1",
+        "/api/movements/unverified?limit=1",
+        "/api/historical-coverage/timeline",
+        "/api/ingestion/health",
+        "/api/airports",
+        "/api/coverage",
+        "/api/quality",
+        "/api/archived-fids/duplicate-candidates",
+        "/api/historical-archive/captures",
+        "/api/historical-archive/coverage",
+        "/api/historical-archive/snapshots",
+        "/api/historical-archive/comparisons",
+    ]
+    urls += [f"/api/movements/comparison?airport_id={a}" for a in AIRPORTS]
+    urls += [f"/api/movements/daily?airport_id={a}"
+             for a in ["all", "DAM", "ALP", "DEZ", "LTK", "KAC"]]
+    urls += [f"/api/geo/{kind}" + (f"?record_nature={n}" if n else "")
+             for kind in ("airports", "routes") for n in NATURES]
+    urls += ["/api/movements/historical-2024"] + [
+        f"/api/movements/historical-2024?movement_type={d}"
+        for d in ("arrival", "departure")]
+    urls += [f"/api/coverage/matrix?limit=100"
+             + (f"&airport_id={a}" if a else "")
+             + (f"&classification={c}" if c else "")
+             for a in ["", "DAM", "ALP", "LTK", "DEZ", "KAC"]
+             for c in ["", "verified_coverage", "commercial_schedule_only",
+                       "source_checked_no_records", "unverified_data_gap",
+                       "future_schedule"]]
+    urls += ["/api/deduplication?limit=100"] + [
+        f"/api/deduplication?limit=100&resolution={r}"
+        for r in ("MERGED_VERIFIED", "AMBIGUOUS_KEPT_SEPARATE",
+                  "DISTINCT_ROTATION")]
+    urls += [f"/api/archived-fids/{kind}?{FIDS_DEFAULT}"
+             + (f"&direction={d}" if d else "")
+             for kind in ("summary", "daily", "airlines", "routes",
+                          "hourly", "weekly")
+             for d in ("", "arrival", "departure")]
+    return urls
+
+
+def _sanitize(value: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", value)
+
+
+def static_relpath(url: str) -> Path:
+    """Mirror of staticPath() in static/static-mode.js."""
+    parsed = urlparse(url)
+    params = sorted(parse_qsl(parsed.query))
+    suffix = "__".join(f"{_sanitize(k)}-{_sanitize(v)}" for k, v in params)
+    name = parsed.path.lstrip("/") + (f"__{suffix}" if suffix else "")
+    return Path(name + ".json")
+
+
+def export_site(out: Path, manifest_path: Path | None = None) -> dict:
+    from fastapi.testclient import TestClient
+    from src.api import app
+
+    client = TestClient(app)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+
+    exported, failed = [], []
+    for url in export_urls():
+        resp = client.get(url)
+        if resp.status_code != 200:
+            failed.append({"url": url, "status": resp.status_code})
+            continue
+        dest = out / static_relpath(url)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(resp.content)
+        exported.append(url)
+
+    # Full flight list, paginated at the API's 500 cap, for client-side
+    # filtering (free airline/date inputs cannot be precomputed).
+    flights, offset = [], 0
+    while True:
+        resp = client.get(f"/api/flights?limit=500&offset={offset}")
+        resp.raise_for_status()
+        page = resp.json()["flights"]
+        flights.extend(page)
+        if len(page) < 500:
+            break
+        offset += 500
+    flights_dest = out / "api" / "flights-all.json"
+    flights_dest.parent.mkdir(parents=True, exist_ok=True)
+    flights_dest.write_text(json.dumps(
+        {"total_matching": len(flights), "flights": flights},
+        ensure_ascii=False), encoding="utf-8")
+    exported.append(f"/api/flights (all {len(flights)}, client-filtered)")
+
+    exported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    data_as_of = exported_at
+    if manifest_path and manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        data_as_of = (manifest.get("created_at") or manifest.get("date")
+                      or exported_at)
+    digest = hashlib.sha256()
+    for path in sorted(out.rglob("*.json")):
+        digest.update(path.relative_to(out).as_posix().encode())
+        digest.update(path.read_bytes())
+    meta = {"exported_at": exported_at, "data_as_of": data_as_of,
+            "version": digest.hexdigest()[:12],
+            "exported": exported, "failed": failed}
+    (out / "static-meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    html = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
+    inject = ("<script>window.STATIC_MODE=true;window.STATIC_META="
+              + json.dumps({k: meta[k] for k in
+                            ("exported_at", "data_as_of", "version")})
+              + ";</script>\n  ")
+    html = html.replace('<script src="/static/static-mode.js"></script>',
+                        inject + '<script src="static-mode.js"></script>', 1)
+    (out / "index.html").write_text(html, encoding="utf-8")
+    shutil.copy(ROOT / "static" / "static-mode.js", out / "static-mode.js")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+
+    meta["site_bytes"] = sum(p.stat().st_size
+                             for p in out.rglob("*") if p.is_file())
+    return meta
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", default="site")
+    parser.add_argument("--manifest", default=None,
+                        help="data/daily state manifest.json for data-as-of")
+    args = parser.parse_args()
+    meta = export_site(Path(args.out),
+                       Path(args.manifest) if args.manifest else None)
+    print(f"exported {len(meta['exported'])} responses, "
+          f"{len(meta['failed'])} failed, site {meta['site_bytes']} bytes, "
+          f"data as of {meta['data_as_of']}")
+    for failure in meta["failed"]:
+        print(f"  FAILED {failure['status']} {failure['url']}")
+    return 1 if meta["failed"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

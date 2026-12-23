@@ -231,6 +231,74 @@ jobs:
             echo "- Backup: \`daily-refresh-${{ github.run_id }}\` artifact (30-day retention)"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # Static GitHub Pages site, built from the SAME verified state bundle
+  # push-state just published -- never a re-checkout of data/daily, so
+  # the site shows exactly what was pushed, with no race window. Runs
+  # only when publishing completed and the push succeeded; a publish
+  # crash leaves yesterday's site in place (the safe behavior).
+  build-site:
+    needs: [fetch, push-state]
+    if: >-
+      always() && needs.fetch.outputs.publish_completed == 'true'
+      && needs.push-state.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      STATE_DIR: ${{ github.workspace }}/../data-state
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: state-bundle-${{ github.run_id }}
+          path: state-bundle
+      - name: Restore verified bundle and export static site
+        run: |
+          mkdir -p "$STATE_DIR"
+          cp -r state-bundle/state "$STATE_DIR/state"
+          python scripts/data_state.py verify \
+            --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
+          python scripts/data_state.py restore \
+            --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
+          python scripts/export_static_site.py --out site \
+            --manifest "$STATE_DIR/state/manifest.json"
+          # Strict allowlist: no database or raw data may be published.
+          if find site -name '*.db' -o -name '*.sqlite*' | grep -q .; then
+            echo "::error::Database file in site output; refusing."
+            exit 1
+          fi
+          du -sh site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy-pages:
+    needs: build-site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job may publish Pages; it runs no project code.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
   report-failure:
     needs: [fetch, push-state]
     if: always() && needs.fetch.outputs.refresh_outcome == 'failure'
