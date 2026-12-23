@@ -44,18 +44,52 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
         scheduled_count = int((group["flight_status"] == "scheduled").sum())
         active_count = int((group["flight_status"] == "active").sum())
 
-        completed_movements = landed_count + departed_count
+        # Completed means an observed physical movement: record_nature
+        # must be physical_movement AND a direction-matched actual time
+        # must exist. A marketing codeshare or unverified record with a
+        # landed/departed status but no actual time is not completed.
+        def _col(name):
+            if name in group.columns:
+                return group[name]
+            return pd.Series([None] * len(group), index=group.index)
+
+        def _present(series):
+            return series.notnull() & (series.astype(str).str.strip() != "") & (series.astype(str) != "None")
+
+        is_physical = _col("record_nature") == "physical_movement"
+        completed_arr = (
+            is_physical
+            & (group["movement_type"] == "arrival")
+            & (group["flight_status"] == "landed")
+            & _present(_col("actual_arr_time"))
+        )
+        completed_dep = (
+            is_physical
+            & (group["movement_type"] == "departure")
+            & (group["flight_status"].isin(["departed", "landed"]))
+            & _present(_col("actual_dep_time"))
+        )
+        completed_movements = int((completed_arr | completed_dep).sum())
         scheduled_movements = scheduled_count
 
+        # total_movements excludes marketing codeshares (not extra legs)
+        # and cancelled/diverted records (no movement at this airport);
+        # total_records keeps the raw row count for audit.
+        total_records = int(arr_count + dep_count)
+        is_codeshare = _col("record_nature") == "marketing_codeshare"
+        is_cancelled_or_diverted = group["flight_status"].isin(["cancelled", "diverted"])
+        total_movements = int((
+            group["movement_type"].isin(["arrival", "departure"])
+            & ~is_codeshare
+            & ~is_cancelled_or_diverted
+        ).sum())
+
+        # Presence of one arrival and one departure proves nothing about
+        # source coverage completeness; never claim observed/complete.
         if arr_count > 0 and dep_count > 0:
-            total_movements = arr_count + dep_count
-            coverage_status = "observed"
-        elif arr_count > 0:
-            total_movements = arr_count
-            coverage_status = "incomplete"
-        elif dep_count > 0:
-            total_movements = dep_count
-            coverage_status = "incomplete"
+            coverage_status = "both_directions_present"
+        elif arr_count > 0 or dep_count > 0:
+            coverage_status = "single_direction_only"
         else:
             continue
 
@@ -85,6 +119,7 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
             "completed_movements": completed_movements,
             "scheduled_movements": scheduled_movements,
             "total_movements": total_movements,
+            "total_records": total_records,
             "landed_count": landed_count,
             "departed_count": departed_count,
             "cancelled_count": cancelled_count,
@@ -124,6 +159,7 @@ def aggregate_damascus_daily_movements(events: List[Dict[str, Any]]) -> List[Dic
             "completed_movements": r["completed_movements"],
             "scheduled_movements": r["scheduled_movements"],
             "total_movements": r["total_movements"],
+            "total_records": r.get("total_records", r["total_movements"]),
             "landed_count": r["landed_count"],
             "departed_count": r["departed_count"],
             "cancelled_count": r["cancelled_count"],
@@ -134,7 +170,9 @@ def aggregate_damascus_daily_movements(events: List[Dict[str, Any]]) -> List[Dic
             "international_count": r["international_count"],
             "unique_aircraft_count": r["unique_aircraft_count"],
             "unique_airlines_count": r["unique_airlines_count"],
-            "completeness_status": "complete_verified" if r["coverage_status"] == "observed" else "incomplete",
+            # No explicit per-direction source-coverage evidence exists
+            # here, so completeness is never "complete_verified".
+            "completeness_status": r["coverage_status"],
         })
     return dam_daily
 

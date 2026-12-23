@@ -800,11 +800,51 @@ def deduplicate_with_audit(
         "split_distinct_leg_count": 0,
     }
 
-    # Group events by (airport_id, movement_type, flight_number, flight_date)
+    # Candidate grouping must make codeshare/operating pairs reachable:
+    # a marketing record (EK2179, operating FZ1115) and the operating
+    # record (FZ1115) share no flight_number, so grouping by
+    # flight_number alone kept them apart and double-counted the leg.
+    # Union-find over (airport, movement, date, identifier) for both
+    # flight_number and operating_flight_number; evaluate_cross_source_match
+    # still decides every actual merge inside a candidate group.
+    parent = list(range(len(events)))
+
+    def _find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def _union(i, j):
+        ri, rj = _find(i), _find(j)
+        if ri != rj:
+            parent[rj] = ri
+
+    def _identifiers(e):
+        ids = set()
+        for field in ("flight_number", "operating_flight_number"):
+            val = str(e.get(field) or "").replace(" ", "").upper()
+            # UNKNOWN/empty is absence of identity, never a shared identity.
+            if val and val != "UNKNOWN":
+                ids.add(val)
+        return ids
+
+    first_seen = {}
+    for idx, e in enumerate(events):
+        for ident in _identifiers(e):
+            key = (e["airport_id"], e["movement_type"], e["flight_date"], ident)
+            if key in first_seen:
+                _union(first_seen[key], idx)
+            else:
+                first_seen[key] = idx
+
     grouped = {}
-    for e in events:
-        grp_key = (e["airport_id"], e["movement_type"], e["flight_number"], e["flight_date"])
-        grouped.setdefault(grp_key, []).append(e)
+    for idx, e in enumerate(events):
+        grouped.setdefault(_find(idx), []).append(e)
+    # Operating/physical records lead a cluster; a marketing codeshare
+    # must never become the canonical identity of the merged leg.
+    for grp_list in grouped.values():
+        grp_list.sort(key=lambda e: 1 if e.get("record_nature") == "marketing_codeshare" else 0)
 
     canonical_events = []
 
@@ -899,7 +939,24 @@ def deduplicate_with_audit(
 
                     if lead["source"] != cand["source"] and cand["source"] not in lead["source"]:
                         lead["source"] = f"{lead['source']}+{cand['source']}"
-                    lead["quality_flags"] = "merged_cross_source_verified"
+                    # Union quality flags instead of replacing them: merging
+                    # must not erase provenance such as republished_fr24
+                    # (GACA republishes Flightradar24, so that merge is
+                    # same-origin evidence, not independent verification).
+                    flags = []
+                    for raw_flags in (lead.get("quality_flags"), cand.get("quality_flags")):
+                        for flag in str(raw_flags or "").split(";"):
+                            flag = flag.strip()
+                            if flag and flag not in flags:
+                                flags.append(flag)
+                    if "republished_fr24" in flags:
+                        flags = [f for f in flags if f != "merged_cross_source_verified"]
+                        merge_flag = "merged_same_origin_republished"
+                    else:
+                        merge_flag = "merged_cross_source_verified"
+                    if merge_flag not in flags:
+                        flags.append(merge_flag)
+                    lead["quality_flags"] = ";".join(flags)
 
                     # Record nature and operating carrier inheritance
                     if cand.get("record_nature") == "physical_movement" or lead.get("record_nature") == "physical_movement":

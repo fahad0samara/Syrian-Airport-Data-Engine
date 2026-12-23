@@ -730,7 +730,7 @@ def get_movements_comparison(
                COUNT(DISTINCT CASE WHEN record_nature = 'physical_movement' THEN 
                    airport_id || '_' || flight_date || '_' || movement_type || '_' || COALESCE(NULLIF(operating_flight_number, ''), flight_number)
                END) as resolved_commercial_movement_count,
-               COUNT(*) as unique_event_count
+               COUNT(*) as total_record_count
         FROM flight_events
         WHERE 1=1
     """
@@ -794,8 +794,8 @@ def get_movements_comparison(
         item = {
             "flight_date": r["flight_date"],
             "airport_id": r["airport_id"],
-            "total_records": r["unique_event_count"],
-            "source_record_count": r["unique_event_count"],
+            "total_records": r["total_record_count"],
+            "source_record_count": r["total_record_count"],
             "scheduled_record_count": r["scheduled_record_count"],
             "scheduled_service_count": r["scheduled_record_count"],
             "commercial_operational_event_count": r["commercial_operational_event_count"],
@@ -808,15 +808,19 @@ def get_movements_comparison(
             "confirmed_unique_movement_count": r["resolved_commercial_movement_count"],
             "ambiguous_movement_identity_count": ambig_candidates,
             "unique_flight_movement_count": r["resolved_commercial_movement_count"],
-            # Backward compatibility for V2.20 clients
-            "unique_event_count": r["unique_event_count"],
+            # unique_event_count is what the site column
+            # "unique operating flights" displays: it must be the
+            # resolved distinct movement count, never COUNT(*) over
+            # scheduled+codeshare+unverified rows of the same leg.
+            # The raw row count stays available as total_records.
+            "unique_event_count": r["resolved_commercial_movement_count"],
             "codeshare_matched_to_operating_flight": matched_cs,
             "codeshare_ambiguous_or_unmatched": ambig_candidates,
             "scheduled_count": r["scheduled_record_count"],
             "commercially_reported_count": r["commercial_operational_event_count"],
             "codeshare_count": r["codeshare_record_count"],
             "unverified_count": r["unverified_count"],
-            "total_events": r["unique_event_count"],
+            "total_events": r["total_record_count"],
         }
         rows.append(item)
 
@@ -839,7 +843,8 @@ def get_movements_comparison(
             "resolved_commercial_movement_count": "Count of distinct commercial operational movement legs whose operational identity has been resolved using defensible multi-factor matching evidence. Counting unit: resolved operational flight legs. A flight number alone is insufficient to establish movement identity; direction, date, aerodrome, and verified operational telemetry anchor each leg. Does NOT imply runway radar sensor confirmation.",
             "confirmed_unique_movement_count": "Deprecated alias for 'resolved_commercial_movement_count'. Retained for backward compatibility; 'confirmed' refers to commercial identity resolution across listings, NOT ground radar or runway sensor contacts.",
             "ambiguous_movement_identity_count": "Count of candidate movements (such as unmatched marketing codeshares) whose operational identity cannot be confidently resolved on that date.",
-            "unique_flight_movement_count": "Count of distinct operational movement legs (airport, date, direction, operating flight). Does not represent certified ground radar sensor contacts."
+            "unique_flight_movement_count": "Count of distinct operational movement legs (airport, date, direction, operating flight). Does not represent certified ground radar sensor contacts.",
+            "unique_event_count": "Alias of resolved_commercial_movement_count: distinct resolved operational movement legs. NOT the raw record count (see total_records); codeshare/scheduled/unverified rows do not raise it."
         },
         "deduplication_rules": [
             "Operating Flight Services: unique_operating_flight_count counts distinct service callsigns (operating flight numbers are commercial designations, NOT physical aircraft registrations or distinct flight legs).",
