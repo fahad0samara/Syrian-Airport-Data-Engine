@@ -8,9 +8,9 @@ var $$=function(s){return Array.from(document.querySelectorAll(s));};
 var NATURE={scheduled_service:'مجدولة',physical_movement:'مرصودة فعلياً',marketing_codeshare:'مشاركة تسويقية',unverified_movement:'حركة غير مؤكدة'};
 var STATUS={scheduled:'مجدولة',landed:'هبطت',departed:'أقلعت',active:'جارية',cancelled:'ملغاة',diverted:'حوّلت مسارها',unknown:'غير معروفة',arrived:'وصلت'};
 var AIRPORT_AR={DAM:'دمشق',ALP:'حلب',DEZ:'دير الزور',LTK:'اللاذقية',KAC:'القامشلي',PMS:'تدمر'};
-var SOURCE_AR={damairport_official:'بوابة مطار دمشق (سابقاً)',alpairport_official:'بوابة مطار حلب (سابقاً)',flightradar24:'رصد تجاري',gaca_fr24_dam:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_alp:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_dez:'بوابة هيئة الطيران — إعادة نشر تجارية',aviationstack:'بيانات طيران تجارية',official_portal:'بوابة رسمية'};
+var SOURCE_AR={damairport_official:'بوابة مطار دمشق (سابقاً)',alpairport_official:'بوابة مطار حلب (سابقاً)',flightradar24:'رصد تجاري',gaca_fr24_dam:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_alp:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_dez:'بوابة هيئة الطيران — إعادة نشر تجارية',aviationstack:'بيانات طيران تجارية',aviationstack_live:'بيانات طيران تجارية',official_portal:'بوابة رسمية',deirezzorairport_official:'بوابة مطار دير الزور (سابقاً)',qamishliairport_official:'بوابة مطار القامشلي',adsb_exchange:'رصد جوي تبادلي',flightaware_aeroapi:'رصد تجاري ثانٍ',opensky_network:'شبكة رصد مفتوحة',ourairports:'قاعدة بيانات مطارات مفتوحة',syria_economic_monitor:'مرصد اقتصادي سوري',syrian_eaip:'دليل الطيران السوري الإلكتروني'};
 function sourceAr(s){return SOURCE_AR[s]||'مصدر موثّق في سجل الأدلة';}
-function fmt(n){return Number(n||0).toLocaleString('ar-EG');}
+function fmt(n){return Number(n||0).toLocaleString('en-US');}
 function timeOf(iso){if(!iso)return '—';var m=String(iso).match(/T(\d{2}:\d{2})/);return m?m[1]:String(iso).slice(11,16)||'—';}
 function getJson(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
 
@@ -19,7 +19,7 @@ var state={flights:[],flightsLoaded:false,shown:30,selectedFlight:null,geoAirpor
 /* ── التنقل ── */
 function showView(name){
   $$('.view').forEach(function(v){v.classList.toggle('active',v.id==='view-'+name);});
-  $$('.nav-btn').forEach(function(b){b.classList.toggle('active',b.dataset.view===name);});
+  $$('.nav-btn').forEach(function(b){var on=b.dataset.view===name;b.classList.toggle('active',on);if(on){b.setAttribute('aria-current','page');b.scrollIntoView({block:'nearest',inline:'center'});}else b.removeAttribute('aria-current');});
   window.scrollTo({top:0,behavior:'smooth'});
   if(name==='airports'&&!state.loaded.airports){state.loaded.airports=true;loadAirportsView();}
   if(name==='history'&&!state.loaded.history){state.loaded.history=true;loadHistory();}
@@ -43,11 +43,11 @@ function flightCard(f,compact){
     +'<span class="fc-top"><span dir="ltr">'+(escapeHtml(f.flight_number)||'—')+'</span><span>'+escapeHtml(f.flight_date||'')+'</span></span>'
     +'<span class="fc-route"><span class="fc-code">'+escapeHtml(r.from)+'</span><span class="fc-line"></span><span class="fc-code">'+escapeHtml(r.to)+'</span></span>'
     +'<span class="fc-cities"><span>'+escapeHtml(f.movement_type==='arrival'?(f.connected_city||''):(AIRPORT_AR[f.airport_id]||''))+'</span><span>'+escapeHtml(f.movement_type==='arrival'?(AIRPORT_AR[f.airport_id]||''):(f.connected_city||''))+'</span></span>'
-    +'<span class="fc-top" style="margin-top:8px"><span>'+escapeHtml(f.airline_name||'شركة غير مذكورة')+'</span><span class="badge '+escapeHtml(f.record_nature)+'">'+escapeHtml(nature)+'</span></span>'
+    +'<span class="fc-airline"><span>'+escapeHtml(f.airline_name||'شركة غير مذكورة')+'</span><span class="badge '+escapeHtml(f.record_nature)+'">'+escapeHtml(nature)+'</span></span>'
     +'<span class="fc-times"><span><b>مجدول</b><span dir="ltr">'+escapeHtml(timeOf(sched))+'</span></span>'
     +(est?'<span><b>مقدّر</b><span dir="ltr">'+escapeHtml(timeOf(est))+'</span></span>':'')
     +(f.record_nature==='physical_movement'&&act?'<span><b>فعلي</b><span dir="ltr">'+escapeHtml(timeOf(act))+'</span></span>':'')
-    +'<span><b>الحالة</b>'+escapeHtml(STATUS[f.flight_status]||'غير معروفة')+'</span></span>';
+    +((STATUS[f.flight_status]&&STATUS[f.flight_status]!==nature)?'<span class="fc-status"><b>الحالة</b>'+escapeHtml(STATUS[f.flight_status])+'</span>':'')+'</span>';
   if(state.selectedFlight===f.event_id){
     html+='<span class="fc-detail">المصدر: '+escapeHtml(sourceAr(f.source))
       +(f.record_nature==='marketing_codeshare'&&f.operating_flight_number?' · رحلة المشغّلة: <span dir="ltr">'+escapeHtml(f.operating_flight_number)+'</span>':'')
@@ -98,19 +98,20 @@ function loadHome(){
     $('#hero-stats').innerHTML=
       '<div class="stat"><span class="stat-num orange">'+fmt(total)+'</span><span class="stat-label">حدث رحلة مسجل</span></div>'
       +'<div class="stat"><span class="stat-num">'+fmt(d.total_unique_airlines)+'</span><span class="stat-label">شركة طيران</span></div>'
-      +'<div class="stat"><span class="stat-num" dir="ltr">'+escapeHtml(dates[dates.length-1]||'—')+'</span><span class="stat-label">أحدث تاريخ رحلة</span></div>';
-    $('#home-coverage').innerHTML=(d.airport_events_breakdown||[]).map(function(a){
-      return '<div class="src-row"><span>'+escapeHtml(AIRPORT_AR[a.airport_id]||a.airport_id)+' <span dir="ltr">'+escapeHtml(a.airport_id)+'</span></span><span>'+fmt(a.cnt)+' سجل · '+fmt(a.dates_count)+' يوم</span></div>';
+      +'<div class="stat"><span class="stat-num date" dir="ltr">'+escapeHtml(dates[dates.length-1]||'—')+'</span><span class="stat-label">أحدث تاريخ رحلة</span></div>';
+    $('#home-coverage').innerHTML=(d.airport_events_breakdown||[]).slice().sort(function(a,b){return b.cnt-a.cnt;}).map(function(a){
+      var mx=Math.max.apply(null,(d.airport_events_breakdown||[]).map(function(x){return x.cnt;}).concat([1]));
+      return '<div class="src-row"><span>'+escapeHtml(AIRPORT_AR[a.airport_id]||a.airport_id)+' <span dir="ltr">'+escapeHtml(a.airport_id)+'</span></span><span>'+fmt(a.cnt)+' سجل · '+fmt(a.dates_count)+' يوم</span></div><div class="coverage-bar"><i style="width:'+Math.round(100*a.cnt/mx)+'%"></i></div>';
     }).join('')+'<p class="note">مطارات بلا سجلات في النافذة لا تظهر هنا — غيابها فجوة تغطية، لا صفر.</p>';
   }).catch(function(){$('#hero-stats').innerHTML='<div class="stat"><span class="stat-label">تعذّر تحميل الملخص</span></div>';});
-  loadGeo('').then(function(){drawMap($('#hero-map'),null);});
+  loadGeo('').then(function(){drawMap($('#hero-map'),null,-85);});
 }
 $$('.chip[data-nature]').forEach(function(ch){
   ch.addEventListener('click',function(){
-    $$('.chip[data-nature]').forEach(function(c){c.classList.remove('active');});
+    $$('.chip[data-nature]').forEach(function(c){c.classList.remove('active');c.setAttribute('aria-pressed','false');});ch.setAttribute('aria-pressed','true');
     ch.classList.add('active');state.mapNature=ch.dataset.nature;
     loadGeo(state.mapNature).then(function(){
-      drawMap($('#hero-map'),null);
+      drawMap($('#hero-map'),null,-85);
       if(state.loaded.airports)drawMap($('#route-map'),state.selectedAirport);
     });
   });
@@ -125,31 +126,62 @@ function loadGeo(nature){
     $('#hero-map-note').textContent=n?('تعرض الخريطة '+fmt(n)+' مساراً'+(nature?' من نوع «'+NATURE[nature]+'»':'')+' — أقواس تخطيطية، لا مسارات طيران فعلية.'):'لا مسارات من هذا النوع في النافذة الحالية.';
   });
 }
-function proj(lon,lat,w,h){return[(lon+12)/80*w,(64-lat)/54*h];}
-function drawMap(container,onlyAirport){
+function drawMap(container,onlyAirport,shiftX){
   if(!container||!state.geoRoutes)return;
-  var w=1000,h=620;
+  var w=1000,h=560,pad=74;
   var routes=(state.geoRoutes.features||[]).filter(function(f){
     return !onlyAirport||f.properties.from_airport===onlyAirport||f.properties.to_airport===onlyAirport;});
-  var max=Math.max.apply(null,routes.map(function(f){return f.properties.event_count;}).concat([1]));
-  var paths=routes.map(function(f){
-    var p=f.properties,coords=f.geometry.coordinates;
-    var d=coords.map(function(c,i){var xy=proj(c[0],c[1],w,h);return(i?'L':'M')+xy[0].toFixed(1)+' '+xy[1].toFixed(1);}).join(' ');
-    var by=p.events_by_record_nature||{};
-    var color=by.physical_movement>by.scheduled_service?'#3ecf8e':'#5189bf';
-    var dash=by.marketing_codeshare&&!by.scheduled_service&&!by.physical_movement?' stroke-dasharray="6 5"':'';
-    return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+(1+3*p.event_count/max).toFixed(1)+'" stroke-opacity="0.75"'+dash+'><title>'+escapeHtml(p.route_id)+' — '+fmt(p.event_count)+' حدث</title></path>';
-  }).join('');
-  var pts=(state.geoAirports.features||[]).map(function(f){
-    var p=f.properties,xy=proj(f.geometry.coordinates[0],f.geometry.coordinates[1],w,h);
-    var sy=p.is_syrian_registry;
-    return '<circle cx="'+xy[0].toFixed(1)+'" cy="'+xy[1].toFixed(1)+'" r="'+(sy?5:3)+'" fill="'+(sy?'#e85d26':'#dde3e9')+'"><title>'+escapeHtml(p.name_ar||p.iata_code)+'</title></circle>'
-      +(sy||p.event_count>80?'<text x="'+(xy[0]+8).toFixed(1)+'" y="'+(xy[1]+4).toFixed(1)+'" fill="#dde3e9" font-size="15" font-weight="700">'+escapeHtml(p.iata_code)+'</text>':'');
-  }).join('');
+  var codes={};
+  routes.forEach(function(f){codes[f.properties.from_airport]=1;codes[f.properties.to_airport]=1;});
+  var ptsAll=(state.geoAirports.features||[]).filter(function(f){
+    return codes[f.properties.iata_code]||f.properties.is_syrian_registry;});
+  var lons=[],lats=[];
+  ptsAll.forEach(function(f){lons.push(f.geometry.coordinates[0]);lats.push(f.geometry.coordinates[1]);});
+  routes.forEach(function(f){f.geometry.coordinates.forEach(function(c){lons.push(c[0]);lats.push(c[1]);});});
+  if(!lons.length){container.innerHTML='<div class="empty">لا مسارات لعرضها على الخريطة في النافذة الحالية.</div>';return;}
+  var minLon=Math.min.apply(null,lons),maxLon=Math.max.apply(null,lons);
+  var minLat=Math.min.apply(null,lats),maxLat=Math.max.apply(null,lats);
+  var midLat=(minLat+maxLat)/2, kx=Math.cos(midLat*Math.PI/180);
+  var spanX=Math.max(4,(maxLon-minLon)*kx), spanY=Math.max(3,maxLat-minLat);
+  var scale=Math.min((w-2*pad)/spanX,(h-2*pad)/spanY);
+  var ox=(w-spanX*scale)/2+(shiftX||0), oy=(h-spanY*scale)/2;
+  function proj(lon,lat){return[ox+(lon-minLon)*kx*scale, oy+(maxLat-lat)*scale];}
   var grid='';
-  for(var lon=-10;lon<=65;lon+=15){var x=proj(lon,0,w,h)[0];grid+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+h+'" stroke="#16202c"/>';}
-  for(var lat=15;lat<=60;lat+=15){var y=proj(0,lat,w,h)[1];grid+='<line x1="0" y1="'+y+'" x2="'+w+'" y2="'+y+'" stroke="#16202c"/>';}
-  container.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid slice" role="img" aria-label="خريطة مسارات تخطيطية"><rect width="'+w+'" height="'+h+'" fill="#070b10"/>'+grid+paths+pts+'</svg>';
+  for(var lon=Math.ceil(minLon/10)*10;lon<=maxLon;lon+=10){var x=proj(lon,midLat)[0];grid+='<line x1="'+x.toFixed(1)+'" y1="0" x2="'+x.toFixed(1)+'" y2="'+h+'" stroke="#141e2a"/>';}
+  for(var lat=Math.ceil(minLat/10)*10;lat<=maxLat;lat+=10){var y=proj(midLat,lat)[1];grid+='<line x1="0" y1="'+y.toFixed(1)+'" x2="'+w+'" y2="'+y.toFixed(1)+'" stroke="#141e2a"/>';}
+  var max=Math.max.apply(null,routes.map(function(f){return f.properties.event_count;}).concat([1]));
+  var paths=routes.slice().sort(function(a,b){return a.properties.event_count-b.properties.event_count;}).map(function(f){
+    var p=f.properties,coords=f.geometry.coordinates;
+    var d=coords.map(function(c,i){var xy=proj(c[0],c[1]);return(i?'L':'M')+xy[0].toFixed(1)+' '+xy[1].toFixed(1);}).join(' ');
+    var by=p.events_by_record_nature||{};
+    var color=by.physical_movement>by.scheduled_service?'#3ecf8e':'#8fc1ee';
+    var dash=by.marketing_codeshare&&!by.scheduled_service&&!by.physical_movement?' stroke-dasharray="6 5"':'';
+    return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+(1.2+3.2*p.event_count/max).toFixed(1)+'" stroke-opacity="0.95" stroke-linecap="round"'+dash+'><title>'+escapeHtml(p.route_id)+' — '+fmt(p.event_count)+' حدث</title></path>';
+  }).join('');
+  var placed=[];
+  var sorted=ptsAll.slice().sort(function(a,b){
+    var pa=a.properties,pb=b.properties;
+    var sa=(pa.iata_code===onlyAirport?1000:0)+(pa.is_syrian_registry?500:0)+(pa.event_count||0);
+    var sb=(pb.iata_code===onlyAirport?1000:0)+(pb.is_syrian_registry?500:0)+(pb.event_count||0);
+    return sb-sa;});
+  var pts='',labels='';
+  sorted.forEach(function(f){
+    var p=f.properties,xy=proj(f.geometry.coordinates[0],f.geometry.coordinates[1]);
+    var sy=p.is_syrian_registry, sel=p.iata_code===onlyAirport;
+    pts+='<circle cx="'+xy[0].toFixed(1)+'" cy="'+xy[1].toFixed(1)+'" r="'+(sel?8:sy?6:3.5)+'" fill="'+(sy?'#e85d26':'#dde3e9')+'" stroke="#070b10" stroke-width="1.5"><title>'+escapeHtml(p.name_ar||p.iata_code)+'</title></circle>';
+    if(!(sy||(p.event_count||0)>(onlyAirport?18:45)))return;
+    var lw=44,lh=20,offsets=[[10,-6],[-54,-6],[10,16],[-54,16],[-22,-16],[-22,26]];
+    for(var i=0;i<offsets.length;i++){
+      var lx=xy[0]+offsets[i][0],ly=xy[1]+offsets[i][1];
+      if(lx<4||ly<16||lx+lw>w-4||ly>h-4)continue;
+      var clash=placed.some(function(r){return lx<r[0]+r[2]&&lx+lw>r[0]&&ly-lh<r[1]&&ly>r[1]-lh;});
+      if(clash)continue;
+      placed.push([lx,ly,lw]);
+      labels+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" fill="'+(sel?'#ffb38a':'#dde3e9')+'" font-size="16" font-weight="700" paint-order="stroke" stroke="#070b10" stroke-width="4">'+escapeHtml(p.iata_code)+'</text>';
+      break;
+    }
+  });
+  container.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="خريطة مسارات تخطيطية"><rect width="'+w+'" height="'+h+'" fill="#070b10"/>'+grid+paths+pts+labels+'</svg>';
 }
 
 /* ── الرحلات: فلاتر حية ── */
@@ -197,9 +229,9 @@ $('#flight-more').addEventListener('click',function(){state.shown+=30;renderFlig
 /* ── المطارات والمسارات ── */
 function loadAirportsView(){
   getJson('/api/airports').then(function(list){
-    var sy=list.filter(function(a){return AIRPORT_AR[a.airport_id];});
+    var ORDER=['DAM','ALP','LTK','DEZ','KAC','PMS'];var sy=list.filter(function(a){return AIRPORT_AR[a.airport_id];}).sort(function(a,b){return ORDER.indexOf(a.airport_id)-ORDER.indexOf(b.airport_id);});
     $('#airport-picker').innerHTML=sy.map(function(a){
-      return '<button class="apt-btn'+(a.airport_id===state.selectedAirport?' active':'')+'" data-apt="'+escapeHtml(a.airport_id)+'"><b>'+escapeHtml(a.name_ar||AIRPORT_AR[a.airport_id])+'</b><span dir="ltr">'+escapeHtml(a.iata_code)+' · '+escapeHtml(a.icao_code)+'</span></button>';
+      return '<button class="apt-btn'+(a.airport_id===state.selectedAirport?' active':'')+'" data-apt="'+escapeHtml(a.airport_id)+'"><b>'+escapeHtml(AIRPORT_AR[a.airport_id])+'</b><span dir="ltr">'+escapeHtml(a.iata_code)+' · '+escapeHtml(a.icao_code)+'</span></button>';
     }).join('');
     $$('#airport-picker .apt-btn').forEach(function(b){
       b.addEventListener('click',function(){
@@ -230,9 +262,11 @@ function renderRoutes(){
     var city=p.from_airport===apt?p.to_city_ar:p.from_city_ar;
     return '<article class="route-card"><div class="fc-route"><span class="fc-code">'+escapeHtml(apt)+'</span><span class="fc-line"></span><span class="fc-code">'+escapeHtml(other)+'</span></div>'
       +'<div class="fc-cities"><span>'+escapeHtml(AIRPORT_AR[apt]||apt)+'</span><span>'+escapeHtml(city||other)+'</span></div>'
-      +'<p class="route-meta">'+fmt(p.event_count)+' حدث · '+fmt(by.scheduled_service)+' مجدولة · '+fmt(by.physical_movement)+' مرصودة فعلياً'
-      +(by.marketing_codeshare?' · '+fmt(by.marketing_codeshare)+' مشاركة تسويقية':'')
-      +'<br>من '+escapeHtml(p.first_date)+' إلى '+escapeHtml(p.last_date)+' · '+fmt(Math.round(p.distance_km))+' كم</p></article>';
+      +'<div class="route-meta"><span><b>'+fmt(p.event_count)+'</b>حدث</span>'
+      +(by.scheduled_service?'<span class="c-sched"><b>'+fmt(by.scheduled_service)+'</b>مجدولة</span>':'')
+      +(by.physical_movement?'<span class="c-obs"><b>'+fmt(by.physical_movement)+'</b>مرصودة</span>':'')
+      +(by.marketing_codeshare?'<span class="c-code"><b>'+fmt(by.marketing_codeshare)+'</b>تسويقية</span>':'')
+      +'</div><p class="route-dates"><span dir="ltr">'+escapeHtml(p.first_date)+' → '+escapeHtml(p.last_date)+'</span><span>'+fmt(Math.round(p.distance_km))+' كم</span></p></article>';
   }).join(''):'<div class="empty">لا مسارات مسجلة لهذا المطار في النافذة الحالية — فجوة تغطية معلنة، لا صفر حركة.</div>';
 }
 
@@ -240,10 +274,10 @@ function renderRoutes(){
 function barChart(el,rows,valueFn,labelFn){
   if(!rows.length){el.innerHTML='<div class="empty">لا بيانات في هذه الفترة — فجوة معلنة.</div>';return;}
   var max=Math.max.apply(null,rows.map(valueFn).concat([1]));
-  el.innerHTML=rows.map(function(r){
+  el.innerHTML='<div class="chart-axis"><span>'+fmt(max)+'</span><span>0</span></div><div class="chart-bars">'+rows.map(function(r){
     var v=valueFn(r);
     return '<div class="bar" style="height:'+Math.max(3,100*v/max)+'%" title="'+escapeHtml(labelFn(r))+'"></div>';
-  }).join('');
+  }).join('')+'</div><div class="chart-x"><span dir="ltr">'+escapeHtml(labelFn(rows[0]).split(':')[0])+'</span><span dir="ltr">'+escapeHtml(labelFn(rows[rows.length-1]).split(':')[0])+'</span></div>';
 }
 function loadDaily(){
   var apt=$('#daily-airport').value;

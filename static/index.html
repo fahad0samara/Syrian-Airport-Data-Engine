@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حركة الطيران المدني السوري — مرصد البيانات</title>
 <meta name="description" content="مرصد مفتوح لحركة الطيران المدني السوري: رحلات مجدولة ومرصودة، مسارات، وتغطية تاريخية — بلا خلط بين المجدول والمرصود.">
+<meta name="theme-color" content="#060707">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23e85d26%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%E2%9C%88%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/static/redesign.css">
 </head>
 <body>
@@ -17,7 +19,7 @@
     </div>
   </div>
   <nav class="mainnav" aria-label="التنقل الرئيسي">
-    <button class="nav-btn active" data-view="home">الرئيسية</button>
+    <button class="nav-btn active" aria-current="page" data-view="home">الرئيسية</button>
     <button class="nav-btn" data-view="flights">الرحلات</button>
     <button class="nav-btn" data-view="airports">المطارات والمسارات</button>
     <button class="nav-btn" data-view="history">التاريخ والتغطية</button>
@@ -38,10 +40,10 @@
         </div>
         <div class="nature-chips" role="group" aria-label="تصفية الخريطة حسب طبيعة السجل">
           <span class="chips-label">الخريطة تعرض:</span>
-          <button class="chip active" data-nature="">الكل</button>
-          <button class="chip" data-nature="scheduled_service">مجدولة</button>
-          <button class="chip" data-nature="physical_movement">مرصودة فعلياً</button>
-          <button class="chip" data-nature="marketing_codeshare">مشاركة تسويقية</button>
+          <button class="chip active" aria-pressed="true" data-nature="">الكل</button>
+          <button class="chip" aria-pressed="false" data-nature="scheduled_service">مجدولة</button>
+          <button class="chip" aria-pressed="false" data-nature="physical_movement">مرصودة فعلياً</button>
+          <button class="chip" aria-pressed="false" data-nature="marketing_codeshare">مشاركة تسويقية</button>
         </div>
         <p class="hero-note" id="hero-map-note"></p>
       </div>

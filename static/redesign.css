@@ -107,3 +107,174 @@ footer{max-width:1280px;margin:0 auto;padding:24px 18px;color:var(--muted);borde
  .view-title{font-size:27px}
  main{padding:12px}
 }
+
+/* ── تناسق موحّد (polish) ── */
+:root{--space:16px;--fs-body:15px;--fs-small:13px;--fs-title:32px}
+body{font-size:var(--fs-body)}
+.view-title{font-size:var(--fs-title);line-height:1.25}
+.card,.filters{margin-bottom:var(--space)}
+.fc-cities{direction:ltr}
+.fc-cities span:last-child{text-align:end}
+.flight-card,.route-card{display:flex;flex-direction:column;height:100%}
+.fc-times{margin-top:auto;padding-top:10px}
+.route-meta{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);line-height:1.9}
+.airport-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.apt-btn{width:100%;height:100%}
+.map-wrap{height:auto;aspect-ratio:1000/560;max-height:560px}
+.hero-map svg{background:#070b10}
+.table-wrap{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.table-wrap thead th{position:sticky;top:0;background:var(--panel2);z-index:1}
+th,td{padding:8px 14px}
+td:not(:first-child){font-variant-numeric:tabular-nums}
+.daily-chart{border-bottom:1px solid var(--line);padding-inline:4px}
+.src-row{align-items:center}
+.src-row span:last-child{color:var(--muted);font-size:var(--fs-small);text-align:end}
+.home-grid{align-items:stretch}
+.home-grid .card{height:100%;display:flex;flex-direction:column}
+.home-grid .card .btn-ghost{margin-top:auto;align-self:flex-start}
+.filters label{flex:1 1 150px}
+.filters .f-search{flex:2 1 260px}
+.filters select,.filters input{width:100%}
+#flight-reset{align-self:end}
+@media(max-width:900px){
+ .map-wrap{aspect-ratio:4/3.4;max-height:none}
+ .airport-picker{grid-template-columns:1fr 1fr}
+ .map-legend{font-size:11px;gap:8px;padding:6px 10px;max-width:calc(100% - 16px)}
+ .fc-code{font-size:30px}
+ .filters label{flex:1 1 42%}
+ .filters .f-search{flex:1 1 100%}
+}
+
+/* ── تدقيق صارم v3 ── */
+:root{--muted:#a7b7c9;--panel:#0c1219;--line:#2a3a4d}
+body{background:radial-gradient(1200px 600px at 80% -10%,#10202f 0,#060707 55%)}
+button,.chip,.nav-btn,.apt-btn,.flight-card{transition:border-color .15s,background .15s,transform .15s}
+.flight-card:hover,.route-card:hover{transform:translateY(-2px)}
+.hero{min-height:640px;background:radial-gradient(900px 520px at 55% 45%,#0d1d2c 0,#070b10 70%)}
+.hero-map{opacity:.95}
+.hero-panel{box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.hero-flights{box-shadow:0 24px 60px rgba(0,0,0,.55);scrollbar-width:thin}
+.hero-stats{gap:26px}
+.stat-num{font-size:38px}
+.fc-top{flex-direction:row-reverse}
+.fc-times{gap:22px;border-top:1px dashed var(--line)}
+.route-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+.route-meta b{color:var(--text);font-size:16px}
+.c-code{color:var(--violet)}
+.route-dates{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.apt-btn b{font-size:20px}
+.apt-btn{padding:16px;text-align:center}
+.apt-btn span{text-align:center}
+.map-legend{bottom:auto;top:12px}
+.daily-chart{display:flex;gap:10px;height:190px;overflow:visible}
+.chart-axis{display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:11px;padding-bottom:2px;font-variant-numeric:tabular-nums}
+.chart-bars{flex:1;display:flex;align-items:end;gap:3px;overflow-x:auto}
+td:not(:first-child),th:not(:first-child){text-align:center}
+.fold{padding:6px 18px}
+.fold summary{font-size:16px}
+.fold summary::marker{color:var(--orange)}
+.src-row{padding:12px 2px}
+.export-list{list-style:none;padding:0}
+.export-list a{display:block;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);text-decoration:none}
+.export-list a:hover{border-color:var(--orange)}
+.export-list a[aria-disabled="true"]{opacity:.55}
+@media(max-width:900px){
+ .topbar{flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px}
+ .mainnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .mainnav::-webkit-scrollbar{display:none}
+ .nav-btn{white-space:nowrap;padding:8px 12px}
+ .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ .stat-num{font-size:30px}
+ .hero{min-height:0}
+ .map-legend{top:auto;bottom:8px}
+ .daily-chart{height:150px}
+}
+@media(max-width:900px){.topbar,.mainnav{max-width:100%;min-width:0}.mainnav{width:100%}body{overflow-x:hidden}}
+.daily-chart{align-items:stretch}
+.chart-bars{height:100%}
+.chart-axis{height:100%}
+.stat-num{white-space:nowrap}
+@media(max-width:900px){.stat-num{font-size:26px}}
+
+/* ── تدقيق أقسى v4 ── */
+:root{--blue:#7fb2e5;--green:#4ade9e;--violet:#c4a6ff;--shadow:0 18px 44px rgba(0,0,0,.5)}
+::selection{background:#e85d26;color:#fff}
+html{scrollbar-color:#2a3a4d #060707}
+:focus-visible{outline:2px solid #ffb38a;outline-offset:3px}
+button:active,.chip:active,.apt-btn:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.topbar{box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.nav-btn[aria-current="page"]{box-shadow:inset 0 0 0 1px var(--orange)}
+.hero{min-height:660px}
+.hero-panel{max-width:452px;padding:26px 28px}
+.hero-panel h1{font-size:42px;letter-spacing:-.5px}
+.hero-lead{font-size:16px;line-height:1.85}
+.hero-stats{border-block:1px solid var(--line);padding:16px 0;gap:22px;flex-wrap:nowrap}
+.stat-num{font-size:36px}
+.stat-num.date{font-size:21px;padding-top:9px}
+.nature-chips{flex-wrap:nowrap}
+.chip{padding:6px 11px;font-size:13px;white-space:nowrap}
+.chip[aria-pressed="true"]{color:#fff;border-color:var(--orange);background:#2a1a12}
+.hero-flights{width:338px;padding:18px;overflow:hidden;display:flex;flex-direction:column}
+.hero-flights-head h2{font-size:16px;white-space:nowrap}
+.hero-flights-head select{max-width:150px;padding:8px;font-size:13px}
+#hero-flight-list{overflow-y:auto;scrollbar-width:thin;mask-image:linear-gradient(180deg,#000 92%,transparent)}
+.flight-list.compact .flight-card{padding:13px 15px}
+.flight-list.compact .fc-code{font-size:28px}
+.home-grid{align-items:start}
+.home-grid .card{height:auto}
+.coverage-bar{height:6px;border-radius:99px;background:#1b2735;margin:2px 0 10px;overflow:hidden}
+.coverage-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--orange));border-radius:99px}
+.fc-top{direction:ltr}
+.fc-top .badge{direction:rtl}
+.fc-airline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;color:var(--muted);font-size:13px}
+.fc-times{justify-content:flex-start}
+.fc-times>span{min-width:64px}
+.fc-times .fc-status{margin-inline-start:auto;text-align:end}
+.badge{font-weight:700;background:rgba(255,255,255,.03)}
+.filters{box-shadow:var(--shadow)}
+.filters input[type=date]{direction:ltr;text-align:left;color-scheme:dark}
+select{color-scheme:dark}
+.result-count{font-weight:700;color:var(--text)}
+.empty{font-size:15px;line-height:1.9;background:rgba(255,255,255,.015)}
+.map-wrap{max-width:1020px;margin-inline:auto;width:100%;box-shadow:var(--shadow)}
+.map-legend{border:1px solid var(--line);backdrop-filter:blur(6px)}
+.route-card{transition:transform .15s,border-color .15s}
+.route-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.route-meta span{background:rgba(255,255,255,.025);border:1px solid rgba(42,58,77,.6);border-radius:10px;padding:7px 4px}
+.route-meta b{display:block;font-size:17px}
+.daily-chart{background:repeating-linear-gradient(180deg,transparent 0 46px,rgba(42,58,77,.35) 46px 47px)}
+.bar{border-radius:5px 5px 0 0;min-width:6px}
+.chart-x{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:rgba(127,178,229,.05)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;border:1px solid var(--line);font-size:12px}
+.fold summary{justify-content:space-between}
+.fold summary::after{content:"＋";color:var(--orange);font-weight:800}
+.fold[open] summary::after{content:"－"}
+.src-row:last-child{border-bottom:0}
+.export-list a{display:flex;justify-content:space-between;align-items:center}
+.export-list a::after{content:"↙";color:var(--orange)}
+.export-list a[aria-disabled="true"]::after{content:"غير متاح ثابتاً";font-size:12px;color:var(--muted)}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:1100px){.hero-panel{max-width:400px}.hero-flights{width:308px}.hero-panel h1{font-size:36px}}
+@media(max-width:900px){
+ .hero-panel{padding:20px}.hero-panel h1{font-size:32px}
+ .hero-stats{grid-template-columns:1fr 1fr}
+ .nature-chips{flex-wrap:wrap}
+ .hero-flights{width:auto}
+ #hero-flight-list{max-height:420px}
+ .map-wrap{aspect-ratio:1/1.05}
+ .mainnav{mask-image:linear-gradient(90deg,transparent,#000 24px)}
+ .brand-name{font-size:16px}
+ .route-meta{grid-template-columns:repeat(3,1fr)}
+ .filters label{flex:1 1 100%}
+}
+.hero-flights-head select{max-width:none;flex:0 1 158px;text-overflow:ellipsis}
+.chips-label{white-space:nowrap}
+.nature-chips{gap:5px}
+.route-meta{direction:ltr}
+.route-meta span{direction:rtl}
+.coverage-bar i{margin-inline-start:auto}
+#hero-flight-list{mask-image:linear-gradient(180deg,#000 96%,transparent)}
+@media(max-width:900px){.nature-chips{flex-wrap:wrap}.hero-flights-head select{flex:1}}
