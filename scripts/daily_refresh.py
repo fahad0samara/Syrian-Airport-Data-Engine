@@ -1,3 +1,5 @@
+import json
+import os
 import sys
 import logging
 from pathlib import Path
@@ -101,7 +103,13 @@ def run_daily_refresh():
 
     except Exception:
         logging.exception("Daily refresh publish steps failed.")
+        _write_status(publish_completed=False, sources_failed=sources_failed)
         return False
+
+    # Publish completed: the operational state is consistent even if a
+    # source failed, so the data-branch snapshot may proceed.  The exit
+    # code still reports the partial failure for alerting.
+    _write_status(publish_completed=True, sources_failed=sources_failed)
 
     # A partial failure still publishes the successful sources' data,
     # but the run as a whole failed: report it so schedulers and
@@ -112,6 +120,29 @@ def run_daily_refresh():
 
     logging.info("Daily refresh completed successfully.")
     return True
+
+
+def _write_status(*, publish_completed: bool, sources_failed: int) -> None:
+    """Machine-readable outcome for the workflow's state-snapshot step.
+
+    Path from DAILY_REFRESH_STATUS_FILE; unset (local runs) is a no-op.
+    Never let a status-write failure mask the refresh result."""
+    status_file = os.environ.get("DAILY_REFRESH_STATUS_FILE")
+    if not status_file:
+        return
+    try:
+        Path(status_file).write_text(
+            json.dumps(
+                {
+                    "publish_completed": publish_completed,
+                    "sources_failed": sources_failed,
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    except OSError:
+        logging.exception("Could not write daily refresh status file.")
 
 if __name__ == '__main__':
     sys.exit(0 if run_daily_refresh() else 1)
