@@ -1,0 +1,6 @@
+# Raw data snapshots are evidence: preserve their exact bytes (and hashes)
+# on every platform. Never let Git convert line endings in them.
+data/raw/** -text
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
