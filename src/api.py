@@ -23,6 +23,7 @@ from src.config import (
     SYRIAN_AIRPORTS_REGISTRY,
 )
 from src.database import get_connection
+from src.time_utils import normalize_timestamp_to_utc  # noqa: F401  (re-exported)
 from src.timestamp_provenance import (
     correct_flight_record_semantics,
     correct_evidence_item,
@@ -67,6 +68,11 @@ app.include_router(archived_fids_history_router)
 from src.air_traffic_api import router as air_traffic_router
 app.include_router(air_traffic_router)
 
+@app.get("/health")
+def health_check():
+    """Lightweight liveness probe (no database or dataset access)."""
+    return {"status": "ok"}
+
 @app.get("/", response_class=HTMLResponse)
 @app.get("/data", response_class=HTMLResponse)
 def get_data_tab():
@@ -88,7 +94,7 @@ def get_airports():
             if r.get("runways_json"):
                 try:
                     r["runways"] = json.loads(r["runways_json"])
-                except Exception:
+                except (json.JSONDecodeError, TypeError):
                     r["runways"] = []
     return rows
 
@@ -108,7 +114,7 @@ def get_airport_info(airport_id: str = Query("DAM", description="Airport identif
             if res.get("runways_json"):
                 try:
                     res["runways"] = json.loads(res["runways_json"])
-                except Exception:
+                except (json.JSONDecodeError, TypeError):
                     res["runways"] = []
             return res
 
@@ -118,49 +124,6 @@ def get_airport_info(airport_id: str = Query("DAM", description="Airport identif
         return reg
 
     raise HTTPException(status_code=404, detail=f"Airport '{airport_id}' not found in registry.")
-
-def normalize_timestamp_to_utc(ts_val) -> Optional[str]:
-    """
-    Normalizes a timestamp value (Unix seconds, Unix milliseconds, or ISO-8601 string)
-    to normalized UTC ISO-8601 string: YYYY-MM-DDTHH:MM:SSZ.
-    Returns None if missing, unparseable, or ambiguous (lacks timezone/offset evidence).
-    """
-    if ts_val is None or ts_val == "":
-        return None
-    s = str(ts_val).strip()
-    if not s or s.lower() in ("none", "null"):
-        return None
-    try:
-        if s.isdigit():
-            v = int(s)
-            if len(s) == 10:
-                dt = datetime.fromtimestamp(v, tz=timezone.utc)
-                return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-            elif len(s) == 13:
-                dt = datetime.fromtimestamp(v / 1000.0, tz=timezone.utc)
-                return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-            elif len(s) > 13:
-                dt = datetime.fromtimestamp(v / 1000000.0, tz=timezone.utc)
-                return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-        elif s.replace(".", "", 1).isdigit() and s.count(".") == 1:
-            v = float(s)
-            if v > 1e11:
-                v = v / 1000.0
-            dt = datetime.fromtimestamp(v, tz=timezone.utc)
-            return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-    except Exception:
-        pass
-    try:
-        clean_s = s.replace("Z", "+00:00")
-        dt = datetime.fromisoformat(clean_s)
-        if dt.tzinfo is not None:
-            dt = dt.astimezone(timezone.utc)
-            return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-        # Naive timestamp without timezone: never infer UTC or Damascus local time without source evidence
-        return None
-    except Exception:
-        pass
-    return None
 
 def _enrich_flight_records(rows: list, conn: sqlite3.Connection) -> list:
     """
@@ -243,7 +206,7 @@ def _enrich_flight_records(rows: list, conn: sqlite3.Connection) -> list:
             try:
                 dt_utc = datetime.fromisoformat(ref_actual_ts.replace("Z", "+00:00"))
                 actual_local_date = dt_utc.astimezone(tz_dam).date().isoformat()
-            except Exception:
+            except (ValueError, OverflowError):
                 actual_local_date = None
         r["actual_movement_date"] = actual_local_date
 
@@ -252,7 +215,7 @@ def _enrich_flight_records(rows: list, conn: sqlite3.Connection) -> list:
             try:
                 dt_utc = datetime.fromisoformat(estimated_ts.replace("Z", "+00:00"))
                 estimated_local_date = dt_utc.astimezone(tz_dam).date().isoformat()
-            except Exception:
+            except (ValueError, OverflowError):
                 estimated_local_date = None
         r["estimated_movement_date"] = estimated_local_date
 
