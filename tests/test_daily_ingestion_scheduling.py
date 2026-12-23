@@ -280,10 +280,14 @@ def test_daily_refresh_workflow_shape():
     assert "secrets.AVIATIONSTACK_KEY" in workflow
     assert "scripts/daily_refresh.py" in workflow
     assert "upload-artifact" in workflow
-    # Data outputs go to artifacts, never committed back to master.
-    assert "git push" not in workflow
-    assert "git commit" not in workflow
+    # Accumulated state is pushed only to the orphan data/daily branch
+    # (PR #10 design); data outputs are never committed back to master.
+    assert "git push origin HEAD:data/daily" in workflow
+    assert "git push origin HEAD:master" not in workflow
+    assert "git push --force" not in workflow
+    assert "push -f" not in workflow
     assert "contents: read" in workflow
+    assert "contents: write" in workflow  # push-state job only
 
 
 def test_ci_workflow_present():
