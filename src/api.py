@@ -23,6 +23,7 @@ from src.config import (
     SYRIAN_AIRPORTS_REGISTRY,
 )
 from src.database import get_connection
+from src.freshness import assess_source, derive_overall_status
 from src.time_utils import normalize_timestamp_to_utc  # noqa: F401  (re-exported)
 from src.timestamp_provenance import (
     correct_flight_record_semantics,
@@ -1000,8 +1001,28 @@ def get_ingestion_health():
         """)
         sources_status = [dict(r) for r in cursor.fetchall()]
 
+        # Latest flight date actually present in the data, so consumers
+        # can see how current the dataset itself is.
+        cursor.execute("SELECT max(flight_date) AS latest_flight_date FROM flight_events")
+        latest_flight_date = cursor.fetchone()["latest_flight_date"]
+
+    # Freshness is computed from the age of each source's last successful
+    # retrieval (see src/freshness.py); the stored freshness_indicator
+    # never ages and must not be trusted on its own.  overall_status is
+    # derived from those computed values, never hardcoded.
+    now = datetime.now(timezone.utc)
+    for source in sources_status:
+        source.update(assess_source(source, now=now))
+
+    last_successes = [s["data_as_of"] for s in sources_status if s["data_as_of"]]
+
     return {
-        "overall_status": "OPERATIONAL",
+        "overall_status": derive_overall_status(sources_status, recent_runs),
+        "generated_at": now.isoformat(),
+        "data_as_of": {
+            "latest_flight_date": latest_flight_date,
+            "last_successful_retrieval": max(last_successes) if last_successes else None,
+        },
         "summary": status_summary,
         "recent_runs": recent_runs,
         "sources_health": sources_status
