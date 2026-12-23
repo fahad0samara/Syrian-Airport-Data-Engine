@@ -474,8 +474,7 @@ function loadMethod(){
       }).join('');
   }).catch(function(e){showLoadError($('#method-warnings'),'نطاقات المصادر',loadMethod);throw e;});
   if(window.STATIC_MODE){
-    $('#export-note').textContent='في النسخة الثابتة: روابط التصدير الحية غير متاحة — البيانات المعروضة لقطة يومية كاملة للتصفح والفلترة.';
-    $$('.export-list a').forEach(function(a){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title='غير متاح في النسخة الثابتة';});
+    $('#export-note').textContent='في النسخة الثابتة: ملفات الوصف المرافق والمسارات والمطارات الجغرافية متاحة للتنزيل أعلاه من نفس اللقطة اليومية؛ التصدير عند الطلب بصيغ أخرى غير متاح هنا.';
   }
   return Promise.all([healthP,qualityP,coverageP]);
 }

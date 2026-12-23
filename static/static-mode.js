@@ -112,7 +112,7 @@
       'padding:10px 16px;margin:12px;border-radius:8px;font-size:14px;text-align:center';
     var asOf = meta.data_as_of || meta.exported_at || '';
     banner.textContent = 'نسخة ثابتة تُحدَّث يومياً — البيانات حتى ' + asOf +
-      '. ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة، وتصدير CSV/JSON عند الطلب ووثائق /docs غير متاحة هنا.';
+      '. ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة، وملفات الوصف والجغرافيا متاحة للتنزيل من قسم البيانات، أما التصدير عند الطلب ووثائق /docs فغير متاحة هنا.';
     document.body.insertBefore(banner, document.body.firstChild);
     ['fids-start-date', 'fids-end-date', 'fids-airline'].forEach(function (id) {
       var el = document.getElementById(id);
