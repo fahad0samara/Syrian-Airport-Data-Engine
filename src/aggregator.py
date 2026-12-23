@@ -356,12 +356,20 @@ def reconcile_monotonic_events(
 
     Codeshare retention is intentional, not an oversight: the baseline database
     (2026-12-23) holds 34 marketing_codeshare rows that deduplication now merges
-    into their operating legs on rebuild (1830 raw rows resolve to 1796 canonical
-    events), but this reconciliation deliberately keeps those pre-existing rows in
+    into their operating records on rebuild (1830 raw rows resolve to 1796
+    canonical events; verified by running deduplicate_with_audit over the
+    baseline export). That does not contradict the movement audit's
+    "31 matched + 3 unmatched": 31 codeshares match a physical_movement
+    operating leg, while the other 3 (GF5950->XY387 on 2026-10-09,
+    GF5952->XY377 on 2026-10-09/10) match only a scheduled_service operating
+    record, so deduplication still merges them but the movement resolver keeps
+    them unmatched/ambiguous -- a scheduled record is not proof the flight
+    operated. This reconciliation deliberately keeps those pre-existing rows in
     the database instead of deleting production data. Published counts are
-    resolved counts (codeshares excluded / merged into the operating leg), so
-    retaining the rows does not double-count movements. Retiring the rows would
-    need a separately proven, tested migration; until then they stay for audit.
+    resolved counts (codeshares excluded / merged into the operating record),
+    so retaining the rows does not double-count movements. Retiring the rows
+    would need a separately proven, tested migration; until then they stay
+    for audit.
     """
     if not existing_events:
         res = [dict(c) for c in incoming_events]
@@ -498,10 +506,12 @@ def reconcile_monotonic_events(
 
     # 4. Non-Destructive Retention: Preserve historical records not in current feed.
     # This intentionally also retains the 34 pre-existing marketing_codeshare
-    # rows in the baseline database: a rebuild resolves them into their
-    # operating legs (1830 -> 1796 canonical events) and published counts use
-    # those resolved counts, but the stored rows are kept for audit rather
-    # than deleted from production data (see docstring).
+    # rows in the baseline database: a rebuild resolves all 34 into their
+    # operating records (1830 -> 1796 canonical events; 31 onto a
+    # physical_movement leg, 3 onto a scheduled_service record only, hence
+    # still ambiguous for movement counting) and published counts use those
+    # resolved counts, but the stored rows are kept for audit rather than
+    # deleted from production data (see docstring).
     for prev_id, prev_rec in existing_by_id.items():
         if prev_id not in matched_existing_ids:
             reconciled.append(dict(prev_rec))
