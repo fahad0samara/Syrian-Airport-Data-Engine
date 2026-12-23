@@ -58,3 +58,12 @@ scratch/
 test_p/
 test_r/
 *.log
+
+# Local databases and backups (data artifacts, not source code).
+# Already-tracked data files stay tracked; this only stops new ones
+# from being added accidentally. Use Git LFS or Releases for data.
+*.db
+*.db.bak*
+*.sqlite
+*.sqlite3
+data/**/backup_*
