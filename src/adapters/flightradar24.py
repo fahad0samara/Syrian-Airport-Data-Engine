@@ -1,3 +1,4 @@
+import logging
 import time
 import json
 from typing import Dict, Any, List
@@ -5,6 +6,8 @@ from pathlib import Path
 
 from src.config import RAW_DATA_DIR
 from src.adapters.base import BaseSourceAdapter
+
+logger = logging.getLogger(__name__)
 
 class Flightradar24Adapter(BaseSourceAdapter):
     """
@@ -126,6 +129,12 @@ class Flightradar24Adapter(BaseSourceAdapter):
                     if isinstance(d, list):
                         existing = d
             except Exception:
+                # Corrupt/unreadable rolling file: starting fresh loses
+                # accumulated history, so make it visible in the log.
+                logger.exception(
+                    "Could not read existing rolling records %s; starting fresh",
+                    raw_path,
+                )
                 existing = []
 
         by_key = {}

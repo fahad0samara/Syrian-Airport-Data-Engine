@@ -28,11 +28,30 @@ def run_ingestion_pipeline(airports: List[str] = None) -> Dict[str, Any]:
         "sources_succeeded": 0,
         "sources_failed": 0,
         "sources_empty": 0,
+        "sources_skipped": 0,
         "total_records_fetched": 0,
         "duration_seconds": 0.0
     }
 
     logging.info(f"Starting Ingestion Pipeline for aerodromes: {airports}")
+
+    def tally(res: Dict[str, Any]) -> None:
+        """Count every adapter outcome; nothing falls through uncounted.
+
+        SKIPPED (e.g. AviationStack without a key) is counted separately
+        so it is visible without failing the run; any other unexpected
+        status counts as a failure.
+        """
+        status = res.get("status")
+        if status == "SUCCESS":
+            summary["sources_succeeded"] += 1
+            summary["total_records_fetched"] += res.get("records_fetched", 0)
+        elif status == "EMPTY":
+            summary["sources_empty"] += 1
+        elif status == "SKIPPED":
+            summary["sources_skipped"] += 1
+        else:
+            summary["sources_failed"] += 1
 
     # 1. Official Airport Portals
     for aid in airports:
@@ -41,13 +60,7 @@ def run_ingestion_pipeline(airports: List[str] = None) -> Dict[str, Any]:
             logging.info(f"Polling official portal for {aid} ({adapter.default_url})...")
             res = adapter.fetch_and_save()
             summary["runs"].append({"adapter": adapter.source_id, "airport_id": aid, **res})
-            if res["status"] == "SUCCESS":
-                summary["sources_succeeded"] += 1
-                summary["total_records_fetched"] += res["records_fetched"]
-            elif res["status"] == "EMPTY":
-                summary["sources_empty"] += 1
-            else:
-                summary["sources_failed"] += 1
+            tally(res)
 
     # 2. Flightradar24 Live Ground Radar Feeds
     fr24 = Flightradar24Adapter()
@@ -55,26 +68,14 @@ def run_ingestion_pipeline(airports: List[str] = None) -> Dict[str, Any]:
         logging.info(f"Querying Flightradar24 radar feed for {aid}...")
         res = fr24.fetch_airport_movements(aid)
         summary["runs"].append({"adapter": "flightradar24", "airport_id": aid, **res})
-        if res["status"] == "SUCCESS":
-            summary["sources_succeeded"] += 1
-            summary["total_records_fetched"] += res["records_fetched"]
-        elif res["status"] == "EMPTY":
-            summary["sources_empty"] += 1
-        else:
-            summary["sources_failed"] += 1
+        tally(res)
 
     # 3. AviationStack Feed (if key configured)
     avstack = AviationStackAdapter()
     for aid in ["DAM"]:
         res = avstack.fetch_airport_flights(aid)
         summary["runs"].append({"adapter": "aviationstack_live", "airport_id": aid, **res})
-        if res["status"] == "SUCCESS":
-            summary["sources_succeeded"] += 1
-            summary["total_records_fetched"] += res["records_fetched"]
-        elif res["status"] == "EMPTY":
-            summary["sources_empty"] += 1
-        elif res["status"] == "FAILED":
-            summary["sources_failed"] += 1
+        tally(res)
 
     # 4. Formally Log Restricted Source Checks
     for rsrc in get_restricted_sources():
@@ -84,7 +85,8 @@ def run_ingestion_pipeline(airports: List[str] = None) -> Dict[str, Any]:
     summary["duration_seconds"] = round(time.time() - start_time, 2)
     summary["pipeline_finished_at"] = datetime.now(timezone.utc).isoformat()
     logging.info(f"Ingestion pipeline finished in {summary['duration_seconds']}s. "
-                 f"Succeeded: {summary['sources_succeeded']}, Empty: {summary['sources_empty']}, Failed: {summary['sources_failed']}.")
+                 f"Succeeded: {summary['sources_succeeded']}, Empty: {summary['sources_empty']}, "
+                 f"Skipped: {summary['sources_skipped']}, Failed: {summary['sources_failed']}.")
     return summary
 
 if __name__ == "__main__":
