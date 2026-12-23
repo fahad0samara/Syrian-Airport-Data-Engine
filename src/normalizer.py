@@ -958,13 +958,32 @@ def deduplicate_with_audit(
                         flags.append(merge_flag)
                     lead["quality_flags"] = ";".join(flags)
 
-                    # Record nature and operating carrier inheritance
-                    if cand.get("record_nature") == "physical_movement" or lead.get("record_nature") == "physical_movement":
-                        lead["record_nature"] = "physical_movement"
-                    elif cand.get("record_nature") == "marketing_codeshare" or lead.get("record_nature") == "marketing_codeshare":
-                        lead["record_nature"] = "marketing_codeshare"
-                    elif cand.get("record_nature") == "unverified_movement" or lead.get("record_nature") == "unverified_movement":
-                        lead["record_nature"] = "unverified_movement"
+                    # Record nature inheritance: marketing_codeshare is a
+                    # commercial listing attribute, not evidence about the
+                    # operating leg, so it must never override an operating
+                    # nature (physical/unverified/scheduled). A canonical
+                    # stays marketing only if both sides are marketing.
+                    # (Previously marketing outranked scheduled/unverified,
+                    # poisoning e.g. XY377 with GF5952's nature and dropping
+                    # it from total_movements.)
+                    nature_rank = {
+                        "physical_movement": 3,
+                        "unverified_movement": 2,
+                        "scheduled_service": 1,
+                        "marketing_codeshare": 0,
+                    }
+                    lead_nature = lead.get("record_nature")
+                    cand_nature = cand.get("record_nature")
+                    if nature_rank.get(cand_nature, -1) > nature_rank.get(lead_nature, -1):
+                        lead["record_nature"] = cand_nature
+                    # Keep the absorbed marketing listing traceable instead
+                    # of deleting it silently with the merged record.
+                    if "marketing_codeshare" in (lead_nature, cand_nature) \
+                            and lead.get("record_nature") != "marketing_codeshare":
+                        flags = [f for f in str(lead.get("quality_flags") or "").split(";") if f]
+                        if "has_marketing_codeshare_listing" not in flags:
+                            flags.append("has_marketing_codeshare_listing")
+                            lead["quality_flags"] = ";".join(flags)
 
                     if not lead.get("operating_flight_number") and cand.get("operating_flight_number"):
                         lead["operating_flight_number"] = cand["operating_flight_number"]

@@ -56,6 +56,115 @@ def test_codeshare_merges_into_operating_flight_via_dedup():
         assert stats["merged_verified_count"] == 1
         assert events[0]["flight_number"] == "FZ1115"
         assert events[0]["record_nature"] == "physical_movement"
+        assert "has_marketing_codeshare_listing" in events[0]["quality_flags"].split(";")
+
+
+def _scheduled_operating(**kw):
+    base = dict(
+        event_id="ev_op_sched",
+        flight_number="XY377",
+        operating_flight_number="XY377",
+        operating_carrier="flynas",
+        airline_name="flynas",
+        record_nature="scheduled_service",
+        flight_status="scheduled",
+        actual_arr_time=None,
+        source="aviationstack",
+        source_record_id="r_op",
+        quality_flags="aviationstack_feed_damascus_tz_corrected",
+    )
+    base.update(kw)
+    return _rec(**base)
+
+
+def _marketing_listing(**kw):
+    base = dict(
+        event_id="ev_mkt_gf",
+        flight_number="GF5952",
+        operating_flight_number="XY377",
+        operating_carrier="flynas",
+        airline_name="Gulf Air",
+        record_nature="marketing_codeshare",
+        flight_status="scheduled",
+        actual_arr_time=None,
+        source="aviationstack",
+        source_record_id="r_mkt",
+        quality_flags="aviationstack_feed_damascus_tz_corrected",
+    )
+    base.update(kw)
+    return _rec(**base)
+
+
+def test_codeshare_must_not_override_scheduled_operating_nature():
+    """Marketing listing is a commercial attribute, not the operating
+    leg's nature: merging GF5952 into scheduled XY377 must keep
+    scheduled_service (else aggregator drops it from total_movements)."""
+    operating = _scheduled_operating()
+    marketing = _marketing_listing()
+    for records in ([operating, marketing], [dict(marketing), dict(operating)]):
+        events, audit, stats = deduplicate_with_audit([dict(r) for r in records])
+        assert len(events) == 1
+        assert stats["merged_verified_count"] == 1
+        assert events[0]["flight_number"] == "XY377"
+        assert events[0]["record_nature"] == "scheduled_service"
+        # The absorbed listing stays traceable, not silently deleted.
+        assert "has_marketing_codeshare_listing" in events[0]["quality_flags"].split(";")
+        daily = aggregate_daily_airport_movements(events)
+        assert daily[0]["total_movements"] == 1
+
+
+def test_codeshare_must_not_override_unverified_operating_nature():
+    operating = _scheduled_operating(
+        event_id="ev_op_unv",
+        record_nature="unverified_movement",
+        flight_status="landed",
+        actual_arr_time="2026-10-11T13:05:00Z",
+    )
+    marketing = _marketing_listing(flight_status="landed",
+                                   actual_arr_time="2026-10-11T13:05:00Z")
+    for records in ([operating, marketing], [dict(marketing), dict(operating)]):
+        events, audit, stats = deduplicate_with_audit([dict(r) for r in records])
+        assert len(events) == 1
+        assert events[0]["flight_number"] == "XY377"
+        assert events[0]["record_nature"] == "unverified_movement"
+        assert "has_marketing_codeshare_listing" in events[0]["quality_flags"].split(";")
+
+
+def test_two_marketing_listings_stay_marketing_codeshare():
+    a = _marketing_listing(event_id="ev_mkt_a")
+    b = _marketing_listing(event_id="ev_mkt_b", flight_number="GF5950",
+                           source_record_id="r_mkt_b")
+    events, audit, stats = deduplicate_with_audit([a, b])
+    assert len(events) == 1
+    assert events[0]["record_nature"] == "marketing_codeshare"
+
+
+def test_baseline_csv_no_marketing_canonical_after_dedup():
+    """Baseline regression: dedup of the tracked 1830-row CSV must leave
+    zero marketing canonicals (XY377/XY387 operating records keep their
+    own nature) and DAM total_movements 91/83 on 2026-10-09/10."""
+    import copy
+    import csv
+    from pathlib import Path
+
+    path = (Path(__file__).resolve().parents[1]
+            / "data" / "processed" / "all_syrian_flight_events.csv")
+    with path.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 1830
+    events, audit, stats = deduplicate_with_audit(copy.deepcopy(rows))
+    assert len(events) == 1796
+    assert [e for e in events if e["record_nature"] == "marketing_codeshare"] == []
+    xy = [e for e in events if e["flight_number"] in ("XY377", "XY387")
+          and e["flight_date"] in ("2026-10-09", "2026-10-10")]
+    assert xy and all(
+        "has_marketing_codeshare_listing" in (e.get("quality_flags") or "").split(";")
+        for e in xy
+    )
+    daily = {(d["airport_id"], d["flight_date"]): d
+             for d in aggregate_daily_airport_movements(events)}
+    assert daily[("DAM", "2026-10-09")]["total_movements"] == 91
+    assert daily[("DAM", "2026-10-10")]["total_movements"] == 83
 
 
 def test_unique_event_count_is_resolved_movements_not_count_star():
