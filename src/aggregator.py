@@ -316,6 +316,24 @@ def record_raw_source_records(conn: sqlite3.Connection):
             pass
     conn.commit()
 
+def _union_quality_flags(*raw_flag_strings: Any) -> str:
+    """Union semicolon-separated quality flags, preserving first-seen order.
+
+    Reconciliation must never replace quality_flags wholesale: provenance
+    flags set earlier in the pipeline (notably ``republished_fr24``, which
+    deduplication deliberately preserves when a GACA record republishes
+    Flightradar24) would otherwise be erased by a later reconcile pass
+    that only wanted to add its own marker flag.
+    """
+    flags: List[str] = []
+    for raw in raw_flag_strings:
+        for flag in str(raw or "").split(";"):
+            flag = flag.strip()
+            if flag and flag not in flags:
+                flags.append(flag)
+    return ";".join(flags)
+
+
 def reconcile_monotonic_events(
     incoming_events: List[Dict[str, Any]],
     existing_events: List[Dict[str, Any]]
@@ -327,10 +345,23 @@ def reconcile_monotonic_events(
        (actual touchdown/takeoff time, tail registration, icao24 hex) and 'physical_movement' classification
        even if it drops off a rolling 24-hour feed (e.g. Flightradar24 sliding window).
     2. Explicit Retraction Handling: If an incoming record explicitly indicates cancellation,
-       diversion, or source retraction, the status is updated with quality_flags='source_retraction_applied'.
+       diversion, or source retraction, the status is updated and 'source_retraction_applied'
+       is added to quality_flags.
     3. Invariance / Anti-Fabrication: An unsupported scheduled flight is NEVER promoted to physical_movement.
     4. Non-Destructive Retention: Historical events in the database that are outside the incoming feed's
        window are preserved rather than dropped.
+    5. Quality-Flag Union: On every match against an existing record, quality_flags are
+       unioned (existing + incoming + any reconcile marker), never replaced, so provenance
+       such as 'republished_fr24' survives a rebuild/reconcile cycle.
+
+    Codeshare retention is intentional, not an oversight: the baseline database
+    (2026-12-23) holds 34 marketing_codeshare rows that deduplication now merges
+    into their operating legs on rebuild (1830 raw rows resolve to 1796 canonical
+    events), but this reconciliation deliberately keeps those pre-existing rows in
+    the database instead of deleting production data. Published counts are
+    resolved counts (codeshares excluded / merged into the operating leg), so
+    retaining the rows does not double-count movements. Retiring the rows would
+    need a separately proven, tested migration; until then they stay for audit.
     """
     if not existing_events:
         res = [dict(c) for c in incoming_events]
@@ -390,16 +421,29 @@ def reconcile_monotonic_events(
             cand_status = str(c.get("flight_status") or "").lower()
             prev_status = str(prev.get("flight_status") or "").lower()
 
+            # Union quality flags on every matched path: replacing them
+            # here erased provenance preserved upstream (republished_fr24
+            # from dedup) whenever reconcile added its own marker below,
+            # and also when the incoming record simply lacked a flag the
+            # stored record already carried.
+            c["quality_flags"] = _union_quality_flags(
+                prev.get("quality_flags"), c.get("quality_flags")
+            )
+
             # 1. Operational Status Update: Cancellations and Diversions
             if cand_status in ("cancelled", "diverted") and prev_status not in ("cancelled", "diverted"):
                 c["flight_status"] = cand_status
-                c["quality_flags"] = "source_retraction_applied"
+                c["quality_flags"] = _union_quality_flags(
+                    c["quality_flags"], "source_retraction_applied"
+                )
 
             # 2. Monotonic Evidence Retention: If previous record had confirmed physical movement, retain evidence
             if prev.get("record_nature") == "physical_movement":
                 c["record_nature"] = "physical_movement"
                 if cand_status not in ("cancelled", "diverted"):
-                    c["quality_flags"] = "retained_verified_evidence_monotonic"
+                    c["quality_flags"] = _union_quality_flags(
+                        c["quality_flags"], "retained_verified_evidence_monotonic"
+                    )
 
                 prev_src = prev.get("source") or ""
                 cand_src = c.get("source") or ""
@@ -452,7 +496,12 @@ def reconcile_monotonic_events(
 
         reconciled.append(c)
 
-    # 4. Non-Destructive Retention: Preserve historical records not in current feed
+    # 4. Non-Destructive Retention: Preserve historical records not in current feed.
+    # This intentionally also retains the 34 pre-existing marketing_codeshare
+    # rows in the baseline database: a rebuild resolves them into their
+    # operating legs (1830 -> 1796 canonical events) and published counts use
+    # those resolved counts, but the stored rows are kept for audit rather
+    # than deleted from production data (see docstring).
     for prev_id, prev_rec in existing_by_id.items():
         if prev_id not in matched_existing_ids:
             reconciled.append(dict(prev_rec))
@@ -595,10 +644,19 @@ def persist_all_to_database_and_exports(
             operating_flight_number = COALESCE(excluded.operating_flight_number, flight_events.operating_flight_number),
             operating_carrier = COALESCE(excluded.operating_carrier, flight_events.operating_carrier),
             observed_or_derived = excluded.observed_or_derived,
+            -- excluded.quality_flags already carries the reconcile-time
+            -- union of stored + incoming flags (incl. republished_fr24);
+            -- append the retention marker instead of replacing the union.
             quality_flags = CASE
                 WHEN excluded.flight_status IN ('cancelled', 'diverted') THEN excluded.quality_flags
                 WHEN flight_events.record_nature = 'physical_movement' AND excluded.record_nature != 'physical_movement'
-                THEN 'retained_verified_evidence_monotonic'
+                THEN CASE
+                    WHEN instr(';' || COALESCE(excluded.quality_flags, '') || ';', ';retained_verified_evidence_monotonic;') > 0
+                    THEN excluded.quality_flags
+                    WHEN excluded.quality_flags IS NULL OR excluded.quality_flags = ''
+                    THEN 'retained_verified_evidence_monotonic'
+                    ELSE excluded.quality_flags || ';retained_verified_evidence_monotonic'
+                END
                 ELSE excluded.quality_flags
             END,
             raw_json = CASE

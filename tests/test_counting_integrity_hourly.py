@@ -9,6 +9,7 @@ from src.normalizer import deduplicate_with_audit
 from src.aggregator import (
     aggregate_daily_airport_movements,
     aggregate_damascus_daily_movements,
+    reconcile_monotonic_events,
 )
 
 
@@ -154,6 +155,71 @@ def test_merge_preserves_republished_fr24_flag():
     # Same-origin republication is not independent cross-source verification.
     assert "merged_cross_source_verified" not in flags
     assert "merged_same_origin_republished" in flags
+
+
+def test_rebuild_reconcile_preserves_republished_fr24_flag():
+    """Rebuild path: dedup preserves republished_fr24, then reconcile
+    against the stored physical record must union flags instead of
+    replacing them with retained_verified_evidence_monotonic."""
+    gaca = _rec(
+        event_id="ev_gaca",
+        source="gaca_fr24_dam",
+        source_record_id="g1",
+        record_nature="unverified_movement",
+        quality_flags="republished_fr24",
+    )
+    fr24 = _rec(event_id="ev_fr24", source_record_id="f1")
+    rebuilt, _, _ = deduplicate_with_audit([dict(gaca), dict(fr24)])
+    assert len(rebuilt) == 1
+    assert "republished_fr24" in rebuilt[0]["quality_flags"].split(";")
+
+    # Stored row from the previous publish: same canonical event, already
+    # confirmed physical, so reconcile takes the monotonic-retention path.
+    existing = dict(rebuilt[0])
+    reconciled = reconcile_monotonic_events([dict(rebuilt[0])], [existing])
+    assert len(reconciled) == 1
+    flags = reconciled[0]["quality_flags"].split(";")
+    assert "republished_fr24" in flags
+    assert "fr24_radar_feed" in flags
+    assert "merged_same_origin_republished" in flags
+    assert "retained_verified_evidence_monotonic" in flags
+    # Union is idempotent: a second rebuild adds no duplicates or drift.
+    again = reconcile_monotonic_events([dict(reconciled[0])], [dict(reconciled[0])])
+    assert again[0]["quality_flags"] == reconciled[0]["quality_flags"]
+
+
+def test_reconcile_unions_flags_on_retraction_and_plain_match():
+    # Retraction path: cancelling a republished record adds
+    # source_retraction_applied without erasing republished_fr24.
+    existing = _rec(
+        event_id="ev_repub",
+        source="gaca_fr24_dam+flightradar24",
+        quality_flags="republished_fr24;fr24_radar_feed",
+    )
+    cancelled = _rec(
+        event_id="ev_repub",
+        flight_status="cancelled",
+        record_nature="unverified_movement",
+        quality_flags="republished_fr24",
+    )
+    rec = reconcile_monotonic_events([cancelled], [existing])[0]
+    flags = rec["quality_flags"].split(";")
+    assert "republished_fr24" in flags
+    assert "fr24_radar_feed" in flags
+    assert "source_retraction_applied" in flags
+
+    # Plain match path: incoming record lacking the flag must not erase
+    # the stored record's republished_fr24 provenance.
+    stored = _rec(
+        event_id="ev_plain",
+        record_nature="unverified_movement",
+        quality_flags="republished_fr24",
+    )
+    incoming = _rec(event_id="ev_plain", quality_flags="fr24_radar_feed")
+    rec = reconcile_monotonic_events([incoming], [stored])[0]
+    flags = rec["quality_flags"].split(";")
+    assert "republished_fr24" in flags
+    assert "fr24_radar_feed" in flags
 
 
 def test_merge_unions_quality_flags_generically():
