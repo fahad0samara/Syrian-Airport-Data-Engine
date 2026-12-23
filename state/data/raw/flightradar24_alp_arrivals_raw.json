@@ -7922,15 +7922,15 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
-        "icon": null,
+        "text": "Canceled",
+        "icon": "red",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "scheduled",
+            "text": "canceled",
             "type": "arrival",
-            "color": "gray",
+            "color": "red",
             "diverted": null
           },
           "eventTime": {
@@ -8017,7 +8017,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": 1798065600,
+          "departure": null,
           "arrival": null
         },
         "other": {
@@ -9849,6 +9849,125 @@
         "scheduled": {
           "departure": 1798171200,
           "arrival": 1798184100
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5910756629,
+        "number": {
+          "default": "VF6671",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "arrival",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "AJet",
+        "code": {
+          "iata": "VF",
+          "icao": "TKJ"
+        },
+        "short": "AJet"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "SAW",
+            "icao": "LTFJ"
+          },
+          "timezone": {
+            "name": "Europe/Istanbul",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Istanbul Sabiha Gokcen International Airport",
+          "position": {
+            "latitude": 40.898548,
+            "longitude": 29.30921,
+            "country": {
+              "name": "Turkey",
+              "code": "TR",
+              "id": 228
+            },
+            "region": {
+              "city": "Istanbul"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798093200,
+          "arrival": 1798100100
         },
         "real": {
           "departure": null,

@@ -24314,20 +24314,20 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
-        "icon": null,
+        "text": "Estimated dep 10:55",
+        "icon": "green",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "scheduled",
+            "text": "estimated",
             "type": "departure",
-            "color": "gray",
+            "color": "green",
             "diverted": null
           },
           "eventTime": {
-            "utc": null,
-            "local": null
+            "utc": 1798098900,
+            "local": 1798109700
           }
         }
       },
@@ -24379,7 +24379,7 @@
           },
           "info": {
             "terminal": "3",
-            "baggage": "3",
+            "baggage": "5",
             "gate": null
           },
           "name": "Dubai International Airport",
@@ -24409,7 +24409,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": null,
+          "departure": 1798098900,
           "arrival": null
         },
         "other": {
@@ -26687,7 +26687,7 @@
           },
           "info": {
             "terminal": "3",
-            "baggage": "1",
+            "baggage": "12",
             "gate": null
           },
           "name": "Dubai International Airport",
@@ -28074,7 +28074,7 @@
         "codeshare": null
       },
       "status": {
-        "live": true,
+        "live": false,
         "text": "Departed 18:19",
         "icon": "yellow",
         "estimated": null,
@@ -28187,14 +28187,14 @@
         },
         "real": {
           "departure": 1798039161,
-          "arrival": null
+          "arrival": 1798055847
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798055866
+          "arrival": null
         },
         "other": {
-          "eta": 1798055866,
+          "eta": 1798055847,
           "duration": null
         }
       }
@@ -32185,6 +32185,367 @@
         "scheduled": {
           "departure": 1798182000,
           "arrival": 1798192800
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5899599813,
+        "number": {
+          "default": "FZ1116",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": [
+          "EK2180"
+        ]
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "departure",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "flydubai",
+        "code": {
+          "iata": "FZ",
+          "icao": "FDB"
+        },
+        "short": "flydubai"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "DXB",
+            "icao": "OMDB"
+          },
+          "timezone": {
+            "name": "Asia/Dubai",
+            "offset": 14400,
+            "abbr": "+04",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": "3",
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Dubai International Airport",
+          "position": {
+            "latitude": 25.252769,
+            "longitude": 55.364441,
+            "country": {
+              "name": "United Arab Emirates",
+              "code": "AE",
+              "id": 234
+            },
+            "region": {
+              "city": "Dubai"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798185300,
+          "arrival": 1798196100
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5903911458,
+        "number": {
+          "default": "XY893",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": [
+          "GF5931"
+        ]
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "departure",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A20N",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "flynas",
+        "code": {
+          "iata": "XY",
+          "icao": "KNE"
+        },
+        "short": "flynas"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "DMM",
+            "icao": "OEDF"
+          },
+          "timezone": {
+            "name": "Asia/Riyadh",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Dammam King Fahd International Airport",
+          "position": {
+            "latitude": 26.471161,
+            "longitude": 49.79789,
+            "country": {
+              "name": "Saudi Arabia",
+              "code": "SA",
+              "id": 194
+            },
+            "region": {
+              "city": "Dammam"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798185600,
+          "arrival": 1798194000
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5899738924,
+        "number": {
+          "default": "FYC161",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "departure",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "Fly Cham",
+        "code": {
+          "iata": null,
+          "icao": "FYC"
+        },
+        "short": "Fly Cham"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "DUS",
+            "icao": "EDDL"
+          },
+          "timezone": {
+            "name": "Europe/Berlin",
+            "offset": 3600,
+            "abbr": "CET",
+            "abbrName": "Central European Time",
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Dusseldorf Airport",
+          "position": {
+            "latitude": 51.289452,
+            "longitude": 6.766775,
+            "country": {
+              "name": "Germany",
+              "code": "DE",
+              "id": 83
+            },
+            "region": {
+              "city": "Dusseldorf"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798187400,
+          "arrival": 1798204440
         },
         "real": {
           "departure": null,

@@ -10894,9 +10894,9 @@
     "flight_date": "2026-12-25",
     "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 30,
+    "commercial_records_count": 34,
     "sources_checked": "flightradar24",
-    "evidence_basis": "30 published timetable flight slots recorded for a date after the retrieval date 2026-12-23.",
+    "evidence_basis": "34 published timetable flight slots recorded for a date after the retrieval date 2026-12-23.",
     "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {
@@ -21974,9 +21974,9 @@
     "flight_date": "2026-12-24",
     "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 18,
+    "commercial_records_count": 20,
     "sources_checked": "aviationstack+flightradar24; flightradar24",
-    "evidence_basis": "18 published timetable flight slots recorded for a date after the retrieval date 2026-12-23.",
+    "evidence_basis": "20 published timetable flight slots recorded for a date after the retrieval date 2026-12-23.",
     "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {
@@ -21984,9 +21984,9 @@
     "flight_date": "2026-12-25",
     "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 9,
+    "commercial_records_count": 10,
     "sources_checked": "flightradar24",
-    "evidence_basis": "9 published timetable flight slots recorded for a date after the retrieval date 2026-12-23.",
+    "evidence_basis": "10 published timetable flight slots recorded for a date after the retrieval date 2026-12-23.",
     "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {

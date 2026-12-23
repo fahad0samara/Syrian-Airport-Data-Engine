@@ -7823,15 +7823,15 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
-        "icon": null,
+        "text": "Canceled",
+        "icon": "red",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "scheduled",
+            "text": "canceled",
             "type": "departure",
-            "color": "gray",
+            "color": "red",
             "diverted": null
           },
           "eventTime": {
@@ -7942,20 +7942,20 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
-        "icon": null,
+        "text": "Estimated dep 05:50",
+        "icon": "green",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "scheduled",
+            "text": "estimated",
             "type": "departure",
-            "color": "gray",
+            "color": "green",
             "diverted": null
           },
           "eventTime": {
-            "utc": null,
-            "local": null
+            "utc": 1798080600,
+            "local": 1798091400
           }
         }
       },
@@ -8008,7 +8008,7 @@
           "info": {
             "terminal": null,
             "baggage": null,
-            "gate": "216"
+            "gate": "220"
           },
           "name": "Amman Queen Alia International Airport",
           "position": {
@@ -8037,7 +8037,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": null,
+          "departure": 1798080600,
           "arrival": null
         },
         "other": {
@@ -8299,20 +8299,20 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
-        "icon": null,
+        "text": "Estimated dep 11:35",
+        "icon": "green",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "scheduled",
+            "text": "estimated",
             "type": "departure",
-            "color": "gray",
+            "color": "green",
             "diverted": null
           },
           "eventTime": {
-            "utc": null,
-            "local": null
+            "utc": 1798101300,
+            "local": 1798112100
           }
         }
       },
@@ -8394,7 +8394,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": null,
+          "departure": 1798101300,
           "arrival": null
         },
         "other": {
@@ -9770,6 +9770,244 @@
         "scheduled": {
           "departure": 1798176300,
           "arrival": 1798182600
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5910755953,
+        "number": {
+          "default": "VF6672",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "departure",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "AJet",
+        "code": {
+          "iata": "VF",
+          "icao": "TKJ"
+        },
+        "short": "AJet"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "SAW",
+            "icao": "LTFJ"
+          },
+          "timezone": {
+            "name": "Europe/Istanbul",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Istanbul Sabiha Gokcen International Airport",
+          "position": {
+            "latitude": 40.898548,
+            "longitude": 29.30921,
+            "country": {
+              "name": "Turkey",
+              "code": "TR",
+              "id": 228
+            },
+            "region": {
+              "city": "Istanbul"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798103700,
+          "arrival": 1798111500
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5903699130,
+        "number": {
+          "default": "G9352",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "departure",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "Air Arabia",
+        "code": {
+          "iata": "G9",
+          "icao": "ABY"
+        },
+        "short": "Air Arabia"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "SHJ",
+            "icao": "OMSJ"
+          },
+          "timezone": {
+            "name": "Asia/Dubai",
+            "offset": 14400,
+            "abbr": "+04",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Sharjah International Airport",
+          "position": {
+            "latitude": 25.328569,
+            "longitude": 55.517151,
+            "country": {
+              "name": "United Arab Emirates",
+              "code": "AE",
+              "id": 234
+            },
+            "region": {
+              "city": "Sharjah"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798187700,
+          "arrival": 1798198200
         },
         "real": {
           "departure": null,

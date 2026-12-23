@@ -22994,7 +22994,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": 1798068000,
+          "departure": 1798068600,
           "arrival": null
         },
         "other": {
@@ -23709,7 +23709,7 @@
           "info": {
             "terminal": "3",
             "baggage": null,
-            "gate": "C15"
+            "gate": "B2"
           },
           "name": "Dubai International Airport",
           "position": {
@@ -25677,7 +25677,7 @@
           },
           "info": {
             "terminal": "3",
-            "baggage": null,
+            "baggage": "25",
             "gate": "G2"
           },
           "name": "Amsterdam Schiphol Airport",
@@ -25721,7 +25721,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": 1798100940,
+          "departure": 1798100100,
           "arrival": null
         },
         "other": {
@@ -25799,7 +25799,7 @@
           "info": {
             "terminal": "3",
             "baggage": null,
-            "gate": "C12"
+            "gate": "C36"
           },
           "name": "Dubai International Airport",
           "position": {
@@ -27256,7 +27256,7 @@
         "codeshare": null
       },
       "status": {
-        "live": true,
+        "live": false,
         "text": "Landed 22:48",
         "icon": "green",
         "estimated": null,
@@ -29483,7 +29483,7 @@
       },
       "status": {
         "live": true,
-        "text": "Estimated 00:23",
+        "text": "Estimated 00:21",
         "icon": "green",
         "estimated": null,
         "ambiguous": false,
@@ -29495,8 +29495,8 @@
             "diverted": null
           },
           "eventTime": {
-            "utc": 1798060987,
-            "local": 1798071787
+            "utc": 1798060900,
+            "local": 1798071700
           }
         }
       },
@@ -29599,10 +29599,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798060987
+          "arrival": 1798060900
         },
         "other": {
-          "eta": 1798060987,
+          "eta": 1798060900,
           "duration": null
         }
       }
@@ -31288,6 +31288,403 @@
         "scheduled": {
           "departure": 1798167900,
           "arrival": 1798181700
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "431b339c",
+        "row": 5902753425,
+        "number": {
+          "default": "XQ816",
+          "alternative": null
+        },
+        "callsign": "SXS816",
+        "codeshare": null
+      },
+      "status": {
+        "live": true,
+        "text": "Estimated 00:39",
+        "icon": "green",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "estimated",
+            "type": "arrival",
+            "color": "green",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798061953,
+            "local": 1798072753
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": "Boeing 737-8HC"
+        },
+        "registration": "TC-SOB",
+        "country": {
+          "id": 228,
+          "name": "Turkey",
+          "alpha2": "TR",
+          "alpha3": "TUR"
+        },
+        "hex": "4BCDE2",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "SunExpress",
+        "code": {
+          "iata": "XQ",
+          "icao": "SXS"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/176.png"
+      },
+      "airline": {
+        "name": "SunExpress",
+        "code": {
+          "iata": "XQ",
+          "icao": "SXS"
+        },
+        "short": "SunExpress"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "ADB",
+            "icao": "LTBJ"
+          },
+          "timezone": {
+            "name": "Europe/Istanbul",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": "I",
+            "baggage": "10",
+            "gate": "228"
+          },
+          "name": "Izmir Adnan Menderes International Airport",
+          "position": {
+            "latitude": 38.292389,
+            "longitude": 27.15695,
+            "country": {
+              "name": "Turkey",
+              "code": "TR",
+              "id": 228
+            },
+            "region": {
+              "city": "Izmir"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798056600,
+          "arrival": 1798063500
+        },
+        "real": {
+          "departure": 1798056712,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": 1798061953
+        },
+        "other": {
+          "eta": 1798061953,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "431b39c7",
+        "row": 5903000035,
+        "number": {
+          "default": "VF317",
+          "alternative": null
+        },
+        "callsign": "TKJ317",
+        "codeshare": null
+      },
+      "status": {
+        "live": true,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "arrival",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": "Boeing 737-8F2"
+        },
+        "registration": "TC-JHD",
+        "country": {
+          "id": 228,
+          "name": "Turkey",
+          "alpha2": "TR",
+          "alpha3": "TUR"
+        },
+        "hex": "4BA904",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "AJet",
+        "code": {
+          "iata": "VF",
+          "icao": "TKJ"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/2574.png"
+      },
+      "airline": {
+        "name": "AJet",
+        "code": {
+          "iata": "VF",
+          "icao": "TKJ"
+        },
+        "short": "AJet"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "SAW",
+            "icao": "LTFJ"
+          },
+          "timezone": {
+            "name": "Europe/Istanbul",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": "H1",
+            "gate": "601B"
+          },
+          "name": "Istanbul Sabiha Gokcen International Airport",
+          "position": {
+            "latitude": 40.898548,
+            "longitude": 29.30921,
+            "country": {
+              "name": "Turkey",
+              "code": "TR",
+              "id": 228
+            },
+            "region": {
+              "city": "Istanbul"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798058700,
+          "arrival": 1798066200
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": 1798058400,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5903931207,
+        "number": {
+          "default": "3L504",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "arrival",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "Air Arabia Abu Dhabi",
+        "code": {
+          "iata": "3L",
+          "icao": "ADY"
+        },
+        "short": "Air Arabia Abu Dhabi"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "AUH",
+            "icao": "OMAA"
+          },
+          "timezone": {
+            "name": "Asia/Dubai",
+            "offset": 14400,
+            "abbr": "+04",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": "A",
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Abu Dhabi Zayed International Airport",
+          "position": {
+            "latitude": 24.442856,
+            "longitude": 54.651474,
+            "country": {
+              "name": "United Arab Emirates",
+              "code": "AE",
+              "id": 234
+            },
+            "region": {
+              "city": "Abu Dhabi"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798175700,
+          "arrival": 1798188600
         },
         "real": {
           "departure": null,
