@@ -8008,7 +8008,7 @@
           "info": {
             "terminal": null,
             "baggage": null,
-            "gate": null
+            "gate": "216"
           },
           "name": "Amman Queen Alia International Airport",
           "position": {
@@ -8639,6 +8639,145 @@
         },
         "other": {
           "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "431958f5",
+        "row": 5910102955,
+        "number": {
+          "default": "VF6654",
+          "alternative": null
+        },
+        "callsign": "TKJ6654",
+        "codeshare": null
+      },
+      "status": {
+        "live": true,
+        "text": "Departed 11:01",
+        "icon": "green",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "departed",
+            "type": "departure",
+            "color": "green",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798012887,
+            "local": 1798023687
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": "Boeing 737-8F2"
+        },
+        "registration": "TC-JGU",
+        "country": {
+          "id": 228,
+          "name": "Turkey",
+          "alpha2": "TR",
+          "alpha3": "TUR"
+        },
+        "hex": "4BA8F5",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "AJet",
+        "code": {
+          "iata": "VF",
+          "icao": "TKJ"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/2574.png"
+      },
+      "airline": {
+        "name": "AJet",
+        "code": {
+          "iata": "VF",
+          "icao": "TKJ"
+        },
+        "short": "AJet"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "SAW",
+            "icao": "LTFJ"
+          },
+          "timezone": {
+            "name": "Europe/Istanbul",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Istanbul Sabiha Gokcen International Airport",
+          "position": {
+            "latitude": 40.898548,
+            "longitude": 29.30921,
+            "country": {
+              "name": "Turkey",
+              "code": "TR",
+              "id": 228
+            },
+            "region": {
+              "city": "Istanbul"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798012800,
+          "arrival": 1798020600
+        },
+        "real": {
+          "departure": 1798012887,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": 1798018346
+        },
+        "other": {
+          "eta": 1798018346,
           "duration": null
         }
       }

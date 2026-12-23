@@ -23205,7 +23205,7 @@
           "info": {
             "terminal": null,
             "baggage": null,
-            "gate": null
+            "gate": "130"
           },
           "name": "Amman Queen Alia International Airport",
           "position": {
@@ -23683,7 +23683,7 @@
           "info": {
             "terminal": null,
             "baggage": null,
-            "gate": null
+            "gate": "NRA"
           },
           "name": "Amman Queen Alia International Airport",
           "position": {
@@ -26742,20 +26742,20 @@
       },
       "status": {
         "live": true,
-        "text": "Estimated dep 10:55",
+        "text": "Departed 11:01",
         "icon": "green",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "estimated",
+            "text": "departed",
             "type": "departure",
             "color": "green",
             "diverted": null
           },
           "eventTime": {
-            "utc": 1798012500,
-            "local": 1798023300
+            "utc": 1798012867,
+            "local": 1798023667
           }
         }
       },
@@ -26853,15 +26853,15 @@
           "arrival": 1798023300
         },
         "real": {
-          "departure": null,
+          "departure": 1798012867,
           "arrival": null
         },
         "estimated": {
-          "departure": 1798012500,
-          "arrival": null
+          "departure": null,
+          "arrival": 1798022355
         },
         "other": {
-          "eta": null,
+          "eta": 1798022355,
           "duration": null
         }
       }
@@ -26997,10 +26997,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798015802
+          "arrival": 1798015886
         },
         "other": {
-          "eta": 1798015802,
+          "eta": 1798015886,
           "duration": null
         }
       }
@@ -27136,10 +27136,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798018582
+          "arrival": 1798018863
         },
         "other": {
-          "eta": 1798018582,
+          "eta": 1798018863,
           "duration": null
         }
       }
@@ -27275,10 +27275,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798017821
+          "arrival": 1798017737
         },
         "other": {
-          "eta": 1798017821,
+          "eta": 1798017737,
           "duration": null
         }
       }

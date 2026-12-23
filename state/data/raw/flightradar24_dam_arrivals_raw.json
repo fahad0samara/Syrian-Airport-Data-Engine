@@ -22911,7 +22911,7 @@
           "info": {
             "terminal": null,
             "baggage": null,
-            "gate": null
+            "gate": "23"
           },
           "name": "Amman Queen Alia International Airport",
           "position": {
@@ -23389,7 +23389,7 @@
           "info": {
             "terminal": null,
             "baggage": null,
-            "gate": null
+            "gate": "130"
           },
           "name": "Amman Queen Alia International Airport",
           "position": {
@@ -26222,7 +26222,7 @@
       },
       "status": {
         "live": true,
-        "text": "Delayed 11:52",
+        "text": "Delayed 11:57",
         "icon": "red",
         "estimated": null,
         "ambiguous": false,
@@ -26234,8 +26234,8 @@
             "diverted": null
           },
           "eventTime": {
-            "utc": 1798015957,
-            "local": 1798026757
+            "utc": 1798016239,
+            "local": 1798027039
           }
         }
       },
@@ -26338,10 +26338,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798015957
+          "arrival": 1798016239
         },
         "other": {
-          "eta": 1798015957,
+          "eta": 1798016239,
           "duration": null
         }
       }
@@ -26500,7 +26500,7 @@
       },
       "status": {
         "live": true,
-        "text": "Estimated 12:50",
+        "text": "Estimated 12:52",
         "icon": "green",
         "estimated": null,
         "ambiguous": false,
@@ -26512,8 +26512,8 @@
             "diverted": null
           },
           "eventTime": {
-            "utc": 1798019450,
-            "local": 1798030250
+            "utc": 1798019521,
+            "local": 1798030321
           }
         }
       },
@@ -26616,10 +26616,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798019450
+          "arrival": 1798019521
         },
         "other": {
-          "eta": 1798019450,
+          "eta": 1798019521,
           "duration": null
         }
       }
