@@ -1,0 +1,108 @@
+name: Monthly data archive
+
+# Monthly immutable snapshot of the accumulating operational state
+# (data/daily branch) as a GitHub Release asset. The daily state
+# branch is a rolling single-commit orphan, so without this the
+# 30-day artifact retention is the only history; a monthly Release
+# tarball + SHA-256 gives a permanent, verifiable archive of the
+# database, processed exports, rolling raw JSON, and the manifest
+# (which itself carries per-file hashes and record counts).
+#
+# Runs 06:23 UTC on the 2nd of each month (after the 1st's captures
+# have landed), and manually any time for an ad-hoc snapshot.
+# Re-running in the same month is a no-op if the tag exists.
+# Free: public repo, no secrets beyond the built-in token.
+# Copy to .github/workflows/monthly-archive.yml on master to activate.
+
+on:
+  schedule:
+    - cron: "23 6 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-data-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STATE_DIR: ${{ github.workspace }}/../data-state
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out accumulating state (data/daily, read-only)
+        run: |
+          set -eu
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if ! git ls-remote --exit-code --heads "$remote" data/daily >/dev/null 2>&1; then
+            echo "::error::No data/daily branch yet; nothing to archive."
+            exit 1
+          fi
+          git clone -q --depth 1 --branch data/daily "$remote" "$STATE_DIR"
+          echo "Archiving data/daily at $(git -C "$STATE_DIR" rev-parse HEAD)"
+
+      - name: Verify manifest hashes before archiving
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import hashlib, json, os, sys
+          root = os.path.join(os.environ["STATE_DIR"], "state")
+          manifest = json.load(open(os.path.join(root, "manifest.json")))
+          bad = []
+          for entry in manifest.get("files", []):
+              path = os.path.join(root, entry["path"])
+              digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+              if digest != entry["sha256"]:
+                  bad.append(entry["path"])
+          print(f"manifest files: {len(manifest.get('files', []))}, mismatched: {bad}")
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: Build archive tarball + checksum
+        id: pack
+        run: |
+          set -eu
+          stamp="$(date -u +%Y-%m)"
+          tag="data-archive-$stamp"
+          asset="syrian-airport-data-$stamp.tar.gz"
+          tar -czf "$asset" -C "$STATE_DIR" state
+          sha256sum "$asset" > "$asset.sha256"
+          ls -lh "$asset" "$asset.sha256"
+          {
+            echo "tag=$tag"
+            echo "asset=$asset"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create release (no-op if this month already archived)
+        env:
+          TAG: ${{ steps.pack.outputs.tag }}
+          ASSET: ${{ steps.pack.outputs.asset }}
+        run: |
+          set -eu
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; monthly archive is a no-op."
+            exit 0
+          fi
+          head_sha="$(git -C "$STATE_DIR" rev-parse HEAD)"
+          notes="Immutable monthly snapshot of the accumulating operational state (\`data/daily\` @ \`$head_sha\`): operational DB, processed exports, rolling raw JSON, and manifest.json (per-file SHA-256 + record counts). Verify with \`sha256sum -c $ASSET.sha256\`."
+          gh release create "$TAG" "$ASSET" "$ASSET.sha256" \
+            --repo "${{ github.repository }}" \
+            --title "Data archive $TAG" \
+            --notes "$notes" \
+            --target "${{ github.sha }}"
+          {
+            echo "## Monthly data archive"
+            echo ""
+            echo "- Release: \`$TAG\` (data/daily @ \`$head_sha\`)"
+            echo "- Assets: \`$ASSET\` + \`$ASSET.sha256\`"
+          } >> "$GITHUB_STEP_SUMMARY"
