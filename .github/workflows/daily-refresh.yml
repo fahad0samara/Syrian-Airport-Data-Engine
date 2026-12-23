@@ -36,9 +36,11 @@ on:
     # could not show, and either run alone still covers the day if
     # the other fails. Duplicates are absorbed by the existing
     # matching/idempotent state (same-day identical = no-op).
-    # Quota note: this doubles source requests; with an
-    # AviationStack key set, budget ~2x the per-run queries
-    # (see runbook section 9) or remove the known double-fetch first.
+    # Quota note: AviationStack (free 100 requests/month) is NOT
+    # doubled: DAM+ALP both directions = 4 requests, morning capture
+    # only, on 24 evenly spread days/month = 96/month (4 spare).
+    # The evening run skips it honestly (SKIPPED, quota reason).
+    # Slot is passed via AVIATIONSTACK_CAPTURE_SLOT below.
     - cron: "17 3 * * *"
     - cron: "17 15 * * *"
   workflow_dispatch:
