@@ -70,8 +70,8 @@ Two flights on October 10 at DAM have dual representation across different `reco
 
 ### 3.3 Marketing Codeshare Clustering
 Across the entire database, 34 `marketing_codeshare` records exist:
-- **31 Matched Codeshares:** Successfully linked to a commercially reported operating flight on the same aerodrome, date, and direction. They are excluded from operating flight and movement counts.
-- **3 Unmatched Codeshares:** Unlinked partner ticket listings preserved in `ambiguous_movement_identity_count`:
+- **31 Matched Codeshares:** Successfully linked to a `physical_movement` operating flight on the same aerodrome, date, and direction. They are excluded from operating flight and movement counts.
+- **3 Unmatched Codeshares:** Partner ticket listings with no `physical_movement` operating leg, preserved in `ambiguous_movement_identity_count`. Each does have a `scheduled_service` operating record, so deduplication merges all 34 codeshare rows on rebuild (1,830 raw rows -> 1,796 canonical events); "unmatched" here means unmatched to a proven physical movement, not unmergeable:
   - `266051748a8bfc53` (DAM, 2026-10-09, GF5950 $\to$ XY387)
   - `9d63e7b0ca0d99b9` (DAM, 2026-10-09, GF5952 $\to$ XY377)
   - `513b621947d0300a` (DAM, 2026-10-10, GF5952 $\to$ XY377)
