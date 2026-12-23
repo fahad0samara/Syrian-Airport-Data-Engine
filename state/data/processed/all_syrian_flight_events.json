@@ -11262,7 +11262,7 @@
     "operating_flight_number": "BB769",
     "operating_carrier": "Fly Erbil",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11305,7 +11305,7 @@
     "operating_flight_number": "FYC456",
     "operating_carrier": "Fly Cham",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11348,7 +11348,7 @@
     "operating_flight_number": "FYC762",
     "operating_carrier": "Fly Cham",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11391,7 +11391,7 @@
     "operating_flight_number": "FZ1547",
     "operating_carrier": "flydubai",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11434,7 +11434,7 @@
     "operating_flight_number": "G9351",
     "operating_carrier": "Air Arabia",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11477,7 +11477,7 @@
     "operating_flight_number": "KK476",
     "operating_carrier": "LEAV Aviation",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11520,7 +11520,7 @@
     "operating_flight_number": "MS606",
     "operating_carrier": "Egyptair",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11606,7 +11606,7 @@
     "operating_flight_number": "PC770",
     "operating_carrier": "Pegasus",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11649,7 +11649,7 @@
     "operating_flight_number": "RB206",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11692,7 +11692,7 @@
     "operating_flight_number": "RJ431",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11735,7 +11735,7 @@
     "operating_flight_number": "TK6890",
     "operating_carrier": "Turkish Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11864,7 +11864,7 @@
     "operating_flight_number": "VF6650",
     "operating_carrier": "AJet",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11907,7 +11907,7 @@
     "operating_flight_number": "BB770",
     "operating_carrier": "Fly Erbil",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11950,7 +11950,7 @@
     "operating_flight_number": "FYC455",
     "operating_carrier": "Fly Cham",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -11993,7 +11993,7 @@
     "operating_flight_number": "FZ1548",
     "operating_carrier": "flydubai",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12036,7 +12036,7 @@
     "operating_flight_number": "G9352",
     "operating_carrier": "Air Arabia",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12079,7 +12079,7 @@
     "operating_flight_number": "KK473",
     "operating_carrier": "LEAV Aviation",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12122,7 +12122,7 @@
     "operating_flight_number": "MS607",
     "operating_carrier": "Egyptair",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12208,7 +12208,7 @@
     "operating_flight_number": "PC771",
     "operating_carrier": "Pegasus",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12251,7 +12251,7 @@
     "operating_flight_number": "RB206",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12294,7 +12294,7 @@
     "operating_flight_number": "RJ432",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12337,7 +12337,7 @@
     "operating_flight_number": "TK6891",
     "operating_carrier": "Turkish Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12466,7 +12466,7 @@
     "operating_flight_number": "VF6651",
     "operating_carrier": "AJet",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12595,7 +12595,7 @@
     "operating_flight_number": "PC770",
     "operating_carrier": "Pegasus",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12638,7 +12638,7 @@
     "operating_flight_number": "RB441",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -12724,7 +12724,7 @@
     "operating_flight_number": "RJ431",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -13025,7 +13025,7 @@
     "operating_flight_number": "FYC761",
     "operating_carrier": "Fly Cham",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -13111,7 +13111,7 @@
     "operating_flight_number": "PC771",
     "operating_carrier": "Pegasus",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -13154,7 +13154,7 @@
     "operating_flight_number": "RB441",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -13240,7 +13240,7 @@
     "operating_flight_number": "RJ432",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81352,7 +81352,7 @@
     "operating_flight_number": "FYC728",
     "operating_carrier": "Fly Cham",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81481,7 +81481,7 @@
     "operating_flight_number": "3L504",
     "operating_carrier": "Air Arabia",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81524,7 +81524,7 @@
     "operating_flight_number": "EY561",
     "operating_carrier": "Etihad Airways",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81567,7 +81567,7 @@
     "operating_flight_number": "F3741",
     "operating_carrier": "flyadeal",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81610,7 +81610,7 @@
     "operating_flight_number": "FYC162",
     "operating_carrier": "Dan Air",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81653,7 +81653,7 @@
     "operating_flight_number": "FYC702",
     "operating_carrier": "Fly Cham",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81739,7 +81739,7 @@
     "operating_flight_number": "FZ1115",
     "operating_carrier": "flydubai",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81782,7 +81782,7 @@
     "operating_flight_number": "FZ1983",
     "operating_carrier": "flydubai",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81825,7 +81825,7 @@
     "operating_flight_number": "G9375",
     "operating_carrier": "Air Arabia",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81868,7 +81868,7 @@
     "operating_flight_number": "J9177",
     "operating_carrier": "Jazeera Airways",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -81997,7 +81997,7 @@
     "operating_flight_number": "KK460",
     "operating_carrier": "LEAV Aviation",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82040,7 +82040,7 @@
     "operating_flight_number": "KU551",
     "operating_carrier": "Kuwait Airways (\"National Celebrations\" sticker)",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82083,7 +82083,7 @@
     "operating_flight_number": "MS608",
     "operating_carrier": "Egyptair",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82126,7 +82126,7 @@
     "operating_flight_number": "QR410",
     "operating_carrier": "Qatar Airways",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82169,7 +82169,7 @@
     "operating_flight_number": "RB206",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82212,7 +82212,7 @@
     "operating_flight_number": "RB277",
     "operating_carrier": "Heston Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82255,7 +82255,7 @@
     "operating_flight_number": "RB279",
     "operating_carrier": "Heston Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82298,7 +82298,7 @@
     "operating_flight_number": "RB386",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82341,7 +82341,7 @@
     "operating_flight_number": "RB502",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82384,7 +82384,7 @@
     "operating_flight_number": "RB504",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82470,7 +82470,7 @@
     "operating_flight_number": "RJ435",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82513,7 +82513,7 @@
     "operating_flight_number": "RJ439",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82556,7 +82556,7 @@
     "operating_flight_number": "SR124",
     "operating_carrier": "Sundair",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82599,7 +82599,7 @@
     "operating_flight_number": "TK846",
     "operating_carrier": "Turkish Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82642,7 +82642,7 @@
     "operating_flight_number": "TK848",
     "operating_carrier": "Turkish Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82685,7 +82685,7 @@
     "operating_flight_number": "VF317",
     "operating_carrier": "AJet",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82728,7 +82728,7 @@
     "operating_flight_number": "XY377",
     "operating_carrier": "flynas",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82771,7 +82771,7 @@
     "operating_flight_number": "XY591",
     "operating_carrier": "flynas",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82814,7 +82814,7 @@
     "operating_flight_number": "3L505",
     "operating_carrier": "Air Arabia",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82857,7 +82857,7 @@
     "operating_flight_number": "EY562",
     "operating_carrier": "Etihad Airways",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82900,7 +82900,7 @@
     "operating_flight_number": "F3742",
     "operating_carrier": "flyadeal",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82943,7 +82943,7 @@
     "operating_flight_number": "FYC161",
     "operating_carrier": "Dan Air",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -82986,7 +82986,7 @@
     "operating_flight_number": "FYC701",
     "operating_carrier": "Fly Cham",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83029,7 +83029,7 @@
     "operating_flight_number": "FYC741",
     "operating_carrier": "Fly Cham",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83158,7 +83158,7 @@
     "operating_flight_number": "FZ1116",
     "operating_carrier": "flydubai",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83201,7 +83201,7 @@
     "operating_flight_number": "FZ1984",
     "operating_carrier": "flydubai",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83244,7 +83244,7 @@
     "operating_flight_number": "G9376",
     "operating_carrier": "Air Arabia",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83287,7 +83287,7 @@
     "operating_flight_number": "J9178",
     "operating_carrier": "Jazeera Airways",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83416,7 +83416,7 @@
     "operating_flight_number": "KK491",
     "operating_carrier": "LEAV Aviation",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83459,7 +83459,7 @@
     "operating_flight_number": "KU552",
     "operating_carrier": "Kuwait Airways (\"National Celebrations\" sticker)",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83502,7 +83502,7 @@
     "operating_flight_number": "MS609",
     "operating_carrier": "Egyptair",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83545,7 +83545,7 @@
     "operating_flight_number": "QR411",
     "operating_carrier": "Qatar Airways",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83588,7 +83588,7 @@
     "operating_flight_number": "RB205",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83631,7 +83631,7 @@
     "operating_flight_number": "RB274",
     "operating_carrier": "Heston Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83674,7 +83674,7 @@
     "operating_flight_number": "RB280",
     "operating_carrier": "Heston Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83717,7 +83717,7 @@
     "operating_flight_number": "RB385",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83760,7 +83760,7 @@
     "operating_flight_number": "RB501",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83803,7 +83803,7 @@
     "operating_flight_number": "RB503",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83889,7 +83889,7 @@
     "operating_flight_number": "RJ436",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83932,7 +83932,7 @@
     "operating_flight_number": "RJ440",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -83975,7 +83975,7 @@
     "operating_flight_number": "SDR15NL",
     "operating_carrier": "Sundair",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -84061,7 +84061,7 @@
     "operating_flight_number": "TK847",
     "operating_carrier": "Turkish Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -84104,7 +84104,7 @@
     "operating_flight_number": "TK849",
     "operating_carrier": "Turkish Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -84147,7 +84147,7 @@
     "operating_flight_number": "VF318",
     "operating_carrier": "AJet",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -84190,7 +84190,7 @@
     "operating_flight_number": "XY378",
     "operating_carrier": "flynas",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -84276,7 +84276,7 @@
     "operating_flight_number": "XY592",
     "operating_carrier": "flynas",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -84878,7 +84878,7 @@
     "operating_flight_number": "FYC744",
     "operating_carrier": "Fly Cham",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -85179,7 +85179,7 @@
     "operating_flight_number": "MS608",
     "operating_carrier": "Egyptair",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -85566,7 +85566,7 @@
     "operating_flight_number": "RJ435",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -85609,7 +85609,7 @@
     "operating_flight_number": "RJ439",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -85695,7 +85695,7 @@
     "operating_flight_number": "TK848",
     "operating_carrier": "Turkish Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -86669,13 +86669,13 @@
     "estimated_dep_time": null,
     "actual_dep_time": "2026-12-23T05:20:25Z",
     "scheduled_arr_time": "2026-12-23T07:10:00Z",
-    "estimated_arr_time": "2026-12-23T06:35:32Z",
+    "estimated_arr_time": "2026-12-23T06:36:41Z",
     "actual_arr_time": null,
     "raw_scheduled_dep_time": "1798004100",
     "raw_estimated_dep_time": null,
     "raw_actual_dep_time": "1798003225",
     "raw_scheduled_arr_time": "1798009800",
-    "raw_estimated_arr_time": "1798007732",
+    "raw_estimated_arr_time": "1798007801",
     "raw_actual_arr_time": null,
     "aircraft_model": "Boeing 737-866",
     "aircraft_registration": "SU-GCM",
@@ -86684,7 +86684,7 @@
     "operating_flight_number": "MS609",
     "operating_carrier": "Egyptair",
     "observed_or_derived": "observed",
-    "quality_flags": "fr24_radar_feed",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -86899,7 +86899,7 @@
     "operating_flight_number": "RB441",
     "operating_carrier": "SyrianAir",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -87071,7 +87071,7 @@
     "operating_flight_number": "RJ436",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -87114,7 +87114,7 @@
     "operating_flight_number": "RJ440",
     "operating_carrier": "Royal Jordanian",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -87200,7 +87200,7 @@
     "operating_flight_number": "TK849",
     "operating_carrier": "Turkish Airlines",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {
@@ -87243,7 +87243,7 @@
     "operating_flight_number": "VF318",
     "operating_carrier": "AJet",
     "observed_or_derived": "observed",
-    "quality_flags": "merged_cross_source_verified",
+    "quality_flags": "retained_verified_evidence_monotonic",
     "normalization_version": "2.0"
   },
   {

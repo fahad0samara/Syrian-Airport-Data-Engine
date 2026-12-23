@@ -14201,10 +14201,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798005508
+          "arrival": 1798005585
         },
         "other": {
-          "eta": 1798005508,
+          "eta": 1798005585,
           "duration": null
         }
       }
@@ -14340,10 +14340,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798007732
+          "arrival": 1798007801
         },
         "other": {
-          "eta": 1798007732,
+          "eta": 1798007801,
           "duration": null
         }
       }
