@@ -137,7 +137,7 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
     data_as_of = exported_at
     if manifest_path and manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        data_as_of = (manifest.get("created_at") or manifest.get("date")
+        data_as_of = (manifest.get("generated_at") or manifest.get("run_date") or manifest.get("created_at") or manifest.get("date")
                       or exported_at)
     digest = hashlib.sha256()
     for path in sorted(out.rglob("*.json")):
