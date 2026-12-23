@@ -10,20 +10,41 @@ var STATUS={scheduled:'مجدولة',landed:'هبطت',departed:'أقلعت',act
 var AIRPORT_AR={DAM:'دمشق',ALP:'حلب',DEZ:'دير الزور',LTK:'اللاذقية',KAC:'القامشلي',PMS:'تدمر'};
 var SOURCE_AR={damairport_official:'بوابة مطار دمشق (سابقاً)',alpairport_official:'بوابة مطار حلب (سابقاً)',flightradar24:'رصد تجاري',gaca_fr24_dam:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_alp:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_dez:'بوابة هيئة الطيران — إعادة نشر تجارية',aviationstack:'بيانات طيران تجارية',aviationstack_live:'بيانات طيران تجارية',official_portal:'بوابة رسمية',deirezzorairport_official:'بوابة مطار دير الزور (سابقاً)',qamishliairport_official:'بوابة مطار القامشلي',adsb_exchange:'رصد جوي تبادلي',flightaware_aeroapi:'رصد تجاري ثانٍ',opensky_network:'شبكة رصد مفتوحة',ourairports:'قاعدة بيانات مطارات مفتوحة',syria_economic_monitor:'مرصد اقتصادي سوري',syrian_eaip:'دليل الطيران السوري الإلكتروني'};
 function sourceAr(s){return SOURCE_AR[s]||'مصدر موثّق في سجل الأدلة';}
-function fmt(n){return Number(n||0).toLocaleString('en-US');}
+function fmt(n){if(n==null||n===''||isNaN(Number(n)))return '—';return Number(n).toLocaleString('en-US');}
+/* أسماء عربية للمدن/الدول المتصلة (من مرجع المطارات المنسّق بالمشروع) ليعمل البحث بالعربية */
+var CITY_AR={ADB:'إزمير',AMM:'عمّان',AMS:'أمستردام',AUH:'أبوظبي',AYT:'أنطاليا',BER:'برلين',BGW:'بغداد',BUH:'بوخارست',CGN:'كولونيا',CPH:'كوبنهاغن',DMM:'الدمام',DOH:'الدوحة',DUS:'دوسلدورف',DXB:'دبي',EBL:'أربيل',ESB:'أنقرة',EVN:'يريفان',IST:'إسطنبول',JED:'جدة',KWI:'مدينة الكويت',MCT:'مسقط',MJI:'طرابلس',OTP:'بوخارست',RUH:'الرياض',SAW:'إسطنبول',SHJ:'الشارقة',SVO:'موسكو',TIP:'طرابلس',VIE:'فيينا'};
+var COUNTRY_AR={ADB:'تركيا',AMM:'الأردن',AMS:'هولندا',AUH:'الإمارات العربية المتحدة',AYT:'تركيا',BER:'ألمانيا',BGW:'العراق',BUH:'رومانيا',CGN:'ألمانيا',CPH:'الدنمارك',DMM:'السعودية',DOH:'قطر',DUS:'ألمانيا',DXB:'الإمارات العربية المتحدة',EBL:'العراق',ESB:'تركيا',EVN:'أرمينيا',IST:'تركيا',JED:'السعودية',KWI:'الكويت',MCT:'عُمان',MJI:'ليبيا',OTP:'رومانيا',RUH:'السعودية',SAW:'تركيا',SHJ:'الإمارات العربية المتحدة',SVO:'روسيا',TIP:'ليبيا',VIE:'النمسا'};
+var CITY_NAME_AR={'sharjah':'الشارقة','amman':'عمّان','istanbul':'إسطنبول','dubai':'دبي','riyadh':'الرياض','kuwait city':'مدينة الكويت','kuwait':'الكويت','abu dhabi':'أبوظبي','jeddah':'جدة','doha':'الدوحة','amsterdam':'أمستردام','dammam':'الدمام','ankara':'أنقرة','erbil':'أربيل','bucharest':'بوخارست','düsseldorf':'دوسلدورف','dusseldorf':'دوسلدورف','baghdad':'بغداد','damascus':'دمشق','berlin':'برلين','otopeni':'بوخارست','antalya':'أنطاليا','gaziemir':'إزمير','deir ez-zor':'دير الزور','köln (cologne)':'كولونيا','cologne':'كولونيا','moscow':'موسكو','vienna':'فيينا','muscat':'مسقط','tripoli':'طرابلس','yerevan':'يريفان','copenhagen':'كوبنهاغن','aleppo':'حلب','latakia':'اللاذقية','qamishli':'القامشلي','palmyra':'تدمر'};
+var AIRLINE_AR={'air arabia':'العربية للطيران','flynas':'فلاي ناس طيران ناس','turkish airlines':'الخطوط الجوية التركية','royal jordanian':'الملكية الأردنية','flydubai':'فلاي دبي','fly dubai':'فلاي دبي','fly cham':'فلاي شام','syrian airlines':'الخطوط الجوية السورية','syrianair':'الخطوط الجوية السورية','syrian air':'الخطوط الجوية السورية','ajet':'أي جيت','jazeera airways':'طيران الجزيرة','qatar airways':'الخطوط الجوية القطرية','kuwait airline':'الخطوط الجوية الكويتية','kuwait airways':'الخطوط الجوية الكويتية','etihad airways':'الاتحاد للطيران','pegasus':'بيغاسوس','flyadeal':'طيران أديل','sun express':'صن إكسبريس','dan air':'دان إير','sundair':'صند إير','emirates':'طيران الإمارات','gulf air':'طيران الخليج','oman air':'الطيران العماني','saudia':'الخطوط السعودية','leav aviation':'ليف للطيران','skyway airlines':'سكاي واي'};
+function normalizeSearch(v){return String(v==null?'':v).toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');}
+/* رسالة خطأ عربية مع زر إعادة محاولة — الفشل لا يبقى فراغاً صامتاً */
+function showLoadError(el,label,retry,colspan){
+  if(!el)return;
+  var inner='تعذّر تحميل '+escapeHtml(label)+'. تحقق من الاتصال ثم أعد المحاولة. <button type="button" class="btn-ghost" data-retry>إعادة المحاولة</button>';
+  el.innerHTML=colspan?'<tr><td colspan="'+colspan+'"><div class="empty">'+inner+'</div></td></tr>':'<div class="empty">'+inner+'</div>';
+  var b=el.querySelector('[data-retry]');
+  if(b&&retry)b.addEventListener('click',function(){var r=retry();if(r&&r.catch)r.catch(function(){});});
+}
 function timeOf(iso){if(!iso)return '—';var m=String(iso).match(/T(\d{2}:\d{2})/);return m?m[1]:String(iso).slice(11,16)||'—';}
 function getJson(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
 
-var state={flights:[],flightsLoaded:false,shown:30,selectedFlight:null,geoAirports:null,geoRoutes:null,mapNature:'',selectedAirport:'DAM',loaded:{}};
+var state={flights:[],flightsLoaded:false,flightsError:false,shown:30,selectedFlight:null,geoAirports:null,geoRoutes:null,mapNature:'',selectedAirport:'DAM',loaded:{},loading:{}};
 
 /* ── التنقل ── */
 function showView(name){
   $$('.view').forEach(function(v){v.classList.toggle('active',v.id==='view-'+name);});
   $$('.nav-btn').forEach(function(b){var on=b.dataset.view===name;b.classList.toggle('active',on);if(on){b.setAttribute('aria-current','page');b.scrollIntoView({block:'nearest',inline:'center'});}else b.removeAttribute('aria-current');});
   window.scrollTo({top:0,behavior:'smooth'});
-  if(name==='airports'&&!state.loaded.airports){state.loaded.airports=true;loadAirportsView();}
-  if(name==='history'&&!state.loaded.history){state.loaded.history=true;loadHistory();}
-  if(name==='method'&&!state.loaded.method){state.loaded.method=true;loadMethod();}
+  if(name==='airports')loadViewOnce('airports',loadAirportsView);
+  if(name==='history')loadViewOnce('history',loadHistory);
+  if(name==='method')loadViewOnce('method',loadMethod);
+}
+function loadViewOnce(name,loader){
+  if(state.loaded[name]||state.loading[name])return;
+  state.loading[name]=true;
+  loader().then(function(){state.loaded[name]=true;})
+    .catch(function(){/* الخطأ معروض داخل الصفحة مع إعادة محاولة؛ العودة للصفحة تعيد الجلب */})
+    .then(function(){state.loading[name]=false;});
 }
 $$('.nav-btn').forEach(function(b){b.addEventListener('click',function(){showView(b.dataset.view);});});
 $$('[data-goto]').forEach(function(b){b.addEventListener('click',function(){showView(b.dataset.goto);});});
@@ -81,18 +102,30 @@ function loadAllFlights(){
 }
 
 /* ── الرئيسية ── */
+function flightsErrorHtml(){return '<div class="empty">تعذّر تحميل الرحلات. تحقق من الاتصال ثم أعد المحاولة. <button type="button" class="btn-ghost" data-retry-flights>إعادة المحاولة</button></div>';}
+function bindFlightsRetry(box){var b=box.querySelector('[data-retry-flights]');if(b)b.addEventListener('click',function(){loadFlights();});}
 function renderHeroFlights(){
+  var box=$('#hero-flight-list');
+  if(!state.flightsLoaded){
+    box.innerHTML=state.flightsError?flightsErrorHtml():'<div class="empty">جارٍ تحميل الرحلات…</div>';
+    bindFlightsRetry(box);return;
+  }
   var apt=$('#hero-airport').value;
   var rows=state.flights.filter(function(f){return !apt||f.airport_id===apt;}).slice(0,6);
-  var box=$('#hero-flight-list');
   box.innerHTML=rows.length?rows.map(function(f){return flightCard(f,true);}).join('')
     :'<div class="empty">لا سجلات لهذا المطار في النافذة الحالية — غياب بيانات، لا صفر رحلات.</div>';
   bindFlightCards(box);
 }
+function loadFlights(){
+  state.flightsError=false;
+  renderHeroFlights();renderFlights(false);
+  return loadAllFlights().then(function(){renderHeroFlights();renderFlights(true);})
+    .catch(function(){state.flightsError=true;renderHeroFlights();renderFlights(false);});
+}
 $('#hero-airport').addEventListener('change',renderHeroFlights);
 
-function loadHome(){
-  getJson('/api/movements/stats').then(function(d){
+function loadHomeStats(){
+  return getJson('/api/movements/stats').then(function(d){
     var total=(d.airport_events_breakdown||[]).reduce(function(s,a){return s+a.cnt;},0);
     var dates=(d.airport_events_breakdown||[]).map(function(a){return a.max_date;}).sort();
     $('#hero-stats').innerHTML=
@@ -103,24 +136,59 @@ function loadHome(){
       var mx=Math.max.apply(null,(d.airport_events_breakdown||[]).map(function(x){return x.cnt;}).concat([1]));
       return '<div class="src-row"><span>'+escapeHtml(AIRPORT_AR[a.airport_id]||a.airport_id)+' <span dir="ltr">'+escapeHtml(a.airport_id)+'</span></span><span>'+fmt(a.cnt)+' سجل · '+fmt(a.dates_count)+' يوم</span></div><div class="coverage-bar"><i style="width:'+Math.round(100*a.cnt/mx)+'%"></i></div>';
     }).join('')+'<p class="note">مطارات بلا سجلات في النافذة لا تظهر هنا — غيابها فجوة تغطية، لا صفر.</p>';
-  }).catch(function(){$('#hero-stats').innerHTML='<div class="stat"><span class="stat-label">تعذّر تحميل الملخص</span></div>';});
-  loadGeo('').then(function(){drawMap($('#hero-map'),null,-85);});
+  }).catch(function(e){
+    showLoadError($('#hero-stats'),'ملخص الحركة',loadHomeStats);
+    $('#home-coverage').innerHTML='<p class="note">تعذّر تحميل تغطية المطارات.</p>';
+    throw e;
+  });
+}
+function loadHomeGeo(){
+  return loadGeo(state.mapNature).then(function(){drawMap($('#hero-map'),null,-85);})
+    .catch(function(e){
+      $('#hero-map-note').textContent='تعذّر تحميل بيانات الخريطة.';
+      showLoadError($('#hero-map'),'خريطة المسارات',loadHomeGeo);
+      throw e;
+    });
+}
+function loadHome(){loadHomeStats().catch(function(){});loadHomeGeo().catch(function(){});}
+function syncNatureChips(){
+  $$('.chip[data-nature]').forEach(function(c){
+    var on=c.dataset.nature===state.mapNature;
+    c.classList.toggle('active',on);c.setAttribute('aria-pressed',on?'true':'false');
+  });
+}
+var natureSeq=0;
+function setMapNature(nature){
+  var seq=++natureSeq;
+  return loadGeo(nature).then(function(){
+    if(seq!==natureSeq)return;
+    state.mapNature=nature;syncNatureChips();
+    drawMap($('#hero-map'),null,-85);
+    if(state.loaded.airports||$('#view-airports').classList.contains('active'))renderRoutes();
+  });
 }
 $$('.chip[data-nature]').forEach(function(ch){
   ch.addEventListener('click',function(){
-    $$('.chip[data-nature]').forEach(function(c){c.classList.remove('active');c.setAttribute('aria-pressed','false');});ch.setAttribute('aria-pressed','true');
-    ch.classList.add('active');state.mapNature=ch.dataset.nature;
-    loadGeo(state.mapNature).then(function(){
-      drawMap($('#hero-map'),null,-85);
-      if(state.loaded.airports)drawMap($('#route-map'),state.selectedAirport);
+    $$('.chip[data-nature]').forEach(function(c){c.classList.remove('active');c.setAttribute('aria-pressed','false');});
+    ch.classList.add('active');ch.setAttribute('aria-pressed','true');
+    var attempt=function(){return setMapNature(ch.dataset.nature);};
+    attempt().catch(function(){
+      syncNatureChips();
+      var note=$('#hero-map-note');
+      note.innerHTML='تعذّر تحميل بيانات الخريطة لهذا الفلتر — بقي الفلتر السابق مفعّلاً. <button type="button" class="btn-ghost" data-retry>إعادة المحاولة</button>';
+      var b=note.querySelector('[data-retry]');
+      if(b)b.addEventListener('click',function(){attempt().catch(function(){});});
     });
   });
 });
 
 /* ── الخريطة (SVG ذاتية، بلا بلاطات) ── */
+var geoSeq=0;
 function loadGeo(nature){
+  var seq=++geoSeq;
   var q=nature?'?record_nature='+encodeURIComponent(nature):'';
   return Promise.all([getJson('/api/geo/airports'+q),getJson('/api/geo/routes'+q)]).then(function(res){
+    if(seq!==geoSeq)return; /* طلب أحدث تجاوز هذا — لا نكتب فوق حالته */
     state.geoAirports=res[0];state.geoRoutes=res[1];
     var n=(res[1].features||[]).length;
     $('#hero-map-note').textContent=n?('تعرض الخريطة '+fmt(n)+' مساراً'+(nature?' من نوع «'+NATURE[nature]+'»':'')+' — أقواس تخطيطية، لا مسارات طيران فعلية.'):'لا مسارات من هذا النوع في النافذة الحالية.';
@@ -186,7 +254,7 @@ function drawMap(container,onlyAirport,shiftX){
 
 /* ── الرحلات: فلاتر حية ── */
 function filteredFlights(){
-  var q=$('#flight-search').value.trim().toLowerCase();
+  var q=normalizeSearch($('#flight-search').value.trim());
   var apt=$('#flight-airport').value,nat=$('#flight-nature').value,dir=$('#flight-direction').value;
   var from=$('#flight-start-date').value,to=$('#flight-end-date').value;
   return state.flights.filter(function(f){
@@ -196,7 +264,11 @@ function filteredFlights(){
     if(from&&f.flight_date<from)return false;
     if(to&&f.flight_date>to)return false;
     if(q){
-      var hay=[f.flight_number,f.airline_name,f.connected_city,f.connected_airport_iata,f.airport_id,f.connected_country].join(' ').toLowerCase();
+      var hay=normalizeSearch([f.flight_number,f.airline_name,AIRLINE_AR[String(f.airline_name||'').toLowerCase()],
+        f.connected_city,f.connected_city_ar,CITY_AR[f.connected_airport_iata],
+        CITY_NAME_AR[String(f.connected_city||'').toLowerCase()],
+        f.connected_airport_iata,f.airport_id,AIRPORT_AR[f.airport_id],
+        f.connected_country,COUNTRY_AR[f.connected_airport_iata]].join(' '));
       if(hay.indexOf(q)===-1)return false;
     }
     return true;
@@ -204,16 +276,21 @@ function filteredFlights(){
 }
 function renderFlights(resetShown){
   if(resetShown)state.shown=30;
-  var rows=filteredFlights();
-  $('#flight-count').textContent=state.flightsLoaded
-    ?('يعرض '+fmt(Math.min(state.shown,rows.length))+' من '+fmt(rows.length)+' رحلة مطابقة'+(rows.length!==state.flights.length?' (من أصل '+fmt(state.flights.length)+' مسجلة)':''))
-    :'جارٍ تحميل الرحلات…';
   var box=$('#flight-list');
+  if(!state.flightsLoaded){
+    $('#flight-count').textContent=state.flightsError?'تعذّر تحميل الرحلات.':'جارٍ تحميل الرحلات…';
+    box.innerHTML=state.flightsError?flightsErrorHtml():'<div class="empty">جارٍ تحميل الرحلات…</div>';
+    bindFlightsRetry(box);
+    $('#flight-more').style.display='none';
+    return;
+  }
+  var rows=filteredFlights();
+  $('#flight-count').textContent='يعرض '+fmt(Math.min(state.shown,rows.length))+' من '+fmt(rows.length)+' رحلة مطابقة'+(rows.length!==state.flights.length?' (من أصل '+fmt(state.flights.length)+' مسجلة)':'');
   box.innerHTML=rows.length?rows.slice(0,state.shown).map(function(f){return flightCard(f,false);}).join('')
     :'<div class="empty">لا رحلات مطابقة لهذه الفلاتر. جرّب توسيع التاريخ أو إلغاء فلتر — الفراغ هنا نتيجة بحث، لا ادعاء أن لا رحلات أصلاً.</div>';
   bindFlightCards(box);
   $('#flight-more').style.display=rows.length>state.shown?'block':'none';
-  $('#flight-more').textContent='عرض المزيد ('+fmt(rows.length-state.shown)+' متبقية)';
+  if(rows.length>state.shown)$('#flight-more').textContent='عرض المزيد ('+fmt(rows.length-state.shown)+' متبقية)';
 }
 ['flight-search','flight-airport','flight-nature','flight-direction','flight-start-date','flight-end-date'].forEach(function(id){
   document.getElementById(id).addEventListener('input',function(){renderFlights(true);});
@@ -228,7 +305,10 @@ $('#flight-more').addEventListener('click',function(){state.shown+=30;renderFlig
 
 /* ── المطارات والمسارات ── */
 function loadAirportsView(){
-  getJson('/api/airports').then(function(list){
+  $('#airport-picker').innerHTML='<div class="empty">جارٍ تحميل المطارات…</div>';
+  $('#airports-registry').innerHTML='جارٍ التحميل…';
+  if(!state.geoRoutes)$('#routes-list').innerHTML='<div class="empty">جارٍ تحميل المسارات…</div>';
+  var airportsP=getJson('/api/airports').then(function(list){
     var ORDER=['DAM','ALP','LTK','DEZ','KAC','PMS'];var sy=list.filter(function(a){return AIRPORT_AR[a.airport_id];}).sort(function(a,b){return ORDER.indexOf(a.airport_id)-ORDER.indexOf(b.airport_id);});
     $('#airport-picker').innerHTML=sy.map(function(a){
       return '<button class="apt-btn'+(a.airport_id===state.selectedAirport?' active':'')+'" data-apt="'+escapeHtml(a.airport_id)+'"><b>'+escapeHtml(AIRPORT_AR[a.airport_id])+'</b><span dir="ltr">'+escapeHtml(a.iata_code)+' · '+escapeHtml(a.icao_code)+'</span></button>';
@@ -245,17 +325,41 @@ function loadAirportsView(){
       return '<div class="src-row"><span>'+escapeHtml(a.name_ar||'')+' — '+escapeHtml(a.city_ar||'')+'</span><span dir="ltr">'+escapeHtml(a.iata_code)+' / '+escapeHtml(a.icao_code)+'</span>'
         +(url?'<a href="'+escapeHtml(url)+'" rel="noopener">البوابة</a>':'')+'</div>';
     }).join('');
+  }).catch(function(e){
+    showLoadError($('#airport-picker'),'قائمة المطارات',loadAirportsView);
+    $('#airports-registry').innerHTML='<p class="note">تعذّر تحميل سجل المطارات.</p>';
+    throw e;
   });
-  loadGeo(state.mapNature).then(renderRoutes);
+  var geoP=loadGeo(state.mapNature).then(renderRoutes).catch(function(e){
+    $('#routes-count').textContent='';
+    showLoadError($('#routes-list'),'مسارات المطارات',loadAirportsView);
+    throw e;
+  });
+  return Promise.all([airportsP,geoP]);
 }
 function renderRoutes(){
+  if(!state.geoRoutes){$('#routes-list').innerHTML='<div class="empty">جارٍ تحميل المسارات…</div>';return;}
   drawMap($('#route-map'),state.selectedAirport);
   var apt=state.selectedAirport;
   var routes=(state.geoRoutes.features||[]).filter(function(f){
     return f.properties.from_airport===apt||f.properties.to_airport===apt;
   }).sort(function(a,b){return b.properties.event_count-a.properties.event_count;});
   $('#routes-title').textContent='وجهات '+(AIRPORT_AR[apt]||apt);
-  $('#routes-count').textContent=routes.length?(fmt(routes.length)+' مساراً مسجلاً في النافذة الحالية'):'';
+  var natureLabel=state.mapNature?(NATURE[state.mapNature]||state.mapNature):'';
+  $('#routes-count').innerHTML=(routes.length
+      ?(fmt(routes.length)+' مساراً مسجلاً في النافذة الحالية'+(natureLabel?' — مفلترة بنوع «'+escapeHtml(natureLabel)+'» فقط، لا الإجمالي':''))
+      :(natureLabel?'لا مسارات من نوع «'+escapeHtml(natureLabel)+'» لهذا المطار في النافذة الحالية':''))
+    +(natureLabel?' <button type="button" class="btn-ghost" data-clear-nature>إلغاء فلتر طبيعة السجل</button>':'');
+  var clearBtn=$('#routes-count').querySelector('[data-clear-nature]');
+  if(clearBtn)clearBtn.addEventListener('click',function(){
+    var attempt=function(){return setMapNature('');};
+    attempt().catch(function(){
+      var el=$('#routes-count');
+      el.innerHTML='تعذّر إلغاء فلتر طبيعة السجل — ما يزال مفعّلاً بنوع «'+escapeHtml(natureLabel)+'». <button type="button" class="btn-ghost" data-retry>إعادة المحاولة</button>';
+      var b=el.querySelector('[data-retry]');
+      if(b)b.addEventListener('click',function(){attempt().catch(function(){});});
+    });
+  });
   $('#routes-list').innerHTML=routes.length?routes.map(function(f){
     var p=f.properties,by=p.events_by_record_nature||{};
     var other=p.from_airport===apt?p.to_airport:p.from_airport;
@@ -267,7 +371,7 @@ function renderRoutes(){
       +(by.physical_movement?'<span class="c-obs"><b>'+fmt(by.physical_movement)+'</b>مرصودة</span>':'')
       +(by.marketing_codeshare?'<span class="c-code"><b>'+fmt(by.marketing_codeshare)+'</b>تسويقية</span>':'')
       +'</div><p class="route-dates"><span dir="ltr">'+escapeHtml(p.first_date)+' → '+escapeHtml(p.last_date)+'</span><span>'+fmt(Math.round(p.distance_km))+' كم</span></p></article>';
-  }).join(''):'<div class="empty">لا مسارات مسجلة لهذا المطار في النافذة الحالية — فجوة تغطية معلنة، لا صفر حركة.</div>';
+  }).join(''):'<div class="empty">'+(natureLabel?'لا مسارات من نوع «'+escapeHtml(natureLabel)+'» لهذا المطار — جرّب إلغاء فلتر طبيعة السجل أعلاه؛ الفراغ هنا نتيجة فلتر، لا صفر حركة.':'لا مسارات مسجلة لهذا المطار في النافذة الحالية — فجوة تغطية معلنة، لا صفر حركة.')+'</div>';
 }
 
 /* ── التاريخ والتغطية ── */
@@ -281,57 +385,63 @@ function barChart(el,rows,valueFn,labelFn){
 }
 function loadDaily(){
   var apt=$('#daily-airport').value;
-  getJson('/api/movements/daily?airport_id='+encodeURIComponent(apt)).then(function(d){
+  $('#daily-chart').innerHTML='<div class="empty">جارٍ التحميل…</div>';
+  return getJson('/api/movements/daily?airport_id='+encodeURIComponent(apt)).then(function(d){
     var rows=(d.daily_movements||[]).slice().sort(function(a,b){return String(a.flight_date).localeCompare(String(b.flight_date));});
     barChart($('#daily-chart'),rows,function(r){return r.total_movements||0;},
       function(r){return r.flight_date+': '+r.total_movements+' حركة مسجلة';});
     $('#daily-note').textContent=rows.length
       ?(fmt(rows.length)+' يوماً بسجلات، من '+rows[0].flight_date+' إلى '+rows[rows.length-1].flight_date+'. الأيام الغائبة من الرسم فجوات تغطية، لا أصفار.')
       :'لا أيام مسجلة لهذا المطار بعد.';
-  });
+  }).catch(function(e){$('#daily-note').textContent='';showLoadError($('#daily-chart'),'الحركات اليومية',loadDaily);throw e;});
 }
-$('#daily-airport').addEventListener('change',loadDaily);
+$('#daily-airport').addEventListener('change',function(){loadDaily().catch(function(){});});
 function loadComparison(){
   var apt=$('#comparison-airport').value;
-  getJson('/api/movements/comparison?airport_id='+encodeURIComponent(apt)).then(function(d){
+  $('#comparison-table-body').innerHTML='<tr><td colspan="5">جارٍ التحميل…</td></tr>';
+  return getJson('/api/movements/comparison?airport_id='+encodeURIComponent(apt)).then(function(d){
     var rows=(d.comparison||[]).slice().sort(function(a,b){return String(b.flight_date).localeCompare(String(a.flight_date));});
     $('#comparison-table-body').innerHTML=rows.length?rows.map(function(r){
       return '<tr><td dir="ltr">'+escapeHtml(r.flight_date)+'</td><td>'+fmt(r.unique_event_count)+'</td><td>'+fmt(r.scheduled_service_count)+'</td><td>'+fmt(r.commercial_operational_event_count)+'</td><td>'+fmt(r.codeshare_record_count)+'</td></tr>';
     }).join(''):'<tr><td colspan="5">لا سجلات لهذا المطار في النافذة — فجوة، لا صفر.</td></tr>';
-  });
+  }).catch(function(e){showLoadError($('#comparison-table-body'),'جدول المقارنة',loadComparison,5);throw e;});
 }
-$('#comparison-airport').addEventListener('change',loadComparison);
+$('#comparison-airport').addEventListener('change',function(){loadComparison().catch(function(){});});
 var COVERAGE_AR={regional_aggregate:'تجميع إقليمي',no_verified_dam_data:'لا بيانات دمشق موثقة',dam_scheduled_fids:'جداول دمشق المجدولة',dam_verified_physical_movement:'حركة دمشق مرصودة',live_regional_adsb:'رصد إقليمي حي',unknown:'غير معروف'};
 function loadTimelineMonthByMonth(){
-  getJson('/api/historical-coverage/timeline').then(function(d){
+  $('#timeline-month-tbody').innerHTML='<tr><td colspan="3">جارٍ التحميل…</td></tr>';
+  return getJson('/api/historical-coverage/timeline').then(function(d){
     $('#timeline-note').textContent='نافذة تدقيق 34 شهراً. التجميع الإقليمي لا يُقرأ كحركة دمشق، والشهر بلا بيانات موثقة يبقى معلناً كذلك.';
     $('#timeline-month-tbody').innerHTML=(d.timeline||[]).map(function(r){
       return '<tr><td dir="ltr">'+escapeHtml(r.source_period)+'</td><td>'+escapeHtml(COVERAGE_AR[r.dataset_category]||'حالة موثقة في المنهجية')+'</td><td>'+fmt(r.record_count)+'</td></tr>';
     }).join('');
-  });
+  }).catch(function(e){$('#timeline-note').textContent='';showLoadError($('#timeline-month-tbody'),'خط التغطية الزمني',loadTimelineMonthByMonth,3);throw e;});
 }
 function loadHist2024(dir){
-  getJson('/api/movements/historical-2024'+(dir?'?movement_type='+encodeURIComponent(dir):'')).then(function(d){
+  $('#hist2024-summary').innerHTML='<p class="note">جارٍ التحميل…</p>';
+  return getJson('/api/movements/historical-2024'+(dir?'?movement_type='+encodeURIComponent(dir):'')).then(function(d){
     var rows=d.records||d.data||[];
     $('#hist2024-summary').innerHTML='<p class="note">'+fmt(d.total)+' سجلاً يومياً مجمّعاً، من '+escapeHtml(d.earliest_observed_date)+' إلى '+escapeHtml(d.latest_observed_date)+(dir?' — '+(dir==='arrival'?'وصول فقط':'مغادرة فقط'):'')+'.</p>';
     var byMonth={};
     rows.forEach(function(r){var m=String(r.flight_date).slice(0,7);byMonth[m]=(byMonth[m]||0)+(r.total_recorded_operations||0);});
     var months=Object.keys(byMonth).sort().map(function(m){return{month:m,total:byMonth[m]};});
     barChart($('#hist2024-chart'),months,function(r){return r.total;},function(r){return r.month+': '+r.total+' عملية مجمّعة';});
-  });
+  }).catch(function(e){$('#hist2024-chart').innerHTML='';showLoadError($('#hist2024-summary'),'سجلات 2024',function(){return loadHist2024(dir);});throw e;});
 }
 $$('[data-hist]').forEach(function(b){
   b.addEventListener('click',function(){
     $$('[data-hist]').forEach(function(x){x.classList.remove('active');});
-    b.classList.add('active');loadHist2024(b.dataset.hist);
+    b.classList.add('active');loadHist2024(b.dataset.hist).catch(function(){});
   });
 });
-function loadHistory(){loadDaily();loadComparison();loadTimelineMonthByMonth();loadHist2024('');}
+function loadHistory(){return Promise.all([loadDaily(),loadComparison(),loadTimelineMonthByMonth(),loadHist2024('')]);}
 
 /* ── المنهجية والبيانات ── */
 var FRESH_AR={fresh:'حديث',stale:'قديم',blocked:'محجوب',empty:'فارغ',unknown:'غير معروف'};
 function loadMethod(){
-  getJson('/api/ingestion/health').then(function(d){
+  $('#ingestion-summary').innerHTML='جارٍ التحميل…';
+  $('#quality-summary').innerHTML='جارٍ التحميل…';
+  var healthP=getJson('/api/ingestion/health').then(function(d){
     var asOf=d.data_as_of||{};
     $('#ingestion-summary').innerHTML='<p>الحالة العامة: <b>'+escapeHtml({OPERATIONAL:'يعمل',STALE:'بيانات قديمة',DEGRADED:'متعثر جزئياً'}[d.overall_status]||'انظر التفاصيل')+'</b>'
       +' · أحدث تاريخ رحلة: <span dir="ltr">'+escapeHtml(asOf.latest_flight_date||'—')+'</span>'
@@ -340,56 +450,82 @@ function loadMethod(){
     $('#sources-list').innerHTML=src.length?src.map(function(s){
       return '<div class="src-row"><span>'+escapeHtml(sourceAr(s.source_id))+'</span><span>'+escapeHtml(FRESH_AR[s.computed_freshness]||'')+' · آخر نجاح <span dir="ltr">'+escapeHtml(String(s.last_successful_retrieval).slice(0,10))+'</span></span></div>';
     }).join(''):'<p class="note">لا مصادر ناجحة مسجلة بعد.</p>';
+  }).catch(function(e){
+    showLoadError($('#ingestion-summary'),'حالة الجلب والمصادر',loadMethod);
+    $('#sources-list').innerHTML='<p class="note">تعذّر تحميل قائمة المصادر.</p>';
+    throw e;
   });
-  getJson('/api/quality').then(function(d){
+  var qualityP=getJson('/api/quality').then(function(d){
     $('#quality-summary').innerHTML='<p>اجتازت البيانات <b>'+fmt(d.passed_checks)+' من '+fmt(d.total_checks)+'</b> فحص جودة'
       +(d.failed_checks?' — و<b>'+fmt(d.failed_checks)+'</b> فحص لم يجتز، تفاصيله أدناه.':' — بلا إخفاقات.')+'</p>';
     var CHECK_AR={airport_identifiers_validity:'صحة معرّفات المطارات',no_synthetic_zeros_on_missing_dates:'لا أصفار مصنوعة للأيام الغائبة',no_speculative_passenger_or_cargo_estimates:'لا تقديرات ركاب أو شحن تخمينية'};
     $('#quality-list').innerHTML=(d.checks||[]).map(function(c){
       return '<div class="src-row"><span>'+escapeHtml(CHECK_AR[c.check_name]||'فحص جودة موثّق')+'</span><span>'+(c.passed?'اجتياز':'إخفاق')+'</span></div>';
     }).join('');
+  }).catch(function(e){
+    showLoadError($('#quality-summary'),'فحوص الجودة',loadMethod);
+    $('#quality-list').innerHTML='<p class="note">تعذّر تحميل تفاصيل فحوص الجودة.</p>';
+    throw e;
   });
-  getJson('/api/coverage').then(function(rows){
+  var coverageP=getJson('/api/coverage').then(function(rows){
     $('#method-warnings').innerHTML='<p class="note">لكل مصدر نطاقه وفترته؛ لا تُجمع السلاسل المختلفة في رقم واحد. المصادر الموثقة: '+fmt(rows.length)+'.</p>'
       +rows.slice(0,6).map(function(r){
         return '<div class="src-row"><span>'+escapeHtml(String(r.scope||'').slice(0,60))+'</span><span dir="ltr">'+escapeHtml(r.earliest_observed_date||'')+' ← '+escapeHtml(r.latest_observed_date||'')+'</span></div>';
       }).join('');
-  }).catch(function(){});
+  }).catch(function(e){showLoadError($('#method-warnings'),'نطاقات المصادر',loadMethod);throw e;});
   if(window.STATIC_MODE){
     $('#export-note').textContent='في النسخة الثابتة: روابط التصدير الحية غير متاحة — البيانات المعروضة لقطة يومية كاملة للتصفح والفلترة.';
     $$('.export-list a').forEach(function(a){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title='غير متاح في النسخة الثابتة';});
   }
+  return Promise.all([healthP,qualityP,coverageP]);
+}
+function loadDedup(){
+  if(state.loaded.dedup||state.loading.dedup)return Promise.resolve();
+  state.loading.dedup=true;
+  $('#dedup-summary').innerHTML='جارٍ التحميل…';
+  return getJson('/api/deduplication?limit=100').then(function(d){
+    state.loaded.dedup=true;
+    $('#dedup-summary').innerHTML='<p class="note">سُجّلت '+fmt(d.total_comparisons_logged)+' مقارنة مطابقة بين المصادر. الحالات الغامضة تبقى منفصلة ولا تُدمج قسراً — التكرار المحتمل معلن، لا مخفي.</p>';
+  }).catch(function(e){showLoadError($('#dedup-summary'),'مقارنات مطابقة المصادر',loadDedup);throw e;})
+    .then(function(){state.loading.dedup=false;},function(e){state.loading.dedup=false;throw e;});
 }
 $('#dedup-fold').addEventListener('toggle',function(e){
-  if(!e.target.open||state.loaded.dedup)return;state.loaded.dedup=true;
-  getJson('/api/deduplication?limit=100').then(function(d){
-    $('#dedup-summary').innerHTML='<p class="note">سُجّلت '+fmt(d.total_comparisons_logged)+' مقارنة مطابقة بين المصادر. الحالات الغامضة تبقى منفصلة ولا تُدمج قسراً — التكرار المحتمل معلن، لا مخفي.</p>';
-  });
+  if(e.target.open)loadDedup().catch(function(){});
 });
 function loadFids(dir){
   var url='/api/archived-fids/summary?start_date=2026-07-05&end_date=2026-09-09'+(dir?'&direction='+encodeURIComponent(dir):'');
-  getJson(url).then(function(d){
+  $('#fids-summary').innerHTML='<p class="note">جارٍ التحميل…</p>';
+  return getJson(url).then(function(d){
     var s=d.summary||{};
     $('#fids-summary').innerHTML='<p class="note">جداول شاشات عرض مؤرشفة: '+fmt(s.total_archived_fids_records)+' سجل مجدول معروض على '+fmt(s.calendar_days_covered)+' يوماً'
       +(dir?' ('+(dir==='arrival'?'وصول':'مغادرة')+')':'')+' — معلومات مجدولة مؤرشفة، ليست حركات مرصودة فعلياً.</p>';
-  });
+  }).catch(function(e){showLoadError($('#fids-summary'),'جداول الشاشات المؤرشفة',function(){return loadFids(dir);});throw e;});
 }
 $$('[data-fids]').forEach(function(b){
   b.addEventListener('click',function(){
     $$('[data-fids]').forEach(function(x){x.classList.remove('active');});
-    b.classList.add('active');loadFids(b.dataset.fids);
+    b.classList.add('active');loadFids(b.dataset.fids).catch(function(){});
   });
 });
-$('#archive-fold').addEventListener('toggle',function(e){
-  if(!e.target.open||state.loaded.archive)return;state.loaded.archive=true;
-  getJson('/api/historical-archive/coverage').then(function(d){
+function loadArchive(){
+  if(state.loaded.archive||state.loading.archive)return Promise.resolve();
+  state.loading.archive=true;
+  $('#archive-summary').innerHTML='جارٍ التحميل…';
+  return getJson('/api/historical-archive/coverage').then(function(d){
+    state.loaded.archive=true;
     var cov=d.snapshot_capture_coverage||{};
     $('#archive-summary').innerHTML='<p class="note">لقطات أرشيفية مكتشفة: '+fmt(cov.total_snapshots_discovered)+'، مسجلة: '+fmt(cov.total_snapshots_registered)+'. جداول معروضة تاريخياً، لا تأكيد حركة فعلية.</p>';
-  }).catch(function(){$('#archive-summary').innerHTML='';});
-  loadFids('');
+  }).catch(function(e){showLoadError($('#archive-summary'),'تغطية الأرشيف التاريخي',loadArchive);throw e;})
+    .then(function(){state.loading.archive=false;},function(e){state.loading.archive=false;throw e;});
+}
+$('#archive-fold').addEventListener('toggle',function(e){
+  if(!e.target.open)return;
+  loadArchive().catch(function(){});
+  loadFids('').catch(function(){});
 });
 
 /* ── إقلاع ── */
+renderHeroFlights();
+renderFlights(true);
 loadHome();
-loadAllFlights().then(function(){renderHeroFlights();renderFlights(true);})
-  .catch(function(){$('#flight-count').textContent='تعذّر تحميل الرحلات — حدّث الصفحة.';});
+loadFlights();
