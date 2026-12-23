@@ -25,60 +25,80 @@ def run_daily_refresh():
 
     # 1. Fetch live and rolling flight updates using multi-source adapters
     logging.info("Step 1: Running multi-source ingestion pipeline with retry, hashing, and snapshot preservation...")
+    # Each fetch stage is counted separately: a failure in one must not
+    # stop the other, nor the publish steps below, which still process
+    # whatever the successful sources delivered. The failure count is
+    # reported at the end so the exit code reflects partial failure.
     sources_failed = 0
     try:
         ingest_summary = run_ingestion_pipeline()
-        sources_failed = ingest_summary.get('sources_failed', 0)
-        logging.info(f"Ingestion pipeline: {ingest_summary['sources_succeeded']} succeeded, {sources_failed} failed, {ingest_summary['total_records_fetched']} records fetched.")
-        fetch_all()
-    except Exception as e:
-        logging.error(f"Error fetching live flight data: {e}")
+        failed = ingest_summary.get('sources_failed', 0)
+        sources_failed += failed
+        logging.info(f"Ingestion pipeline: {ingest_summary['sources_succeeded']} succeeded, {failed} failed, {ingest_summary.get('sources_skipped', 0)} skipped, {ingest_summary['total_records_fetched']} records fetched.")
+    except Exception:
+        sources_failed += 1
+        logging.exception("Ingestion pipeline raised; continuing with fetch_all and existing data.")
+
+    try:
+        fetch_summary = fetch_all() or {}
+        failed = fetch_summary.get('sources_failed', 0)
+        sources_failed += failed
+        logging.info(f"fetch_all: {fetch_summary.get('sources_succeeded', 0)} succeeded, {failed} failed, {fetch_summary.get('sources_skipped', 0)} skipped.")
+        for failure in fetch_summary.get('failures', []):
+            logging.error(f"fetch_all source failed: {failure['source']}: {failure['error']}")
+    except Exception:
+        sources_failed += 1
+        logging.exception("fetch_all raised; continuing with existing data.")
+
+    try:
+        # 2. Normalize and deduplicate
+        logging.info("Step 2: Normalizing and deduplicating flight events across all airports...")
+        events, audit_log, audit_summary = load_and_normalize_all_events()
+        logging.info(f"Processed {len(events)} events (merged {audit_summary['merged_verified_count']}, flagged {audit_summary['flagged_ambiguous_count']}, split legs {audit_summary['split_distinct_leg_count']}).")
+
+        # 3. Aggregate daily movements per airport
+        logging.info("Step 3: Updating daily movement aggregates per airport...")
+        all_daily_movements = aggregate_daily_airport_movements(events)
+        dam_daily_movements = aggregate_damascus_daily_movements(events)
+
+        # 4. Load historical baseline
+        logging.info("Step 4: Reconciling with historical gateway baseline (DAM_ALP_LTK)...")
+        hist_records = load_historical_sem_series()
+
+        # 5. Persist to DB and refresh exports
+        logging.info("Step 5: Updating database tables and exporting CSV/JSON...")
+        summary = persist_all_to_database_and_exports(
+            events=events,
+            dam_daily_movements=dam_daily_movements,
+            all_daily_movements=all_daily_movements,
+            hist_records=hist_records,
+            audit_log=audit_log
+        )
+        logging.info(f"Updated: {summary['total_canonical_events']} total flights across airports.")
+
+        # 6. Quality audit
+        logging.info("Step 6: Running quality assurance checks...")
+        quality = run_quality_audit(
+            events=events,
+            dam_daily_movements=dam_daily_movements,
+            hist_records=hist_records,
+            all_daily_movements=all_daily_movements,
+            persist=True
+        )
+        logging.info(f"Quality Audit: {quality['overall_status']} ({quality['passed_checks']}/{quality['total_checks']} checks passed).")
+
+        # 7. Historical Coverage Matrix
+        logging.info("Step 7: Building evidence-backed 2024-2026 historical coverage matrix...")
+        matrix_summary = build_historical_coverage_matrix()
+        logging.info(f"Coverage matrix updated ({matrix_summary['total_matrix_cells']} cells).")
+
+        # 8. Coverage reports
+        logging.info("Step 8: Regenerating comprehensive coverage reports...")
+        build_coverage_reports()
+
+    except Exception:
+        logging.exception("Daily refresh publish steps failed.")
         return False
-
-    # 2. Normalize and deduplicate
-    logging.info("Step 2: Normalizing and deduplicating flight events across all airports...")
-    events, audit_log, audit_summary = load_and_normalize_all_events()
-    logging.info(f"Processed {len(events)} events (merged {audit_summary['merged_verified_count']}, flagged {audit_summary['flagged_ambiguous_count']}, split legs {audit_summary['split_distinct_leg_count']}).")
-
-    # 3. Aggregate daily movements per airport
-    logging.info("Step 3: Updating daily movement aggregates per airport...")
-    all_daily_movements = aggregate_daily_airport_movements(events)
-    dam_daily_movements = aggregate_damascus_daily_movements(events)
-
-    # 4. Load historical baseline
-    logging.info("Step 4: Reconciling with historical gateway baseline (DAM_ALP_LTK)...")
-    hist_records = load_historical_sem_series()
-
-    # 5. Persist to DB and refresh exports
-    logging.info("Step 5: Updating database tables and exporting CSV/JSON...")
-    summary = persist_all_to_database_and_exports(
-        events=events,
-        dam_daily_movements=dam_daily_movements,
-        all_daily_movements=all_daily_movements,
-        hist_records=hist_records,
-        audit_log=audit_log
-    )
-    logging.info(f"Updated: {summary['total_canonical_events']} total flights across airports.")
-
-    # 6. Quality audit
-    logging.info("Step 6: Running quality assurance checks...")
-    quality = run_quality_audit(
-        events=events,
-        dam_daily_movements=dam_daily_movements,
-        hist_records=hist_records,
-        all_daily_movements=all_daily_movements,
-        persist=True
-    )
-    logging.info(f"Quality Audit: {quality['overall_status']} ({quality['passed_checks']}/{quality['total_checks']} checks passed).")
-
-    # 7. Historical Coverage Matrix
-    logging.info("Step 7: Building evidence-backed 2024-2026 historical coverage matrix...")
-    matrix_summary = build_historical_coverage_matrix()
-    logging.info(f"Coverage matrix updated ({matrix_summary['total_matrix_cells']} cells).")
-
-    # 8. Coverage reports
-    logging.info("Step 8: Regenerating comprehensive coverage reports...")
-    build_coverage_reports()
 
     # A partial failure still publishes the successful sources' data,
     # but the run as a whole failed: report it so schedulers and

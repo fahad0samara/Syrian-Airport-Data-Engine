@@ -1,7 +1,6 @@
 import urllib.request
 import json
-import os
-import hashlib
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -12,6 +11,24 @@ sys.path.insert(0, str(root_dir))
 
 from src.config import RAW_DATA_DIR, AVIATIONSTACK_KEY
 from src.adapters.flightradar24 import Flightradar24Adapter
+
+logger = logging.getLogger(__name__)
+
+# Official FIDS portals: (source name, URL, raw filename, timeout seconds)
+OFFICIAL_PORTALS = [
+    ("damairport_official", "https://damairport.gov.sy/api/flights.php",
+     "damairport_official_flights_raw.json", 15),
+    ("alpairport_official", "https://alpairport.gov.sy/api/flights.php",
+     "alpairport_official_flights_raw.json", 15),
+    ("qamishliairport_official", "https://qamishliairport.gov.sy/api/flights.php",
+     "qamishliairport_official_flights_raw.json", 10),
+    ("deirezzorairport_official", "https://deirezzorairport.gov.sy/api/flights.php",
+     "deirezzorairport_official_flights_raw.json", 10),
+]
+
+FR24_AIRPORT_CODES = ["dam", "alp", "ltk", "kac", "dez"]
+AVIATIONSTACK_AIRPORT_CODES = ["DAM", "ALP", "LTK", "KAC", "DEZ"]
+
 
 def save_payload(filename: str, data: any) -> Path:
     raw_dir = RAW_DATA_DIR
@@ -32,95 +49,129 @@ def save_payload(filename: str, data: any) -> Path:
     print(f" -> Saved {filename} ({count} items)")
     return p
 
-def fetch_all():
+
+def _fetch_json(url: str, timeout: int, user_agent: str = "Mozilla/5.0"):
+    req = urllib.request.Request(url, headers={"User-Agent": user_agent})
+    with urllib.request.urlopen(req, timeout=timeout) as res:
+        return json.loads(res.read().decode("utf-8"))
+
+
+def fetch_all() -> dict:
+    """Fetch every raw source, continuing past individual failures.
+
+    Returns a summary dict so callers (daily_refresh, schedulers) can
+    see and count failures instead of them being printed and forgotten:
+
+        {
+            "sources_succeeded": int,
+            "sources_failed": int,
+            "sources_skipped": int,   # e.g. AviationStack without a key
+            "failures": [{"source": str, "error": str}, ...],
+            "warnings": [{"source": str, "error": str}, ...],  # partial data
+        }
+
+    A source unit is one portal, one Flightradar24 airport, or one
+    AviationStack airport/direction query.
+    """
+    summary = {
+        "sources_succeeded": 0,
+        "sources_failed": 0,
+        "sources_skipped": 0,
+        "failures": [],
+        "warnings": [],
+    }
+
+    def record_failure(source: str, error: Exception) -> None:
+        summary["sources_failed"] += 1
+        summary["failures"].append({"source": source, "error": str(error)})
+        print(f"Error fetching {source}: {error}")
+        logger.error("fetch_all: source %s failed: %s", source, error)
+
     print("=" * 60)
     print("FETCHING REAL AVIATION DATA FOR ALL SYRIAN AIRPORTS")
     print("=" * 60)
 
-    # 1. Official Damascus Portal
-    print("\n[1] Fetching official Damascus International Airport flights (damairport.gov.sy)...")
-    try:
-        req = urllib.request.Request("https://damairport.gov.sy/api/flights.php", headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=15) as res:
-            d = json.loads(res.read().decode("utf-8"))
-            save_payload("damairport_official_flights_raw.json", d)
-    except Exception as e:
-        print(f"Error fetching damairport: {e}")
-
-    # 2. Official Aleppo Portal
-    print("\n[2] Fetching official Aleppo International Airport flights (alpairport.gov.sy)...")
-    try:
-        req = urllib.request.Request("https://alpairport.gov.sy/api/flights.php", headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=15) as res:
-            d = json.loads(res.read().decode("utf-8"))
-            save_payload("alpairport_official_flights_raw.json", d)
-    except Exception as e:
-        print(f"Error fetching alpairport: {e}")
-
-    # 3. Official Qamishli Portal
-    print("\n[3] Querying official Qamishli Airport portal (qamishliairport.gov.sy)...")
-    try:
-        req = urllib.request.Request("https://qamishliairport.gov.sy/api/flights.php", headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=10) as res:
-            d = json.loads(res.read().decode("utf-8"))
-            save_payload("qamishliairport_official_flights_raw.json", d)
-    except Exception as e:
-        print(f"Error querying qamishliairport: {e}")
-
-    # 4. Official Deir ez-Zor Portal
-    print("\n[4] Querying official Deir ez-Zor Airport portal (deirezzorairport.gov.sy)...")
-    try:
-        req = urllib.request.Request("https://deirezzorairport.gov.sy/api/flights.php", headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=10) as res:
-            d = json.loads(res.read().decode("utf-8"))
-            save_payload("deirezzorairport_official_flights_raw.json", d)
-    except Exception as e:
-        print(f"Error querying deirezzorairport: {e}")
+    # 1-4. Official airport portals
+    for idx, (source, url, filename, timeout) in enumerate(OFFICIAL_PORTALS, start=1):
+        print(f"\n[{idx}] Fetching {source} ({url})...")
+        try:
+            data = _fetch_json(url, timeout)
+            save_payload(filename, data)
+            summary["sources_succeeded"] += 1
+        except Exception as e:
+            record_failure(source, e)
 
     # 5. Flightradar24 airport schedules for Syrian airports
     print("\n[5] Querying Flightradar24 feeds for Syrian airports...")
-    for code in ["dam", "alp", "ltk", "kac", "dez"]:
+    for code in FR24_AIRPORT_CODES:
+        source = f"flightradar24_{code}"
         arr_all = []
         dep_all = []
-        for p in [-1, 1]:
+        page_errors = []
+        for page in [-1, 1]:
             try:
-                url = f"https://api.flightradar24.com/common/v1/airport.json?code={code}&plugin[]=&plugin-setting[extended][medata]=1&page={p}"
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-                with urllib.request.urlopen(req, timeout=15) as res:
-                    data = json.loads(res.read().decode("utf-8"))
-                    sched = data.get("result", {}).get("response", {}).get("airport", {}).get("pluginData", {}).get("schedule", {})
-                    arr_all.extend(sched.get("arrivals", {}).get("data", []))
-                    dep_all.extend(sched.get("departures", {}).get("data", []))
+                url = f"https://api.flightradar24.com/common/v1/airport.json?code={code}&plugin[]=&plugin-setting[extended][medata]=1&page={page}"
+                data = _fetch_json(
+                    url, 15,
+                    user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+                )
+                sched = data.get("result", {}).get("response", {}).get("airport", {}).get("pluginData", {}).get("schedule", {})
+                arr_all.extend(sched.get("arrivals", {}).get("data", []))
+                dep_all.extend(sched.get("departures", {}).get("data", []))
             except Exception as e:
-                pass
+                page_errors.append(f"page {page}: {e}")
+
         if arr_all or dep_all:
-            fr_adapter = Flightradar24Adapter()
-            arr_merged = fr_adapter.merge_rolling_records(f"flightradar24_{code}_arrivals_raw.json", arr_all)
-            dep_merged = fr_adapter.merge_rolling_records(f"flightradar24_{code}_departures_raw.json", dep_all)
-            save_payload(f"flightradar24_{code}_arrivals_raw.json", arr_merged)
-            save_payload(f"flightradar24_{code}_departures_raw.json", dep_merged)
+            try:
+                fr_adapter = Flightradar24Adapter()
+                arr_merged = fr_adapter.merge_rolling_records(f"flightradar24_{code}_arrivals_raw.json", arr_all)
+                dep_merged = fr_adapter.merge_rolling_records(f"flightradar24_{code}_departures_raw.json", dep_all)
+                save_payload(f"flightradar24_{code}_arrivals_raw.json", arr_merged)
+                save_payload(f"flightradar24_{code}_departures_raw.json", dep_merged)
+                summary["sources_succeeded"] += 1
+                if page_errors:
+                    # Partial data was saved, but one page failed: surface
+                    # it as a warning instead of swallowing it silently.
+                    warning = "; ".join(page_errors)
+                    summary["warnings"].append({"source": source, "error": warning})
+                    logger.warning("fetch_all: %s partial failure: %s", source, warning)
+            except Exception as e:
+                record_failure(source, e)
+        elif page_errors:
+            record_failure(source, RuntimeError("; ".join(page_errors)))
         else:
+            # Reachable but genuinely no flights: not a failure.
+            summary["sources_succeeded"] += 1
             print(f" -> FR24 {code.upper()}: 0 flights reported")
 
     # 6. AviationStack (if key is set)
     if AVIATIONSTACK_KEY:
         print("\n[6] Querying AviationStack API for Syrian airports...")
-        for code in ["DAM", "ALP", "LTK", "KAC", "DEZ"]:
+        for code in AVIATIONSTACK_AIRPORT_CODES:
             for direction, iata_param in [("departures", "dep_iata"), ("arrivals", "arr_iata")]:
+                source = f"aviationstack_{code.lower()}_{direction}"
                 try:
                     url = f"https://api.aviationstack.com/v1/flights?access_key={AVIATIONSTACK_KEY}&{iata_param}={code}&limit=100"
-                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                    with urllib.request.urlopen(req, timeout=15) as res:
-                        as_data = json.loads(res.read().decode("utf-8"))
-                        save_payload(f"aviationstack_{code.lower()}_{direction}_raw.json", as_data)
+                    as_data = _fetch_json(url, 15)
+                    save_payload(f"{source}_raw.json", as_data)
+                    summary["sources_succeeded"] += 1
                 except Exception as e:
-                    print(f"AviationStack {code} {direction} error: {e}")
+                    record_failure(source, e)
     else:
+        summary["sources_skipped"] += 1
         print("\n[6] AVIATIONSTACK_KEY not configured in env. Existing verified snapshots preserved.")
 
     print("\n" + "=" * 60)
-    print("ALL RAW DATA FETCHING COMPLETED")
+    print(
+        "RAW DATA FETCHING COMPLETED: "
+        f"{summary['sources_succeeded']} succeeded, "
+        f"{summary['sources_failed']} failed, "
+        f"{summary['sources_skipped']} skipped"
+    )
     print("=" * 60)
+    return summary
+
 
 if __name__ == "__main__":
-    fetch_all()
+    result = fetch_all()
+    sys.exit(1 if result["sources_failed"] else 0)

@@ -1,3 +1,4 @@
+import logging
 import urllib.request
 import urllib.error
 import json
@@ -10,6 +11,8 @@ from typing import Dict, Any, List, Optional, Tuple
 
 from src.config import RAW_DATA_DIR, DB_PATH
 from src.database import get_connection
+
+logger = logging.getLogger(__name__)
 
 class BaseSourceAdapter:
     """
@@ -147,7 +150,13 @@ class BaseSourceAdapter:
 
                 conn.commit()
         except Exception:
-            pass
+            # The payload file is saved, but the audit log failed: never
+            # swallow that silently, or ingestion_runs quietly diverges
+            # from what was actually fetched.
+            logger.exception(
+                "Failed to record ingestion run for source %s (airport %s)",
+                self.source_id, airport_id,
+            )
 
         return primary_path
 
@@ -185,4 +194,7 @@ class BaseSourceAdapter:
                 """, (self.source_id,))
                 conn.commit()
         except Exception:
-            pass
+            logger.exception(
+                "Failed to record ingestion failure for source %s (airport %s): %s",
+                self.source_id, airport_id, error_message,
+            )
