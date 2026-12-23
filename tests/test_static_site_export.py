@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from export_static_site import export_site, export_urls, static_relpath  # noqa: E402
+from export_static_site import (  # noqa: E402
+    DOWNLOAD_FILES, export_site, export_urls, static_relpath)
 
 
 def test_static_relpath_mirrors_js_mapping():
@@ -47,6 +48,35 @@ def test_export_site_allowlist_and_banner_meta(tmp_path):
     assert "/static/static-mode.js" not in html
     flights = json.loads((out / "api/flights-all.json").read_text())
     assert flights["total_matching"] == len(flights["flights"]) > 1000
+    # Download links must resolve to exported files, never live /api
+    # paths (which 404 on GitHub Pages).
+    for url, rel in DOWNLOAD_FILES.items():
+        assert f'href="{url}"' not in html
+        assert f'href="{rel}" download' in html
+        payload = json.loads((out / rel).read_text())
+        assert payload
+    routes = json.loads((out / "downloads/routes.geojson").read_text())
+    assert routes["type"] == "FeatureCollection" and routes["features"]
+    sidecar = json.loads(
+        (out / "downloads/damascus_flight_events.metadata.json").read_text())
+    assert sidecar["record_count"] > 1000
+    assert sidecar["generation_timestamp"] > "2026-10-11"
+    assert "CC BY 4.0" in sidecar["license"]
+    assert "not an independent" in sidecar["source_provenance"]
+    # Coverage/quality are derived from the DB at export time, so the
+    # exported totals match the exported flight list, not the frozen
+    # October baseline reports.
+    coverage = json.loads((out / "api/coverage.json").read_text())
+    assert sum(r["total_observed_records"] for r in coverage) == \
+        flights["total_matching"]
+    quality = json.loads((out / "api/quality.json").read_text())
+    assert quality["total_checks"] == 9
+    assert quality["passed_checks"] + quality["failed_checks"] == 9
+    assert quality["audit_timestamp"] > "2026-10-11"
+    assert all(r["generated_at"] > "2026-10-11" for r in coverage)
+    # No absolute href/src may survive the export: on a project Pages
+    # site they resolve to the domain root and 404.
+    assert 'href="/' not in html and 'src="/' not in html
 
 
 def test_live_dashboard_static_mode_inert_by_default():

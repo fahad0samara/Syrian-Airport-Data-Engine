@@ -468,14 +468,13 @@ function loadMethod(){
     throw e;
   });
   var coverageP=getJson('/api/coverage').then(function(rows){
-    $('#method-warnings').innerHTML='<p class="note">لكل مصدر نطاقه وفترته؛ لا تُجمع السلاسل المختلفة في رقم واحد. المصادر الموثقة: '+fmt(rows.length)+'.</p>'
+    $('#method-warnings').innerHTML='<p class="note">التغطية مشتقة من قاعدة البيانات التشغيلية لحظة التصدير؛ لكل مطار نطاقه وفترته ولا تُجمع السلاسل المختلفة في رقم واحد. المطارات المرصودة: '+fmt(rows.length)+'.</p>'
       +rows.slice(0,6).map(function(r){
         return '<div class="src-row"><span>'+escapeHtml(String(r.scope||'').slice(0,60))+'</span><span dir="ltr">'+escapeHtml(r.earliest_observed_date||'')+' ← '+escapeHtml(r.latest_observed_date||'')+'</span></div>';
       }).join('');
   }).catch(function(e){showLoadError($('#method-warnings'),'نطاقات المصادر',loadMethod);throw e;});
   if(window.STATIC_MODE){
-    $('#export-note').textContent='في النسخة الثابتة: روابط التصدير الحية غير متاحة — البيانات المعروضة لقطة يومية كاملة للتصفح والفلترة.';
-    $$('.export-list a').forEach(function(a){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.title='غير متاح في النسخة الثابتة';});
+    $('#export-note').textContent='في النسخة الثابتة: ملفات الوصف المرافق والمسارات والمطارات الجغرافية متاحة للتنزيل أعلاه من نفس اللقطة اليومية؛ التصدير عند الطلب بصيغ أخرى غير متاح هنا.';
   }
   return Promise.all([healthP,qualityP,coverageP]);
 }

@@ -82,6 +82,20 @@ def export_urls() -> list[str]:
     return urls
 
 
+# Download links in static/index.html point at live API paths
+# (/api/export/.../sidecar, /api/geo/*.geojson) that do not exist on
+# GitHub Pages -- clicking them 404'd. Export them as real files and
+# rewrite the hrefs to relative paths in the exported HTML.
+DOWNLOAD_FILES = {
+    "/api/export/damascus_flight_events/sidecar":
+        "downloads/damascus_flight_events.metadata.json",
+    "/api/export/historical_2024/sidecar":
+        "downloads/historical_2024.metadata.json",
+    "/api/geo/routes.geojson": "downloads/routes.geojson",
+    "/api/geo/airports.geojson": "downloads/airports.geojson",
+}
+
+
 def _sanitize(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", value)
 
@@ -133,6 +147,16 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
         ensure_ascii=False), encoding="utf-8")
     exported.append(f"/api/flights (all {len(flights)}, client-filtered)")
 
+    for url, rel in DOWNLOAD_FILES.items():
+        resp = client.get(url)
+        if resp.status_code != 200:
+            failed.append({"url": url, "status": resp.status_code})
+            continue
+        dest = out / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(resp.content)
+        exported.append(url)
+
     exported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     data_as_of = exported_at
     if manifest_path and manifest_path.exists():
@@ -158,6 +182,8 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
                         inject + '<script src="static-mode.js"></script>', 1)
     html = html.replace('href="/static/redesign.css"', 'href="redesign.css"')
     html = html.replace('src="/static/redesign.js"', 'src="redesign.js"')
+    for url, rel in DOWNLOAD_FILES.items():
+        html = html.replace(f'href="{url}"', f'href="{rel}" download')
     (out / "index.html").write_text(html, encoding="utf-8")
     shutil.copy(ROOT / "static" / "static-mode.js", out / "static-mode.js")
     for asset in ("redesign.css", "redesign.js"):

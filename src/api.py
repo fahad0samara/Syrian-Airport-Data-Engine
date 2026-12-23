@@ -1210,21 +1210,83 @@ def get_coverage_matrix(
         "matrix": rows
     }
 
+_AIRPORT_AR = {
+    "DAM": "دمشق", "ALP": "حلب", "DEZ": "دير الزور",
+    "LTK": "اللاذقية", "KAC": "القامشلي", "PMS": "تدمر",
+}
+
+
 @app.get("/api/coverage")
 def get_coverage():
-    cov_path = REPORTS_DIR / "coverage_report.json"
-    if cov_path.exists():
-        with open(cov_path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {"message": "Coverage report not found. Run backfill.py to generate."}
+    """Coverage derived from the operational DB at request time.
+
+    The previous implementation served reports/coverage_report.json, a
+    hand-written October baseline that the static-site build restored
+    from master while the flight data came from the accumulating
+    data/daily state -- so coverage stayed frozen at the baseline
+    while events moved on. Deriving from flight_events keeps the two
+    in lockstep in both the live API and the static export.
+    """
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with get_connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT airport_id,
+                   COUNT(*) AS total,
+                   COUNT(DISTINCT flight_date) AS dates_count,
+                   MIN(flight_date) AS earliest,
+                   MAX(flight_date) AS latest,
+                   GROUP_CONCAT(DISTINCT source) AS sources
+            FROM flight_events
+            GROUP BY airport_id
+            ORDER BY total DESC
+            """
+        ).fetchall()
+    return [
+        {
+            "source": row["sources"],
+            "scope": f"{_AIRPORT_AR.get(row['airport_id'], row['airport_id'])}"
+                     f" ({row['airport_id']})",
+            "airport_id": row["airport_id"],
+            "earliest_observed_date": row["earliest"],
+            "latest_observed_date": row["latest"],
+            "observed_dates_count": row["dates_count"],
+            "total_observed_records": row["total"],
+            "records_per_date": round(row["total"] / row["dates_count"], 1)
+            if row["dates_count"] else None,
+            "generated_at": generated_at,
+            "derived_from": "flight_events (operational database)",
+        }
+        for row in rows
+    ]
+
 
 @app.get("/api/quality")
 def get_quality():
-    q_path = REPORTS_DIR / "quality_audit.json"
-    if q_path.exists():
-        with open(q_path, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {"message": "Quality audit report not found. Run backfill.py to generate."}
+    """Quality audit recomputed from the operational DB at request time.
+
+    Serving reports/quality_audit.json froze the published audit at
+    the October baseline (1,830 events) even as the accumulating
+    state grew; recomputing with persist=False reflects exactly the
+    events the site displays, including honest failures.
+    """
+    from src.quality_checker import run_quality_audit
+
+    with get_connection() as conn:
+        events = [dict(r) for r in conn.execute("SELECT * FROM flight_events")]
+        dam_daily = [dict(r) for r in conn.execute(
+            "SELECT * FROM damascus_daily_movements")]
+        all_daily = [dict(r) for r in conn.execute(
+            "SELECT * FROM daily_airport_movements")]
+        hist = [dict(r) for r in conn.execute(
+            "SELECT * FROM historical_daily_movements_2024")]
+    return run_quality_audit(
+        events=events,
+        dam_daily_movements=dam_daily,
+        hist_records=hist,
+        all_daily_movements=all_daily,
+        persist=False,
+    )
 
 @app.get("/api/historical-coverage/timeline")
 def get_historical_coverage_timeline():
@@ -1585,6 +1647,52 @@ def export_dataset(
         )
         return Response(content=header_comment + content, media_type="text/csv", headers=headers)
 
+def _dynamic_export_meta(target_key: str) -> dict:
+    """EXPORT_METADATA with live stamps from the operational DB.
+
+    The static catalog froze generation_timestamp and the observation
+    period at the October baseline and claimed an official-portal
+    provenance that contradicts the GACA-republishes-Flightradar24
+    finding. Stamp generation time, record count, observed period,
+    license, and corrected provenance at request/export time.
+    """
+    meta = dict(EXPORT_METADATA.get(target_key, {}))
+    meta["generation_timestamp"] = datetime.now(timezone.utc).strftime(
+        "%Y-%m-%dT%H:%M:%SZ")
+    meta["license"] = (
+        "Derived data and methodology: CC BY 4.0 with attribution. "
+        "Raw source data remains under its providers' terms "
+        "(Flightradar24, republished by the GACA portal -- not an "
+        "independent official source -- and AviationStack); see "
+        "DATA_LICENSE.md.")
+    queries = {
+        "damascus_flight_events": (
+            "SELECT COUNT(*), MIN(flight_date), MAX(flight_date) "
+            "FROM flight_events WHERE airport_id = 'DAM'"),
+        "all_syrian_flight_events": (
+            "SELECT COUNT(*), MIN(flight_date), MAX(flight_date) "
+            "FROM flight_events"),
+        "historical_daily_movements_2024": (
+            "SELECT COUNT(*), MIN(flight_date), MAX(flight_date) "
+            "FROM historical_daily_movements_2024"),
+    }
+    if target_key in queries:
+        with get_connection() as conn:
+            count, earliest, latest = conn.execute(
+                queries[target_key]).fetchone()
+        meta["record_count"] = count
+        if earliest and latest:
+            meta["source_observation_period"] = f"{earliest} to {latest}"
+    if target_key in ("damascus_flight_events", "all_syrian_flight_events"):
+        meta["source_provenance"] = (
+            "Flightradar24 commercial feed, including records "
+            "republished by the Syrian GACA portal (not an independent "
+            "official source), plus AviationStack; per-record source "
+            "is in the data itself.")
+        meta["provenance"] = meta["source_provenance"]
+    return meta
+
+
 @app.get("/api/export/{dataset}/sidecar")
 def get_export_sidecar(dataset: str):
     dataset = dataset.lower().strip()
@@ -1592,7 +1700,7 @@ def get_export_sidecar(dataset: str):
         raise HTTPException(status_code=404, detail=f"Dataset '{dataset}' not found. Valid: {list(VALID_EXPORT_DATASETS.keys())}")
 
     target_key = VALID_EXPORT_DATASETS[dataset]
-    meta = EXPORT_METADATA.get(target_key, {})
+    meta = _dynamic_export_meta(target_key)
     headers = {
         "Content-Disposition": f'attachment; filename="{target_key}.metadata.json"',
         "X-Dataset-Name": meta.get("dataset_name", target_key),
@@ -1613,7 +1721,7 @@ def get_export_metadata(dataset: str):
         raise HTTPException(status_code=404, detail=f"Dataset '{dataset}' not found. Valid: {list(VALID_EXPORT_DATASETS.keys())}")
 
     target_key = VALID_EXPORT_DATASETS[dataset]
-    meta = EXPORT_METADATA.get(target_key, {})
+    meta = _dynamic_export_meta(target_key)
     return {
         "dataset_key": dataset,
         "canonical_target": target_key,
