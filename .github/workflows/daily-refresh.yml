@@ -42,6 +42,11 @@ on:
     - cron: "17 3 * * *"
     - cron: "17 15 * * *"
   workflow_dispatch:
+    inputs:
+      force_aviationstack:
+        description: "Force an AviationStack capture (burns 4 of the free 100/month)"
+        type: boolean
+        default: false
 
 # Read-only by default; only the push job below gets write.
 permissions:
@@ -62,6 +67,12 @@ jobs:
       contents: read
     env:
       AVIATIONSTACK_KEY: ${{ secrets.AVIATIONSTACK_KEY }}
+      # Morning cron (03:17 UTC) may query AviationStack on quota
+      # capture days; evening cron (15:17 UTC) never does. Manual
+      # dispatch defaults to the morning slot (quota calendar still
+      # applies unless force_aviationstack is ticked).
+      AVIATIONSTACK_CAPTURE_SLOT: ${{ github.event.schedule == '17 15 * * *' && 'evening' || 'morning' }}
+      AVIATIONSTACK_FORCE_CAPTURE: ${{ inputs.force_aviationstack && '1' || '0' }}
       PYTHONUNBUFFERED: "1"
       DAILY_REFRESH_STATUS_FILE: ${{ github.workspace }}/.daily_refresh_status.json
       STATE_DIR: ${{ github.workspace }}/../data-state
