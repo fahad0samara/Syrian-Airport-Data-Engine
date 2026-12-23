@@ -26234,8 +26234,8 @@
             "diverted": null
           },
           "eventTime": {
-            "utc": 1798016239,
-            "local": 1798027039
+            "utc": 1798016249,
+            "local": 1798027049
           }
         }
       },
@@ -26338,10 +26338,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798016239
+          "arrival": 1798016249
         },
         "other": {
-          "eta": 1798016239,
+          "eta": 1798016249,
           "duration": null
         }
       }
@@ -26373,8 +26373,8 @@
             "diverted": null
           },
           "eventTime": {
-            "utc": 1798016442,
-            "local": 1798027242
+            "utc": 1798016455,
+            "local": 1798027255
           }
         }
       },
@@ -26477,10 +26477,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798016442
+          "arrival": 1798016455
         },
         "other": {
-          "eta": 1798016442,
+          "eta": 1798016455,
           "duration": null
         }
       }

@@ -12,6 +12,9 @@ ALP,2026-10-09,10,9,14,2,19,6,8,0,0,2,0,0,19,8,8,,,unified_events_aggregator,der
 ALP,2026-10-10,14,15,18,7,29,6,12,1,0,7,0,0,29,12,11,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 ALP,2026-10-11,11,11,0,22,22,0,0,0,0,22,0,2,20,0,9,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 ALP,2026-10-12,1,0,0,1,1,0,0,0,0,1,0,0,1,0,1,,,unified_events_aggregator,derived_from_flight_events,incomplete,independently_computed_per_airport,2.0
+ALP,2026-12-08,1,0,1,0,1,1,0,0,0,0,0,0,1,0,1,,,unified_events_aggregator,derived_from_flight_events,incomplete,independently_computed_per_airport,2.0
+ALP,2026-12-09,7,8,12,3,15,11,1,0,0,3,0,2,13,0,6,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
+ALP,2026-12-18,8,7,13,2,15,13,0,0,0,2,0,0,15,0,7,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 ALP,2026-12-22,15,14,23,1,29,12,11,4,0,1,0,1,28,11,11,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 ALP,2026-12-23,10,12,10,6,22,5,5,6,0,6,0,2,20,7,8,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 ALP,2026-12-24,8,8,0,16,16,0,0,0,0,16,0,1,15,0,8,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
@@ -47,6 +50,9 @@ DAM,2026-10-28,19,19,0,38,38,0,0,0,0,38,0,0,38,0,10,,,unified_events_aggregator,
 DAM,2026-10-29,19,19,0,38,38,0,0,0,0,38,0,0,38,0,11,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 DAM,2026-10-30,20,19,0,39,39,0,0,0,0,39,0,0,39,0,10,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 DAM,2026-10-31,18,19,0,37,37,0,0,0,0,37,0,0,37,0,10,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
+DAM,2026-12-06,1,0,1,0,1,1,0,0,0,0,0,0,1,0,1,,,unified_events_aggregator,derived_from_flight_events,incomplete,independently_computed_per_airport,2.0
+DAM,2026-12-07,24,23,21,26,47,14,7,0,0,26,0,2,45,0,13,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
+DAM,2026-12-18,29,31,57,3,60,54,3,0,0,3,0,0,60,0,15,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 DAM,2026-12-21,2,1,1,0,3,1,0,2,0,0,0,0,3,1,2,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 DAM,2026-12-22,31,35,55,2,66,27,28,2,0,2,0,1,65,27,19,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0
 DAM,2026-12-23,37,37,25,45,74,11,14,4,0,45,0,2,72,21,19,,,unified_events_aggregator,derived_from_flight_events,observed,independently_computed_per_airport,2.0

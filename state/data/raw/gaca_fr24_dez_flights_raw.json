@@ -45,7 +45,7 @@
       "gate": "",
       "aircraft": "",
       "status": "departed",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "NGN480",
       "codeshares": [],
@@ -59,7 +59,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 34,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "KK481-DEZ-CGN-1798024500",
@@ -105,7 +105,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "NGN481",
       "codeshares": [],
@@ -119,21 +119,21 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     }
   ],
   "source": {
-    "raw_html_sha256": "69a4509c68a39ce9467af77708ef5e22151d2f0d11fce1b43144581857b87327",
+    "raw_html_sha256": "1183f46bd57e866b8335d32e390834631e875e43ca0a3df18d595813c1b56e50",
     "provider": "gaca.gov.sy",
     "url": "https://gaca.gov.sy/ar/airports/dez",
     "airport_id": "DEZ",
     "upstream_source": "fr24",
     "meta": {
-      "as_of": "2026-12-23T08:02:29Z",
+      "as_of": "2026-12-23T08:18:33Z",
       "source": "fr24",
       "freshness_basis": "observed",
       "stale": false,
-      "age_seconds": 94,
+      "age_seconds": 29,
       "mode": "live",
       "local_date": "2026-12-23",
       "timezone": "Asia/Damascus"

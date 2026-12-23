@@ -886,7 +886,7 @@
       },
       "status": {
         "live": true,
-        "text": "Estimated 13:29",
+        "text": "Estimated 13:28",
         "icon": "green",
         "estimated": null,
         "ambiguous": false,
@@ -898,8 +898,8 @@
             "diverted": null
           },
           "eventTime": {
-            "utc": 1798021751,
-            "local": 1798032551
+            "utc": 1798021690,
+            "local": 1798032490
           }
         }
       },
@@ -1002,10 +1002,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798021751
+          "arrival": 1798021690
         },
         "other": {
-          "eta": 1798021751,
+          "eta": 1798021690,
           "duration": null
         }
       }

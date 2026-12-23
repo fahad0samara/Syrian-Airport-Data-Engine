@@ -8774,10 +8774,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798018346
+          "arrival": 1798018369
         },
         "other": {
-          "eta": 1798018346,
+          "eta": 1798018369,
           "duration": null
         }
       }

@@ -45,7 +45,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "THY848",
       "codeshares": [],
@@ -59,7 +59,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 25,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "VF317-SAW-DAM-1797972300",
@@ -105,7 +105,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "TKJ317",
       "codeshares": [],
@@ -119,7 +119,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 13,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RJ439-AMM-DAM-1797981600",
@@ -165,7 +165,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "RJA439",
       "codeshares": [],
@@ -179,7 +179,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 42,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RJ435-AMM-DAM-1797997500",
@@ -225,7 +225,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "RJA435",
       "codeshares": [],
@@ -239,7 +239,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 7,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "6Q744-SHJ-DAM-1797989400",
@@ -285,7 +285,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FYC744",
       "codeshares": [],
@@ -299,7 +299,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 28,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "XY892-DMM-DAM-1797998100",
@@ -345,7 +345,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "KNE892",
       "codeshares": [],
@@ -359,7 +359,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 62,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "FZ1115-DXB-DAM-1797995400",
@@ -405,7 +405,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FDB1115",
       "codeshares": [],
@@ -419,7 +419,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 27,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "QR410-DOH-DAM-1798006200",
@@ -465,7 +465,7 @@
       "gate": "",
       "aircraft": "",
       "status": "departed",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "QTR410",
       "codeshares": [],
@@ -479,7 +479,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 19,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "G9375-SHJ-DAM-1798007100",
@@ -525,7 +525,7 @@
       "gate": "",
       "aircraft": "",
       "status": "departed",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "ABY375",
       "codeshares": [],
@@ -539,7 +539,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 17,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB202-CAI-DAM-1798015500",
@@ -585,7 +585,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR202",
       "codeshares": [],
@@ -599,7 +599,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "F3739-MED-DAM-1798018800",
@@ -645,7 +645,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FAD739",
       "codeshares": [],
@@ -659,7 +659,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "XY377-RUH-DAM-1798022400",
@@ -705,7 +705,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "KNE377",
       "codeshares": [],
@@ -719,7 +719,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 0,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "XY591-JED-DAM-1798020000",
@@ -765,7 +765,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "KNE591",
       "codeshares": [],
@@ -779,7 +779,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "J9177-KWI-DAM-1798020000",
@@ -825,7 +825,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "JZR177",
       "codeshares": [],
@@ -839,7 +839,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB522-DOH-DAM-1798020000",
@@ -885,7 +885,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR522",
       "codeshares": [],
@@ -899,7 +899,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "FZ1983-DXB-DAM-1798017600",
@@ -945,7 +945,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FDB1983",
       "codeshares": [],
@@ -959,7 +959,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "EY561-AUH-DAM-1798020000",
@@ -1005,7 +1005,7 @@
       "gate": "",
       "aircraft": "",
       "status": "delayed",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "ETD561",
       "codeshares": [],
@@ -1019,7 +1019,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 25,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB442-ALP-DAM-1798029000",
@@ -1065,7 +1065,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR442",
       "codeshares": [],
@@ -1079,7 +1079,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB273-VIE-DAM-1798021200",
@@ -1125,7 +1125,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR273",
       "codeshares": [],
@@ -1139,7 +1139,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 7,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB516-DXB-DAM-1798023600",
@@ -1185,7 +1185,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR516",
       "codeshares": [],
@@ -1199,7 +1199,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "6Q702-KWI-DAM-1798029000",
@@ -1245,7 +1245,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FYC702",
       "codeshares": [],
@@ -1259,7 +1259,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "6Q822-MED-DAM-1798030800",
@@ -1305,7 +1305,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FYC822",
       "codeshares": [],
@@ -1319,7 +1319,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "FZ1113-DXB-DAM-1798035000",
@@ -1365,7 +1365,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FDB1113",
       "codeshares": [],
@@ -1379,7 +1379,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB444-IST-DAM-1798042500",
@@ -1425,7 +1425,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR444",
       "codeshares": [],
@@ -1439,7 +1439,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "6Q728-DXB-DAM-1798041600",
@@ -1485,7 +1485,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FYC728",
       "codeshares": [],
@@ -1499,7 +1499,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "6Q522-EBL-DAM-1798048800",
@@ -1545,7 +1545,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FYC522",
       "codeshares": [],
@@ -1559,7 +1559,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB441-DAM-ALP-1797982200",
@@ -1605,7 +1605,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR441",
       "codeshares": [],
@@ -1619,7 +1619,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 8,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "TK849-DAM-IST-1797985200",
@@ -1665,7 +1665,7 @@
       "gate": "2",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "THY849",
       "codeshares": [],
@@ -1679,7 +1679,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 0,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "VF318-DAM-SAW-1797986100",
@@ -1725,7 +1725,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "TKJ318",
       "codeshares": [],
@@ -1739,7 +1739,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 0,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RJ440-DAM-AMM-1797990900",
@@ -1785,7 +1785,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "RJA440",
       "codeshares": [],
@@ -1799,7 +1799,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 0,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RJ436-DAM-AMM-1798004400",
@@ -1845,7 +1845,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "RJA436",
       "codeshares": [],
@@ -1859,7 +1859,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 0,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB201-DAM-CAI-1798004700",
@@ -1905,7 +1905,7 @@
       "gate": "",
       "aircraft": "",
       "status": "arrived",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR201",
       "codeshares": [],
@@ -1919,7 +1919,7 @@
       "arrivalConfirmed": true,
       "delayMinutes": 31,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB521-DAM-DOH-1798006500",
@@ -1965,7 +1965,7 @@
       "gate": "",
       "aircraft": "",
       "status": "departed",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR521",
       "codeshares": [],
@@ -1979,7 +1979,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 18,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "DN542-DAM-OTP-1798007100",
@@ -2025,7 +2025,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "DNA542",
       "codeshares": [],
@@ -2039,7 +2039,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB515-DAM-DXB-1798008300",
@@ -2085,7 +2085,7 @@
       "gate": "",
       "aircraft": "",
       "status": "departed",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR515",
       "codeshares": [],
@@ -2099,7 +2099,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 8,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "FZ1116-DAM-DXB-1798012500",
@@ -2145,7 +2145,7 @@
       "gate": "",
       "aircraft": "",
       "status": "departed",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FDB1116",
       "codeshares": [],
@@ -2153,13 +2153,13 @@
       "estimatedDepartureAt": null,
       "actualDepartureAt": "2026-12-23T08:01:07Z",
       "scheduledArrivalAt": "2026-12-23T10:55:00Z",
-      "estimatedArrivalAt": "2026-12-23T10:40:30Z",
+      "estimatedArrivalAt": "2026-12-23T10:36:39Z",
       "actualArrivalAt": null,
       "departureConfirmed": true,
       "arrivalConfirmed": false,
       "delayMinutes": 6,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "XY893-DAM-DMM-1798012800",
@@ -2205,7 +2205,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "KNE893",
       "codeshares": [],
@@ -2219,7 +2219,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "6Q701-DAM-KWI-1798016400",
@@ -2265,7 +2265,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FYC701",
       "codeshares": [],
@@ -2279,7 +2279,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "6Q821-DAM-MED-1798020000",
@@ -2325,7 +2325,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FYC821",
       "codeshares": [],
@@ -2339,7 +2339,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "QR411-DAM-DOH-1798022700",
@@ -2385,7 +2385,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "QTR411",
       "codeshares": [],
@@ -2399,7 +2399,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "G9376-DAM-SHJ-1798023600",
@@ -2445,7 +2445,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "ABY376",
       "codeshares": [],
@@ -2459,7 +2459,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "6Q727-DAM-DXB-1798025700",
@@ -2505,7 +2505,7 @@
       "gate": "",
       "aircraft": "",
       "status": "delayed",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FYC727",
       "codeshares": [],
@@ -2519,7 +2519,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 25,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "F3740-DAM-MED-1798030500",
@@ -2565,7 +2565,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FAD740",
       "codeshares": [],
@@ -2579,7 +2579,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "XY378-DAM-RUH-1798031100",
@@ -2625,7 +2625,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "KNE378",
       "codeshares": [],
@@ -2639,7 +2639,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB443-DAM-IST-1798031700",
@@ -2685,7 +2685,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR443",
       "codeshares": [],
@@ -2699,7 +2699,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "XY592-DAM-JED-1798032900",
@@ -2745,7 +2745,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "KNE592",
       "codeshares": [],
@@ -2759,7 +2759,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "J9178-DAM-KWI-1798033500",
@@ -2805,7 +2805,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "JZR178",
       "codeshares": [],
@@ -2819,7 +2819,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "FZ1984-DAM-DXB-1798036500",
@@ -2865,7 +2865,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FDB1984",
       "codeshares": [],
@@ -2879,7 +2879,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "EY562-DAM-AUH-1798036500",
@@ -2925,7 +2925,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "ETD562",
       "codeshares": [],
@@ -2939,7 +2939,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "RB272-DAM-AMS-1798036800",
@@ -2985,7 +2985,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "SYR272",
       "codeshares": [],
@@ -2999,7 +2999,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": 10,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "6Q521-DAM-EBL-1798039800",
@@ -3045,7 +3045,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FYC521",
       "codeshares": [],
@@ -3059,7 +3059,7 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     },
     {
       "id": "FZ1114-DAM-DXB-1798052100",
@@ -3105,7 +3105,7 @@
       "gate": "",
       "aircraft": "",
       "status": "scheduled",
-      "createdAt": "2026-12-23T08:03:47Z",
+      "createdAt": "2026-12-23T08:18:51Z",
       "recordOrigin": "fr24",
       "callsign": "FDB1114",
       "codeshares": [],
@@ -3119,21 +3119,21 @@
       "arrivalConfirmed": false,
       "delayMinutes": null,
       "divertedTo": null,
-      "sourceUpdatedAt": "2026-12-23T08:03:47Z"
+      "sourceUpdatedAt": "2026-12-23T08:18:51Z"
     }
   ],
   "source": {
-    "raw_html_sha256": "5b2e3aa8ccbf6831019ada22f2ed8d17842b07b4d006bfa9e4b549cbe97df458",
+    "raw_html_sha256": "3d212e44483d12bfb4e4c77eeffbb964a45955ba62d070c550e37bd068d20e88",
     "provider": "gaca.gov.sy",
     "url": "https://gaca.gov.sy/ar/airports/dam",
     "airport_id": "DAM",
     "upstream_source": "fr24",
     "meta": {
-      "as_of": "2026-12-23T08:02:29Z",
+      "as_of": "2026-12-23T08:18:33Z",
       "source": "fr24",
       "freshness_basis": "observed",
       "stale": false,
-      "age_seconds": 94,
+      "age_seconds": 29,
       "mode": "live",
       "local_date": "2026-12-23",
       "timezone": "Asia/Damascus"

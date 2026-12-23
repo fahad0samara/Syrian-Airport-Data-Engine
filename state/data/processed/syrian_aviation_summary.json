@@ -9,10 +9,10 @@
     "PMS",
     "OMDM"
   ],
-  "total_canonical_events": 2119,
+  "total_canonical_events": 2258,
   "events_per_airport": {
-    "DAM": 1777,
-    "ALP": 328,
+    "DAM": 1885,
+    "ALP": 359,
     "LTK": 0,
     "DEZ": 14,
     "KAC": 0,
@@ -20,8 +20,8 @@
     "OMDM": 0
   },
   "daily_movement_dates_per_airport": {
-    "DAM": 36,
-    "ALP": 16,
+    "DAM": 39,
+    "ALP": 19,
     "LTK": 0,
     "DEZ": 3,
     "KAC": 0,

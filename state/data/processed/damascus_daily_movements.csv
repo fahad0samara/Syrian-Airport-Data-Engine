@@ -31,6 +31,9 @@ flight_date,arrival_count,departure_count,completed_movements,scheduled_movement
 2026-10-29,19,19,0,38,38,0,0,0,0,38,0,0,38,0,11,complete_verified
 2026-10-30,20,19,0,39,39,0,0,0,0,39,0,0,39,0,10,complete_verified
 2026-10-31,18,19,0,37,37,0,0,0,0,37,0,0,37,0,10,complete_verified
+2026-12-06,1,0,1,0,1,1,0,0,0,0,0,0,1,0,1,incomplete
+2026-12-07,24,23,21,26,47,14,7,0,0,26,0,2,45,0,13,complete_verified
+2026-12-18,29,31,57,3,60,54,3,0,0,3,0,0,60,0,15,complete_verified
 2026-12-21,2,1,1,0,3,1,0,2,0,0,0,0,3,1,2,complete_verified
 2026-12-22,31,35,55,2,66,27,28,2,0,2,0,1,65,27,19,complete_verified
 2026-12-23,37,37,25,45,74,11,14,4,0,45,0,2,72,21,19,complete_verified
