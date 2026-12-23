@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from typing import Optional, List
 from datetime import datetime, timezone
@@ -35,11 +36,21 @@ app = FastAPI(
     version="2.0.0"
 )
 
+# CORS: never combine a wildcard origin with credentials. Set
+# ALLOWED_ORIGINS to a comma-separated list of trusted origins in
+# production, e.g. ALLOWED_ORIGINS=https://example.com,https://www.example.com
+_allowed_origins_env = os.environ.get("ALLOWED_ORIGINS", "").strip()
+ALLOWED_ORIGINS = (
+    [origin.strip() for origin in _allowed_origins_env.split(",") if origin.strip()]
+    if _allowed_origins_env
+    else ["http://localhost:8000", "http://127.0.0.1:8000"]
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -1403,7 +1414,7 @@ VALID_EXPORT_DATASETS = {
 @app.get("/api/export/{dataset}")
 def export_dataset(
     dataset: str,
-    format: str = Query("csv", regex="^(csv|json)$"),
+    format: str = Query("csv", pattern="^(csv|json)$"),
     include_metadata: bool = Query(False, description="Embed self-describing metadata envelope or header comments")
 ):
     dataset = dataset.lower().strip()
