@@ -50,8 +50,17 @@ def test_alert_jobs_hold_no_secret_and_no_contents_write():
 
 
 def test_monthly_archive_workflow_shape():
-    assert 'cron: "23 4 1 * *"' in ARCHIVE
+    # Day 1 at 02:23 UTC: before the 03:17 UTC daily refresh, so the
+    # archive holds only the previous month's captures (04:23 raced
+    # the new month's first capture into the previous month's tag).
+    assert 'cron: "23 2 1 * *"' in ARCHIVE
     assert "workflow_dispatch:" in ARCHIVE
+    # Previous-month computation must not use `date -d 'last month'`
+    # (wrong on the 29th-31st) and the current/future month is
+    # rejected so its tag can never be reserved mid-month.
+    assert "date -u -d 'last month'" not in ARCHIVE
+    assert "-1 day" in ARCHIVE
+    assert "current or a future month" in ARCHIVE
     assert "data-$month" in ARCHIVE or 'data-${{ steps.target.outputs.month }}' in ARCHIVE
     assert "gh release create" in ARCHIVE
     assert "sha256sum" in ARCHIVE

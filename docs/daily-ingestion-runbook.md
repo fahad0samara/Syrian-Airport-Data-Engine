@@ -204,12 +204,21 @@
 
 ### ج) أرشفة شهرية إلى GitHub Release + نسخة عند Fahad
 
-- Workflow `monthly-archive.yml`: أول كل شهر 04:23 UTC
-  (07:23 دمشق) + تشغيل يدوي. يسحب `data/daily`، يتحقق من الحالة
-  (`data_state.py verify`: بصمات + سلامة SQLite + قائمة سماح)،
-  يحزم `state/` في `syrian-airport-state-YYYY-MM.tar.gz` مع ملف
-  `.sha256`، وينشر Release بوسم `data-YYYY-MM` للشهر السابق
-  وملاحظات فيها تاريخ الحالة وعدد السجلات.
+- Workflow `monthly-archive.yml`: أول كل شهر 02:23 UTC
+  (05:23 دمشق، قبل الالتقاط اليومي 03:17 UTC حتى لا يدخل أي
+  التقاط من الشهر الجديد) + تشغيل يدوي. يسحب `data/daily`، يتحقق
+  من الحالة (`data_state.py verify`: بصمات + سلامة SQLite/FK +
+  قائمة سماح)، يحزم `state/` في
+  `syrian-airport-state-YYYY-MM.tar.gz` مع ملف `.sha256`، وينشر
+  Release بوسم `data-YYYY-MM` للشهر السابق وملاحظات فيها تاريخ
+  الحالة وعدد السجلات. مدخل `month` اليدوي يقبل شهراً سابقاً فقط
+  (الحالي/المستقبلي مرفوض حتى لا يُحجز وسم قبل اكتمال شهره).
+- **⚠️ انحراف مفعّل قائم (2026-12-23):** النسخة المفعّلة حالياً في
+  `.github/workflows/monthly-archive.yml` ليست هذه النسخة (يوم 2،
+  وسم الشهر الحالي، تحقق manifest فقط). الاستبدال من متصفح Fahad
+  قبل 2027-01-02 ‏06:23 UTC — التفاصيل والنص الجاهز للنسخ في
+  `docs/workflow-parity-and-activation.md`، واختبار
+  `tests/test_workflow_parity.py` يبقى أحمر عمداً حتى الاستبدال.
 - **Idempotent:** إن وُجد الـ Release لا يُمسّ ولا يُستبدل.
   لا دفع لأي فرع، ولا تقليم تلقائي لـ `data/daily` — التقليم
   (§8) يبقى قراراً يدوياً موثقاً من Fahad بعد التأكد من الأرشيف.
@@ -232,6 +241,8 @@
    `.github/workflows/monthly-archive.yml` من
    `docs/workflows/monthly-archive.yml`.
 3. تشغيل يدوي لـ Daily ingestion refresh والتحقق أنه أخضر
-   (ولا Issue تنبيه مفتوح)، ثم تشغيل يدوي لـ Monthly data
-   archive والتحقق من إنشاء Release الشهر السابق بأصليه.
-4. تنزيل نسخة Fahad الأولى والتحقق من بصمتها.
+   (ولا Issue تنبيه مفتوح). **لا** تُشغّل Monthly data archive
+   يدوياً «للتجربة» في منتصف شهر: سينشئ وسم الشهر السابق بمحتوى
+   الشهر الحالي (انظر `docs/workflow-parity-and-activation.md`)؛
+   أول تشغيل حقيقي هو المجدول يوم 1.
+4. بعد أول أرشيف مجدول: تنزيل نسخة Fahad الأولى والتحقق من بصمتها.
