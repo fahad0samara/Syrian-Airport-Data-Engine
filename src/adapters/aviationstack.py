@@ -388,7 +388,8 @@ class AviationStackAdapter(BaseSourceAdapter):
                             airport_id=code_upper,
                             source_url=f"{self.default_url}?{iata_param}={code_upper}",
                             http_status=status_code,
-                            duration_seconds=round(time.time() - start_t, 2)
+                            duration_seconds=round(time.time() - start_t, 2),
+                            direction=direction
                         )
                         items = data.get("data", []) if isinstance(data, dict) else []
                         dir_result["records_fetched"] = len(items)
@@ -403,6 +404,7 @@ class AviationStackAdapter(BaseSourceAdapter):
                     dir_result["error"] or "AviationStack query failed",
                     status_code,
                     round(time.time() - start_t, 2),
+                    direction=direction,
                 )
             directions.append(dir_result)
 

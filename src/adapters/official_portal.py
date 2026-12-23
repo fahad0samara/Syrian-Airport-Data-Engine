@@ -80,7 +80,7 @@ class OfficialAirportAdapter(BaseSourceAdapter):
                         self.record_failure(
                             self.airport_id,
                             "GACA payload meta.stale=true (stale_source)",
-                            status_code, duration)
+                            status_code, duration, direction="combined")
                         return {
                             "status": "EMPTY",
                             "airport_id": self.airport_id,
@@ -98,7 +98,8 @@ class OfficialAirportAdapter(BaseSourceAdapter):
                     airport_id=self.airport_id,
                     source_url=url,
                     http_status=status_code,
-                    duration_seconds=duration
+                    duration_seconds=duration,
+                    direction="combined"
                 )
                 flight_count = len(data.get("flights", [])) if isinstance(data, dict) else len(data)
                 if flight_count == 0:
@@ -117,7 +118,7 @@ class OfficialAirportAdapter(BaseSourceAdapter):
                     "error": None
                 }
             except GacaPortalError as ex:
-                self.record_failure(self.airport_id, str(ex), status_code, duration)
+                self.record_failure(self.airport_id, str(ex), status_code, duration, direction="combined")
                 return {
                     "status": "FAILED",
                     "airport_id": self.airport_id,
@@ -128,7 +129,7 @@ class OfficialAirportAdapter(BaseSourceAdapter):
                     "error_category": ex.error_category
                 }
             except Exception as ex:
-                self.record_failure(self.airport_id, f"JSON parse error: {ex}", status_code, duration)
+                self.record_failure(self.airport_id, f"JSON parse error: {ex}", status_code, duration, direction="combined")
                 return {
                     "status": "FAILED",
                     "airport_id": self.airport_id,
@@ -143,7 +144,7 @@ class OfficialAirportAdapter(BaseSourceAdapter):
             message = error or f"HTTP {status_code}"
             if category == "endpoint_gone":
                 message += " (endpoint gone: portal migrated, /api/flights.php no longer exists)"
-            self.record_failure(self.airport_id, message, status_code, duration)
+            self.record_failure(self.airport_id, message, status_code, duration, direction="combined")
             return {
                 "status": "FAILED",
                 "airport_id": self.airport_id,

@@ -33,6 +33,19 @@ _COLUMN_MIGRATIONS = {
         ("retraction_reason", "TEXT"),
         ("superseded_by", "TEXT"),
     ],
+    # ingestion_runs semantics fix: one row per airport/direction fetch.
+    # direction is 'arrivals'/'departures' for direction-split sources,
+    # 'combined' for a single combined fetch, and NULL only on rows
+    # written before this migration (direction unknown). Likewise
+    # records_fetched_this_run / records_total_after_merge are NULL on
+    # pre-migration rows: their records_fetched may be the cumulative
+    # rolling-file stock (FR24), not this-run flow, and must not be
+    # silently reinterpreted as flow.
+    "ingestion_runs": [
+        ("direction", "TEXT"),
+        ("records_fetched_this_run", "INTEGER"),
+        ("records_total_after_merge", "INTEGER"),
+    ],
 }
 
 def ensure_column_migrations(conn: sqlite3.Connection) -> list:
@@ -322,13 +335,23 @@ def init_db(drop_existing: bool = False):
         );
 
         -- 9. Automated Ingestion Runs Log
+        -- One row per airport/direction fetch. records_fetched is the
+        -- FLOW of this run only (records returned by this fetch, after
+        -- page de-duplication) -- never the cumulative rolling-file
+        -- stock, which lives in records_total_after_merge.
+        -- records_fetched_this_run mirrors the flow explicitly and is
+        -- NULL on pre-migration rows whose records_fetched may be
+        -- stock; direction is NULL only on those legacy rows.
         CREATE TABLE IF NOT EXISTS ingestion_runs (
             run_id TEXT PRIMARY KEY,
             run_timestamp TIMESTAMP NOT NULL,
             source_id TEXT NOT NULL,
             airport_id TEXT,
+            direction TEXT,
             status TEXT NOT NULL,
             records_fetched INTEGER DEFAULT 0,
+            records_fetched_this_run INTEGER,
+            records_total_after_merge INTEGER,
             payload_hash TEXT,
             http_status INTEGER,
             error_message TEXT,
@@ -338,6 +361,7 @@ def init_db(drop_existing: bool = False):
 
         CREATE INDEX IF NOT EXISTS idx_ingest_source ON ingestion_runs(source_id);
         CREATE INDEX IF NOT EXISTS idx_ingest_status ON ingestion_runs(status);
+        CREATE INDEX IF NOT EXISTS idx_ingest_direction ON ingestion_runs(direction);
 
         -- 10. Historical Coverage Matrix (2024 to Present)
         CREATE TABLE IF NOT EXISTS historical_coverage_matrix (
