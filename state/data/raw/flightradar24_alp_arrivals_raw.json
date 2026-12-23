@@ -7539,8 +7539,8 @@
         },
         "callsign": null,
         "codeshare": [
-          "A15632",
-          "X11525"
+          "X11525",
+          "A15632"
         ]
       },
       "status": {
@@ -7803,15 +7803,15 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
-        "icon": null,
+        "text": "Canceled",
+        "icon": "red",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "scheduled",
+            "text": "canceled",
             "type": "arrival",
-            "color": "gray",
+            "color": "red",
             "diverted": null
           },
           "eventTime": {
@@ -7855,7 +7855,7 @@
           "info": {
             "terminal": null,
             "baggage": "E-F",
-            "gate": null
+            "gate": "A11B"
           },
           "name": "Istanbul Airport",
           "position": {
@@ -7898,7 +7898,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": 1798053300,
+          "departure": null,
           "arrival": null
         },
         "other": {
@@ -7973,7 +7973,7 @@
           },
           "info": {
             "terminal": null,
-            "baggage": null,
+            "baggage": "H1",
             "gate": null
           },
           "name": "Istanbul Sabiha Gokcen International Airport",
@@ -8017,7 +8017,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": null,
+          "departure": 1798065600,
           "arrival": null
         },
         "other": {
@@ -8136,7 +8136,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": 1798067400,
+          "departure": 1798068000,
           "arrival": null
         },
         "other": {
@@ -8255,7 +8255,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": null,
+          "departure": 1798080300,
           "arrival": null
         },
         "other": {
@@ -8330,7 +8330,7 @@
           },
           "info": {
             "terminal": null,
-            "baggage": null,
+            "baggage": "D1",
             "gate": null
           },
           "name": "Istanbul Sabiha Gokcen International Airport",
@@ -8374,7 +8374,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": null,
+          "departure": 1798080300,
           "arrival": null
         },
         "other": {
@@ -8493,7 +8493,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": null,
+          "departure": 1798084800,
           "arrival": null
         },
         "other": {
@@ -8571,7 +8571,7 @@
           "info": {
             "terminal": "3",
             "baggage": null,
-            "gate": "B4"
+            "gate": "B2"
           },
           "name": "Dubai International Airport",
           "position": {
@@ -8614,7 +8614,7 @@
           "arrival": null
         },
         "estimated": {
-          "departure": null,
+          "departure": 1798092300,
           "arrival": null
         },
         "other": {
@@ -8727,6 +8727,1128 @@
         "scheduled": {
           "departure": 1798119000,
           "arrival": 1798122600
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "4319afa6",
+        "row": 5902753663,
+        "number": {
+          "default": "XY559",
+          "alternative": null
+        },
+        "callsign": "KNE559",
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Landed 15:36",
+        "icon": "green",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "landed",
+            "type": "arrival",
+            "color": "green",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798029408,
+            "local": 1798040208
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A20N",
+          "text": "Airbus A320-251N"
+        },
+        "registration": "HZ-NS27",
+        "country": {
+          "id": 194,
+          "name": "Saudi Arabia",
+          "alpha2": "SA",
+          "alpha3": "SAU"
+        },
+        "hex": "7105BB",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "flynas",
+        "code": {
+          "iata": "XY",
+          "icao": "KNE"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/674.png"
+      },
+      "airline": {
+        "name": "flynas",
+        "code": {
+          "iata": "XY",
+          "icao": "KNE"
+        },
+        "short": "flynas"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "JED",
+            "icao": "OEJN"
+          },
+          "timezone": {
+            "name": "Asia/Riyadh",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": "1",
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Jeddah King Abdulaziz International Airport",
+          "position": {
+            "latitude": 21.67956,
+            "longitude": 39.156528,
+            "country": {
+              "name": "Saudi Arabia",
+              "code": "SA",
+              "id": 194
+            },
+            "region": {
+              "city": "Jeddah"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798022100,
+          "arrival": 1798029000
+        },
+        "real": {
+          "departure": 1798020509,
+          "arrival": 1798029408
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": 1798029408,
+          "duration": 8880
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "43198dc9",
+        "row": 5902753632,
+        "number": {
+          "default": "XY229",
+          "alternative": null
+        },
+        "callsign": "KNE229",
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Landed 14:10",
+        "icon": "green",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "landed",
+            "type": "arrival",
+            "color": "green",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798024258,
+            "local": 1798035058
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A20N",
+          "text": "Airbus A320-251N"
+        },
+        "registration": "HZ-NS79",
+        "country": {
+          "id": 194,
+          "name": "Saudi Arabia",
+          "alpha2": "SA",
+          "alpha3": "SAU"
+        },
+        "hex": "71156D",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "flynas",
+        "code": {
+          "iata": "XY",
+          "icao": "KNE"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/674.png"
+      },
+      "airline": {
+        "name": "flynas",
+        "code": {
+          "iata": "XY",
+          "icao": "KNE"
+        },
+        "short": "flynas"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "RUH",
+            "icao": "OERK"
+          },
+          "timezone": {
+            "name": "Asia/Riyadh",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": "1",
+            "baggage": "170-",
+            "gate": "132"
+          },
+          "name": "Riyadh King Khalid International Airport",
+          "position": {
+            "latitude": 24.95764,
+            "longitude": 46.698769,
+            "country": {
+              "name": "Saudi Arabia",
+              "code": "SA",
+              "id": 194
+            },
+            "region": {
+              "city": "Riyadh"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798015500,
+          "arrival": 1798025700
+        },
+        "real": {
+          "departure": 1798015869,
+          "arrival": 1798024258
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": 1798024258,
+          "duration": 8400
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "43198d6d",
+        "row": 5902695768,
+        "number": {
+          "default": "RB442",
+          "alternative": null
+        },
+        "callsign": "SYR442",
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Landed 15:48",
+        "icon": "red",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "landed",
+            "type": "arrival",
+            "color": "red",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798030096,
+            "local": 1798040896
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": "Airbus A320-212"
+        },
+        "registration": "YK-AKG",
+        "country": {
+          "id": 217,
+          "name": "Syria",
+          "alpha2": "SY",
+          "alpha3": "SYR"
+        },
+        "hex": "778567",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "SyrianAir",
+        "code": {
+          "iata": "RB",
+          "icao": "SYR"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/119.png"
+      },
+      "airline": {
+        "name": "SyrianAir",
+        "code": {
+          "iata": "RB",
+          "icao": "SYR"
+        },
+        "short": "SyrianAir"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "SVO",
+            "icao": "UUEE"
+          },
+          "timezone": {
+            "name": "Europe/Moscow",
+            "offset": 10800,
+            "abbr": "MSK",
+            "abbrName": "Moscow Standard Time",
+            "isDst": false
+          },
+          "info": {
+            "terminal": "C",
+            "baggage": null,
+            "gate": "143"
+          },
+          "name": "Moscow Sheremetyevo International Airport",
+          "position": {
+            "latitude": 55.972641,
+            "longitude": 37.414581,
+            "country": {
+              "name": "Russia",
+              "code": "RU",
+              "id": 182
+            },
+            "region": {
+              "city": "Moscow"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": "C1",
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798009500,
+          "arrival": 1798025400
+        },
+        "real": {
+          "departure": 1798015633,
+          "arrival": 1798030096
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": 1798030096,
+          "duration": 14460
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5910738685,
+        "number": {
+          "default": "TK6898",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "arrival",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": null,
+      "owner": null,
+      "airline": {
+        "name": "Turkish Airlines",
+        "code": {
+          "iata": "TK",
+          "icao": "THY"
+        },
+        "short": "Turkish Airlines"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "IST",
+            "icao": "LTFM"
+          },
+          "timezone": {
+            "name": "Europe/Istanbul",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": "B12A"
+          },
+          "name": "Istanbul Airport",
+          "position": {
+            "latitude": 41.270149,
+            "longitude": 28.733362,
+            "country": {
+              "name": "Turkey",
+              "code": "TR",
+              "id": 228
+            },
+            "region": {
+              "city": "Istanbul"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798092300,
+          "arrival": 1798099200
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": 1798092300,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5903321451,
+        "number": {
+          "default": "TK844",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "arrival",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B739",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "Turkish Airlines",
+        "code": {
+          "iata": "TK",
+          "icao": "THY"
+        },
+        "short": "Turkish Airlines"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "IST",
+            "icao": "LTFM"
+          },
+          "timezone": {
+            "name": "Europe/Istanbul",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Istanbul Airport",
+          "position": {
+            "latitude": 41.270149,
+            "longitude": 28.733362,
+            "country": {
+              "name": "Turkey",
+              "code": "TR",
+              "id": 228
+            },
+            "region": {
+              "city": "Istanbul"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798139700,
+          "arrival": 1798146600
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": 1798139700,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5903855253,
+        "number": {
+          "default": "VF339",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "arrival",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "AJet",
+        "code": {
+          "iata": "VF",
+          "icao": "TKJ"
+        },
+        "short": "AJet"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "SAW",
+            "icao": "LTFJ"
+          },
+          "timezone": {
+            "name": "Europe/Istanbul",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Istanbul Sabiha Gokcen International Airport",
+          "position": {
+            "latitude": 40.898548,
+            "longitude": 29.30921,
+            "country": {
+              "name": "Turkey",
+              "code": "TR",
+              "id": 228
+            },
+            "region": {
+              "city": "Istanbul"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798151400,
+          "arrival": 1798158300
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5903534602,
+        "number": {
+          "default": "RJ431",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "arrival",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "E195",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "Royal Jordanian",
+        "code": {
+          "iata": "RJ",
+          "icao": "RJA"
+        },
+        "short": "Royal Jordanian"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "AMM",
+            "icao": "OJAI"
+          },
+          "timezone": {
+            "name": "Asia/Amman",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Amman Queen Alia International Airport",
+          "position": {
+            "latitude": 31.722549,
+            "longitude": 35.99321,
+            "country": {
+              "name": "Jordan",
+              "code": "JO",
+              "id": 113
+            },
+            "region": {
+              "city": "Amman"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798153800,
+          "arrival": 1798158600
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5903514035,
+        "number": {
+          "default": "PC770",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "arrival",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "B738",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "Pegasus",
+        "code": {
+          "iata": "PC",
+          "icao": "PGT"
+        },
+        "short": "Pegasus"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "SAW",
+            "icao": "LTFJ"
+          },
+          "timezone": {
+            "name": "Europe/Istanbul",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Istanbul Sabiha Gokcen International Airport",
+          "position": {
+            "latitude": 40.898548,
+            "longitude": 29.30921,
+            "country": {
+              "name": "Turkey",
+              "code": "TR",
+              "id": 228
+            },
+            "region": {
+              "city": "Istanbul"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798166700,
+          "arrival": 1798172700
+        },
+        "real": {
+          "departure": null,
+          "arrival": null
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": null,
+        "row": 5903699126,
+        "number": {
+          "default": "G9351",
+          "alternative": null
+        },
+        "callsign": null,
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Scheduled",
+        "icon": null,
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "scheduled",
+            "type": "arrival",
+            "color": "gray",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": null,
+            "local": null
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": ""
+        },
+        "hex": "",
+        "registration": "",
+        "serialNo": "",
+        "images": null
+      },
+      "owner": null,
+      "airline": {
+        "name": "Air Arabia",
+        "code": {
+          "iata": "G9",
+          "icao": "ABY"
+        },
+        "short": "Air Arabia"
+      },
+      "airport": {
+        "origin": {
+          "code": {
+            "iata": "SHJ",
+            "icao": "OMSJ"
+          },
+          "timezone": {
+            "name": "Asia/Dubai",
+            "offset": 14400,
+            "abbr": "+04",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          },
+          "name": "Sharjah International Airport",
+          "position": {
+            "latitude": 25.328569,
+            "longitude": 55.517151,
+            "country": {
+              "name": "United Arab Emirates",
+              "code": "AE",
+              "id": 234
+            },
+            "region": {
+              "city": "Sharjah"
+            }
+          },
+          "visible": true
+        },
+        "destination": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798171200,
+          "arrival": 1798184100
         },
         "real": {
           "departure": null,

@@ -1,0 +1,1473 @@
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 28,
+    "total": 28
+  },
+  "data": [
+    {
+      "flight_date": "2026-12-24",
+      "flight_status": "cancelled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 0,
+        "scheduled": "2026-12-24T01:50:00+00:00",
+        "estimated": "2026-12-24T01:50:00+00:00",
+        "actual": null,
+        "estimated_runway": "2026-12-24T01:50:00+00:00",
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Istanbul Airport",
+        "timezone": "Europe/Istanbul",
+        "iata": "IST",
+        "icao": "LTFM",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-24T03:50:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Turkish Airlines",
+        "iata": "TK",
+        "icao": "THY"
+      },
+      "flight": {
+        "number": "845",
+        "iata": "TK845",
+        "icao": "THY845",
+        "codeshared": null
+      },
+      "aircraft": null,
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "scheduled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 10,
+        "scheduled": "2026-12-23T17:20:00+00:00",
+        "estimated": "2026-12-23T17:20:00+00:00",
+        "actual": "2026-12-23T17:30:00+00:00",
+        "estimated_runway": null,
+        "actual_runway": "2026-12-23T17:30:00+00:00"
+      },
+      "arrival": {
+        "airport": "King Abdulaziz International",
+        "timezone": "Asia/Riyadh",
+        "iata": "JED",
+        "icao": "OEJN",
+        "terminal": "1",
+        "gate": null,
+        "baggage": "06",
+        "scheduled": "2026-12-23T20:00:00+00:00",
+        "delay": 0,
+        "estimated": null,
+        "actual": "2026-12-23T19:45:00+00:00",
+        "estimated_runway": null,
+        "actual_runway": "2026-12-23T19:45:00+00:00"
+      },
+      "airline": {
+        "name": "flynas",
+        "iata": "XY",
+        "icao": "KNE"
+      },
+      "flight": {
+        "number": "560",
+        "iata": "XY560",
+        "icao": "KNE560",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "HZ-NS27",
+        "iata": "A20N",
+        "icao": "A20N",
+        "icao24": "7105BB"
+      },
+      "live": {
+        "updated": "2026-12-23T16:54:07+00:00",
+        "latitude": 21.6641,
+        "longitude": 39.1695,
+        "altitude": 0,
+        "direction": 70,
+        "speed_horizontal": 29.632,
+        "speed_vertical": 0,
+        "is_ground": true
+      }
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "cancelled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": null,
+        "scheduled": "2026-12-23T16:15:00+00:00",
+        "estimated": "2026-12-23T16:15:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Henri Coanda International",
+        "timezone": "Europe/Bucharest",
+        "iata": "OTP",
+        "icao": "LROP",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-23T17:45:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Dan Air",
+        "iata": "DN",
+        "icao": "DNA"
+      },
+      "flight": {
+        "number": "552",
+        "iata": "DN552",
+        "icao": "DNA552",
+        "codeshared": null
+      },
+      "aircraft": null,
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "cancelled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": null,
+        "scheduled": "2026-12-23T16:15:00+00:00",
+        "estimated": "2026-12-23T16:15:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Henri Coanda International",
+        "timezone": "Europe/Bucharest",
+        "iata": "OTP",
+        "icao": "LROP",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-23T17:45:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "dan air",
+        "iata": "X1",
+        "icao": "X1"
+      },
+      "flight": {
+        "number": "1526",
+        "iata": "X11526",
+        "icao": "X11526",
+        "codeshared": {
+          "airline_name": "dan air",
+          "airline_iata": "dn",
+          "airline_icao": "dna",
+          "flight_number": "552",
+          "flight_iata": "dn552",
+          "flight_icao": "dna552"
+        }
+      },
+      "aircraft": null,
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "cancelled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": null,
+        "scheduled": "2026-12-23T16:15:00+00:00",
+        "estimated": "2026-12-23T16:15:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Henri Coanda International",
+        "timezone": "Europe/Bucharest",
+        "iata": "OTP",
+        "icao": "LROP",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-23T17:45:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "dan air",
+        "iata": "A1",
+        "icao": "A1"
+      },
+      "flight": {
+        "number": "5633",
+        "iata": "A15633",
+        "icao": "A15633",
+        "codeshared": {
+          "airline_name": "dan air",
+          "airline_iata": "dn",
+          "airline_icao": "dna",
+          "flight_number": "552",
+          "flight_iata": "dn552",
+          "flight_icao": "dna552"
+        }
+      },
+      "aircraft": null,
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 33,
+        "scheduled": "2026-12-23T15:35:00+00:00",
+        "estimated": "2026-12-23T15:35:00+00:00",
+        "actual": "2026-12-23T16:08:00+00:00",
+        "estimated_runway": "2026-12-23T16:08:00+00:00",
+        "actual_runway": "2026-12-23T16:08:00+00:00"
+      },
+      "arrival": {
+        "airport": "King Khaled International",
+        "timezone": "Asia/Riyadh",
+        "iata": "RUH",
+        "icao": "OERK",
+        "terminal": "2",
+        "gate": null,
+        "baggage": "A21",
+        "scheduled": "2026-12-23T18:05:00+00:00",
+        "delay": 6,
+        "estimated": "2026-12-23T18:13:00+00:00",
+        "actual": "2026-12-23T18:11:00+00:00",
+        "estimated_runway": "2026-12-23T18:11:00+00:00",
+        "actual_runway": "2026-12-23T18:11:00+00:00"
+      },
+      "airline": {
+        "name": "flynas",
+        "iata": "XY",
+        "icao": "KNE"
+      },
+      "flight": {
+        "number": "230",
+        "iata": "XY230",
+        "icao": "KNE230",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "HZ-NS79",
+        "iata": "A20N",
+        "icao": "A20N",
+        "icao24": "71156D"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "scheduled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 89,
+        "scheduled": "2026-12-23T15:30:00+00:00",
+        "estimated": "2026-12-23T15:30:00+00:00",
+        "actual": "2026-12-23T16:59:00+00:00",
+        "estimated_runway": "2026-12-23T16:59:00+00:00",
+        "actual_runway": "2026-12-23T16:59:00+00:00"
+      },
+      "arrival": {
+        "airport": "Damascus International Airport",
+        "timezone": "Asia/Damascus",
+        "iata": "DAM",
+        "icao": "OSDI",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-23T16:30:00+00:00",
+        "delay": 66,
+        "estimated": "2026-12-23T17:36:00+00:00",
+        "actual": null,
+        "estimated_runway": "2026-12-23T17:36:00+00:00",
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Syrian Air",
+        "iata": "RB",
+        "icao": "SYR"
+      },
+      "flight": {
+        "number": "442",
+        "iata": "RB442",
+        "icao": "SYR442",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "YK-AKG",
+        "iata": "A320",
+        "icao": "A320",
+        "icao24": "778567"
+      },
+      "live": {
+        "updated": "2026-12-23T14:31:00+00:00",
+        "latitude": 34.0912,
+        "longitude": 36.5579,
+        "altitude": 5509.26,
+        "direction": 181,
+        "speed_horizontal": 757.468,
+        "speed_vertical": 0,
+        "is_ground": false
+      }
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 1,
+        "scheduled": "2026-12-23T11:00:00+00:00",
+        "estimated": "2026-12-23T11:00:00+00:00",
+        "actual": "2026-12-23T11:01:00+00:00",
+        "estimated_runway": "2026-12-23T11:01:00+00:00",
+        "actual_runway": "2026-12-23T11:01:00+00:00"
+      },
+      "arrival": {
+        "airport": "Sabiha Gokcen",
+        "timezone": "Europe/Istanbul",
+        "iata": "SAW",
+        "icao": "LTFJ",
+        "terminal": null,
+        "gate": null,
+        "baggage": "2",
+        "scheduled": "2026-12-23T13:10:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-23T12:35:00+00:00",
+        "actual": "2026-12-23T12:31:00+00:00",
+        "estimated_runway": "2026-12-23T12:31:00+00:00",
+        "actual_runway": "2026-12-23T12:31:00+00:00"
+      },
+      "airline": {
+        "name": "AJet",
+        "iata": "VF",
+        "icao": "TKJ"
+      },
+      "flight": {
+        "number": "6654",
+        "iata": "VF6654",
+        "icao": "TKJ6654",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "TC-JGU",
+        "iata": "B738",
+        "icao": "B738",
+        "icao24": "4BA8F5"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 0,
+        "scheduled": "2026-12-23T08:25:00+00:00",
+        "estimated": "2026-12-23T08:25:00+00:00",
+        "actual": "2026-12-23T08:21:00+00:00",
+        "estimated_runway": "2026-12-23T08:21:00+00:00",
+        "actual_runway": "2026-12-23T08:21:00+00:00"
+      },
+      "arrival": {
+        "airport": "Sabiha Gokcen",
+        "timezone": "Europe/Istanbul",
+        "iata": "SAW",
+        "icao": "LTFJ",
+        "terminal": null,
+        "gate": null,
+        "baggage": "4",
+        "scheduled": "2026-12-23T10:10:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-23T09:47:00+00:00",
+        "actual": "2026-12-23T09:46:00+00:00",
+        "estimated_runway": "2026-12-23T09:46:00+00:00",
+        "actual_runway": "2026-12-23T09:46:00+00:00"
+      },
+      "airline": {
+        "name": "Pegasus",
+        "iata": "PC",
+        "icao": "PGT"
+      },
+      "flight": {
+        "number": "771",
+        "iata": "PC771",
+        "icao": "PGT771",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "TC-CPK",
+        "iata": "B738",
+        "icao": "B738",
+        "icao24": "4B8E0B"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "cancelled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": null,
+        "scheduled": "2026-12-23T08:25:00+00:00",
+        "estimated": "2026-12-23T08:25:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Cairo International Airport",
+        "timezone": "Africa/Cairo",
+        "iata": "CAI",
+        "icao": "HECA",
+        "terminal": "3",
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-23T09:15:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Egyptair",
+        "iata": "MS",
+        "icao": "MSR"
+      },
+      "flight": {
+        "number": "607",
+        "iata": "MS607",
+        "icao": "MSR607",
+        "codeshared": null
+      },
+      "aircraft": null,
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "scheduled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 3,
+        "scheduled": "2026-12-23T04:30:00+00:00",
+        "estimated": "2026-12-23T04:30:00+00:00",
+        "actual": "2026-12-23T04:33:00+00:00",
+        "estimated_runway": "2026-12-23T04:33:00+00:00",
+        "actual_runway": "2026-12-23T04:33:00+00:00"
+      },
+      "arrival": {
+        "airport": "Sheremetyevo International",
+        "timezone": "Europe/Moscow",
+        "iata": "SVO",
+        "icao": "UUEE",
+        "terminal": "C",
+        "gate": null,
+        "baggage": "3",
+        "scheduled": "2026-12-23T09:00:00+00:00",
+        "delay": 18,
+        "estimated": "2026-12-23T09:18:00+00:00",
+        "actual": null,
+        "estimated_runway": "2026-12-23T09:18:00+00:00",
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Syrian Air",
+        "iata": "RB",
+        "icao": "SYR"
+      },
+      "flight": {
+        "number": "441",
+        "iata": "RB441",
+        "icao": "SYR441",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "YK-AKG",
+        "iata": "A320",
+        "icao": "A320",
+        "icao24": "778567"
+      },
+      "live": {
+        "updated": "2026-12-23T06:13:19+00:00",
+        "latitude": 56.4392,
+        "longitude": 37.7264,
+        "altitude": 2682.24,
+        "direction": 198,
+        "speed_horizontal": 425.96,
+        "speed_vertical": 0,
+        "is_ground": false
+      }
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "cancelled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": null,
+        "scheduled": "2026-12-23T05:25:00+00:00",
+        "estimated": "2026-12-23T05:25:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Sabiha Gokcen",
+        "timezone": "Europe/Istanbul",
+        "iata": "SAW",
+        "icao": "LTFJ",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-23T07:35:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "AJet",
+        "iata": "VF",
+        "icao": "TKJ"
+      },
+      "flight": {
+        "number": "340",
+        "iata": "VF340",
+        "icao": "TKJ340",
+        "codeshared": null
+      },
+      "aircraft": null,
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 0,
+        "scheduled": "2026-12-23T05:40:00+00:00",
+        "estimated": "2026-12-23T05:40:00+00:00",
+        "actual": "2026-12-23T05:25:00+00:00",
+        "estimated_runway": "2026-12-23T05:25:00+00:00",
+        "actual_runway": "2026-12-23T05:25:00+00:00"
+      },
+      "arrival": {
+        "airport": "Queen Alia International",
+        "timezone": "Asia/Amman",
+        "iata": "AMM",
+        "icao": "OJAI",
+        "terminal": null,
+        "gate": "124",
+        "baggage": null,
+        "scheduled": "2026-12-23T07:00:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-23T06:17:00+00:00",
+        "actual": "2026-12-23T06:19:00+00:00",
+        "estimated_runway": "2026-12-23T06:19:00+00:00",
+        "actual_runway": "2026-12-23T06:19:00+00:00"
+      },
+      "airline": {
+        "name": "Royal Jordanian",
+        "iata": "RJ",
+        "icao": "RJA"
+      },
+      "flight": {
+        "number": "432",
+        "iata": "RJ432",
+        "icao": "RJA432",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "JY-RAI",
+        "iata": "A20N",
+        "icao": "A20N",
+        "icao24": "744829"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-23",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 28,
+        "scheduled": "2026-12-23T00:15:00+00:00",
+        "estimated": "2026-12-23T00:15:00+00:00",
+        "actual": "2026-12-23T00:43:00+00:00",
+        "estimated_runway": "2026-12-23T00:43:00+00:00",
+        "actual_runway": "2026-12-23T00:43:00+00:00"
+      },
+      "arrival": {
+        "airport": "Sharjah",
+        "timezone": "Asia/Dubai",
+        "iata": "SHJ",
+        "icao": "OMSJ",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-23T04:30:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-23T04:25:00+00:00",
+        "actual": "2026-12-23T04:26:00+00:00",
+        "estimated_runway": "2026-12-23T04:26:00+00:00",
+        "actual_runway": "2026-12-23T04:26:00+00:00"
+      },
+      "airline": {
+        "name": "Fly Cham",
+        "iata": null,
+        "icao": "FYC"
+      },
+      "flight": {
+        "number": "761",
+        "iata": null,
+        "icao": "FYC761",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "YK-BAC",
+        "iata": "A320",
+        "icao": "A320",
+        "icao24": "778823"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "active",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 23,
+        "scheduled": "2026-12-22T23:10:00+00:00",
+        "estimated": "2026-12-22T23:10:00+00:00",
+        "actual": "2026-12-22T23:33:00+00:00",
+        "estimated_runway": "2026-12-22T23:33:00+00:00",
+        "actual_runway": "2026-12-22T23:33:00+00:00"
+      },
+      "arrival": {
+        "airport": "Erbil International (irbil Northwest)",
+        "timezone": "Asia/Baghdad",
+        "iata": "EBL",
+        "icao": "ORER",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-23T00:50:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-23T00:28:00+00:00",
+        "actual": null,
+        "estimated_runway": "2026-12-23T00:28:00+00:00",
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Seaborne",
+        "iata": "BB",
+        "icao": "SBS"
+      },
+      "flight": {
+        "number": "770",
+        "iata": "BB770",
+        "icao": "SBS770",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "YI-EBL",
+        "iata": "A320",
+        "icao": "A320",
+        "icao24": "72944C"
+      },
+      "live": {
+        "updated": "2026-12-22T21:25:57+00:00",
+        "latitude": 36.426,
+        "longitude": 41.0308,
+        "altitude": 10980.4,
+        "direction": 93,
+        "speed_horizontal": 148.16,
+        "speed_vertical": 0,
+        "is_ground": false
+      }
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 38,
+        "scheduled": "2026-12-22T18:30:00+00:00",
+        "estimated": "2026-12-22T18:30:00+00:00",
+        "actual": "2026-12-22T19:08:00+00:00",
+        "estimated_runway": "2026-12-22T19:08:00+00:00",
+        "actual_runway": "2026-12-22T19:08:00+00:00"
+      },
+      "arrival": {
+        "airport": "Zvartnots International",
+        "timezone": "Asia/Yerevan",
+        "iata": "EVN",
+        "icao": "UDYZ",
+        "terminal": null,
+        "gate": null,
+        "baggage": "1",
+        "scheduled": "2026-12-22T21:00:00+00:00",
+        "delay": 16,
+        "estimated": "2026-12-22T21:15:00+00:00",
+        "actual": "2026-12-22T21:16:00+00:00",
+        "estimated_runway": "2026-12-22T21:16:00+00:00",
+        "actual_runway": "2026-12-22T21:16:00+00:00"
+      },
+      "airline": {
+        "name": "Fly Cham",
+        "iata": null,
+        "icao": "FYC"
+      },
+      "flight": {
+        "number": "455",
+        "iata": null,
+        "icao": "FYC455",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "YK-BAC",
+        "iata": "A320",
+        "icao": "A320",
+        "icao24": "778823"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 16,
+        "scheduled": "2026-12-22T13:55:00+00:00",
+        "estimated": "2026-12-22T13:55:00+00:00",
+        "actual": "2026-12-22T14:11:00+00:00",
+        "estimated_runway": "2026-12-22T14:11:00+00:00",
+        "actual_runway": "2026-12-22T14:11:00+00:00"
+      },
+      "arrival": {
+        "airport": "Dubai",
+        "timezone": "Asia/Dubai",
+        "iata": "DXB",
+        "icao": "OMDB",
+        "terminal": "3",
+        "gate": null,
+        "baggage": "7",
+        "scheduled": "2026-12-22T18:00:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-22T18:01:00+00:00",
+        "actual": "2026-12-22T18:00:00+00:00",
+        "estimated_runway": "2026-12-22T18:00:00+00:00",
+        "actual_runway": "2026-12-22T18:00:00+00:00"
+      },
+      "airline": {
+        "name": "Emirates",
+        "iata": "EK",
+        "icao": "UAE"
+      },
+      "flight": {
+        "number": "2321",
+        "iata": "EK2321",
+        "icao": "UAE2321",
+        "codeshared": {
+          "airline_name": "flydubai",
+          "airline_iata": "fz",
+          "airline_icao": "fdb",
+          "flight_number": "1548",
+          "flight_iata": "fz1548",
+          "flight_icao": "fdb1548"
+        }
+      },
+      "aircraft": {
+        "registration": null,
+        "iata": null,
+        "icao": null,
+        "icao24": "8965D5"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "scheduled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 62,
+        "scheduled": "2026-12-22T13:45:00+00:00",
+        "estimated": "2026-12-22T13:45:00+00:00",
+        "actual": "2026-12-22T14:47:00+00:00",
+        "estimated_runway": "2026-12-22T14:47:00+00:00",
+        "actual_runway": "2026-12-22T14:47:00+00:00"
+      },
+      "arrival": {
+        "airport": "Cologne/bonn",
+        "timezone": "Europe/Berlin",
+        "iata": "CGN",
+        "icao": "EDDK",
+        "terminal": "2",
+        "gate": "2",
+        "baggage": "D",
+        "scheduled": "2026-12-22T16:00:00+00:00",
+        "delay": 51,
+        "estimated": "2026-12-22T16:51:00+00:00",
+        "actual": null,
+        "estimated_runway": "2026-12-22T16:51:00+00:00",
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "LEAV Aviation",
+        "iata": "KK",
+        "icao": "NGN"
+      },
+      "flight": {
+        "number": "473",
+        "iata": "KK473",
+        "icao": "NGN473",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "D-ANDI",
+        "iata": "A320",
+        "icao": "A320",
+        "icao24": "3C7889"
+      },
+      "live": {
+        "updated": "2026-12-22T16:00:02+00:00",
+        "latitude": 50.8823,
+        "longitude": 7.1225,
+        "altitude": 0,
+        "direction": 36,
+        "speed_horizontal": 0,
+        "speed_vertical": 0,
+        "is_ground": true
+      }
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 16,
+        "scheduled": "2026-12-22T13:55:00+00:00",
+        "estimated": "2026-12-22T13:55:00+00:00",
+        "actual": "2026-12-22T14:11:00+00:00",
+        "estimated_runway": "2026-12-22T14:11:00+00:00",
+        "actual_runway": "2026-12-22T14:11:00+00:00"
+      },
+      "arrival": {
+        "airport": "Dubai",
+        "timezone": "Asia/Dubai",
+        "iata": "DXB",
+        "icao": "OMDB",
+        "terminal": "3",
+        "gate": null,
+        "baggage": "7",
+        "scheduled": "2026-12-22T18:00:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-22T18:01:00+00:00",
+        "actual": "2026-12-22T18:00:00+00:00",
+        "estimated_runway": "2026-12-22T18:00:00+00:00",
+        "actual_runway": "2026-12-22T18:00:00+00:00"
+      },
+      "airline": {
+        "name": "flydubai",
+        "iata": "FZ",
+        "icao": "FDB"
+      },
+      "flight": {
+        "number": "1548",
+        "iata": "FZ1548",
+        "icao": "FDB1548",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "A6-FKJ",
+        "iata": "B38M",
+        "icao": "B38M",
+        "icao24": "8965D5"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 4,
+        "scheduled": "2026-12-22T15:30:00+00:00",
+        "estimated": "2026-12-22T15:30:00+00:00",
+        "actual": "2026-12-22T15:34:00+00:00",
+        "estimated_runway": "2026-12-22T15:34:00+00:00",
+        "actual_runway": "2026-12-22T15:34:00+00:00"
+      },
+      "arrival": {
+        "airport": "Damascus International Airport",
+        "timezone": "Asia/Damascus",
+        "iata": "DAM",
+        "icao": "OSDI",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-22T16:30:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-22T16:14:00+00:00",
+        "actual": "2026-12-22T16:19:00+00:00",
+        "estimated_runway": "2026-12-22T16:19:00+00:00",
+        "actual_runway": "2026-12-22T16:19:00+00:00"
+      },
+      "airline": {
+        "name": "Syrian Air",
+        "iata": "RB",
+        "icao": "SYR"
+      },
+      "flight": {
+        "number": "206",
+        "iata": "RB206",
+        "icao": "SYR206",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "YK-SYR",
+        "iata": "B735",
+        "icao": "B735",
+        "icao24": "77CF32"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 25,
+        "scheduled": "2026-12-22T11:35:00+00:00",
+        "estimated": "2026-12-22T11:35:00+00:00",
+        "actual": "2026-12-22T12:00:00+00:00",
+        "estimated_runway": "2026-12-22T12:00:00+00:00",
+        "actual_runway": "2026-12-22T12:00:00+00:00"
+      },
+      "arrival": {
+        "airport": "Sharjah",
+        "timezone": "Asia/Dubai",
+        "iata": "SHJ",
+        "icao": "OMSJ",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-22T15:30:00+00:00",
+        "delay": 15,
+        "estimated": "2026-12-22T15:45:00+00:00",
+        "actual": "2026-12-22T15:45:00+00:00",
+        "estimated_runway": "2026-12-22T15:45:00+00:00",
+        "actual_runway": "2026-12-22T15:45:00+00:00"
+      },
+      "airline": {
+        "name": "Air Arabia",
+        "iata": "G9",
+        "icao": "ABY"
+      },
+      "flight": {
+        "number": "352",
+        "iata": "G9352",
+        "icao": "ABY352",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "A6-AOH",
+        "iata": "A320",
+        "icao": "A320",
+        "icao24": "896413"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": "4",
+        "delay": 0,
+        "scheduled": "2026-12-22T13:05:00+00:00",
+        "estimated": "2026-12-22T13:05:00+00:00",
+        "actual": "2026-12-22T13:05:00+00:00",
+        "estimated_runway": "2026-12-22T13:05:00+00:00",
+        "actual_runway": "2026-12-22T13:05:00+00:00"
+      },
+      "arrival": {
+        "airport": "Istanbul Airport",
+        "timezone": "Europe/Istanbul",
+        "iata": "IST",
+        "icao": "LTFM",
+        "terminal": null,
+        "gate": null,
+        "baggage": "23A",
+        "scheduled": "2026-12-22T15:05:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-22T14:41:00+00:00",
+        "actual": "2026-12-22T14:41:00+00:00",
+        "estimated_runway": "2026-12-22T14:41:00+00:00",
+        "actual_runway": "2026-12-22T14:41:00+00:00"
+      },
+      "airline": {
+        "name": "Turkish Airlines",
+        "iata": "TK",
+        "icao": "THY"
+      },
+      "flight": {
+        "number": "6891",
+        "iata": "TK6891",
+        "icao": "THY6891",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "TC-JYF",
+        "iata": "B739",
+        "icao": "B739",
+        "icao24": "4BAB26"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 11,
+        "scheduled": "2026-12-22T11:00:00+00:00",
+        "estimated": "2026-12-22T11:00:00+00:00",
+        "actual": "2026-12-22T11:11:00+00:00",
+        "estimated_runway": "2026-12-22T11:11:00+00:00",
+        "actual_runway": "2026-12-22T11:11:00+00:00"
+      },
+      "arrival": {
+        "airport": "Sabiha Gokcen",
+        "timezone": "Europe/Istanbul",
+        "iata": "SAW",
+        "icao": "LTFJ",
+        "terminal": null,
+        "gate": null,
+        "baggage": "2",
+        "scheduled": "2026-12-22T13:10:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-22T12:35:00+00:00",
+        "actual": "2026-12-22T12:34:00+00:00",
+        "estimated_runway": "2026-12-22T12:34:00+00:00",
+        "actual_runway": "2026-12-22T12:34:00+00:00"
+      },
+      "airline": {
+        "name": "AJet",
+        "iata": "VF",
+        "icao": "TKJ"
+      },
+      "flight": {
+        "number": "6651",
+        "iata": "VF6651",
+        "icao": "TKJ6651",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "TC-JHA",
+        "iata": "B738",
+        "icao": "B738",
+        "icao24": "4BA901"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "scheduled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 15,
+        "scheduled": "2026-12-22T11:30:00+00:00",
+        "estimated": "2026-12-22T11:30:00+00:00",
+        "actual": null,
+        "estimated_runway": "2026-12-22T11:45:00+00:00",
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Sabiha Gokcen",
+        "timezone": "Europe/Istanbul",
+        "iata": "SAW",
+        "icao": "LTFJ",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-22T13:20:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Pegasus",
+        "iata": "PC",
+        "icao": "PGT"
+      },
+      "flight": {
+        "number": "771",
+        "iata": "PC771",
+        "icao": "PGT771",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "TC-AZP",
+        "iata": "B738",
+        "icao": "B738",
+        "icao24": "4B8750"
+      },
+      "live": {
+        "updated": "2026-12-22T10:28:37+00:00",
+        "latitude": 40.7557,
+        "longitude": 30.0334,
+        "altitude": 3017.52,
+        "direction": 15.81,
+        "speed_horizontal": 652.5,
+        "speed_vertical": -12.888,
+        "is_ground": false
+      }
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 0,
+        "scheduled": "2026-12-22T08:25:00+00:00",
+        "estimated": "2026-12-22T08:25:00+00:00",
+        "actual": "2026-12-22T08:23:00+00:00",
+        "estimated_runway": "2026-12-22T08:23:00+00:00",
+        "actual_runway": "2026-12-22T08:23:00+00:00"
+      },
+      "arrival": {
+        "airport": "Cairo International Airport",
+        "timezone": "Africa/Cairo",
+        "iata": "CAI",
+        "icao": "HECA",
+        "terminal": "3",
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-22T09:15:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-22T08:54:00+00:00",
+        "actual": "2026-12-22T08:53:00+00:00",
+        "estimated_runway": "2026-12-22T08:53:00+00:00",
+        "actual_runway": "2026-12-22T08:53:00+00:00"
+      },
+      "airline": {
+        "name": "Egyptair",
+        "iata": "MS",
+        "icao": "MSR"
+      },
+      "flight": {
+        "number": "607",
+        "iata": "MS607",
+        "icao": "MSR607",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "SU-GDE",
+        "iata": "B738",
+        "icao": "B738",
+        "icao24": "01010D"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "cancelled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": null,
+        "scheduled": "2026-12-22T05:25:00+00:00",
+        "estimated": "2026-12-22T05:25:00+00:00",
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Sabiha Gokcen",
+        "timezone": "Europe/Istanbul",
+        "iata": "SAW",
+        "icao": "LTFJ",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-22T07:35:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "AJet",
+        "iata": "VF",
+        "icao": "TKJ"
+      },
+      "flight": {
+        "number": "340",
+        "iata": "VF340",
+        "icao": "TKJ340",
+        "codeshared": null
+      },
+      "aircraft": null,
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "landed",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": null,
+        "delay": 0,
+        "scheduled": "2026-12-22T05:40:00+00:00",
+        "estimated": "2026-12-22T05:40:00+00:00",
+        "actual": "2026-12-22T05:34:00+00:00",
+        "estimated_runway": "2026-12-22T05:34:00+00:00",
+        "actual_runway": "2026-12-22T05:34:00+00:00"
+      },
+      "arrival": {
+        "airport": "Queen Alia International",
+        "timezone": "Asia/Amman",
+        "iata": "AMM",
+        "icao": "OJAI",
+        "terminal": null,
+        "gate": "NRA",
+        "baggage": null,
+        "scheduled": "2026-12-22T07:00:00+00:00",
+        "delay": 0,
+        "estimated": "2026-12-22T06:33:00+00:00",
+        "actual": "2026-12-22T06:33:00+00:00",
+        "estimated_runway": "2026-12-22T06:33:00+00:00",
+        "actual_runway": "2026-12-22T06:33:00+00:00"
+      },
+      "airline": {
+        "name": "Royal Jordanian",
+        "iata": "RJ",
+        "icao": "RJA"
+      },
+      "flight": {
+        "number": "432",
+        "iata": "RJ432",
+        "icao": "RJA432",
+        "codeshared": null
+      },
+      "aircraft": {
+        "registration": "JY-REG",
+        "iata": "E295",
+        "icao": "E295",
+        "icao24": "7448A7"
+      },
+      "live": null
+    },
+    {
+      "flight_date": "2026-12-22",
+      "flight_status": "cancelled",
+      "departure": {
+        "airport": "Nejrab",
+        "timezone": "Asia/Damascus",
+        "iata": "ALP",
+        "icao": "OSAP",
+        "terminal": null,
+        "gate": "4",
+        "delay": 0,
+        "scheduled": "2026-12-22T01:50:00+00:00",
+        "estimated": "2026-12-22T01:50:00+00:00",
+        "actual": null,
+        "estimated_runway": "2026-12-22T01:50:00+00:00",
+        "actual_runway": null
+      },
+      "arrival": {
+        "airport": "Istanbul Airport",
+        "timezone": "Europe/Istanbul",
+        "iata": "IST",
+        "icao": "LTFM",
+        "terminal": null,
+        "gate": null,
+        "baggage": null,
+        "scheduled": "2026-12-22T03:50:00+00:00",
+        "delay": null,
+        "estimated": null,
+        "actual": null,
+        "estimated_runway": null,
+        "actual_runway": null
+      },
+      "airline": {
+        "name": "Turkish Airlines",
+        "iata": "TK",
+        "icao": "THY"
+      },
+      "flight": {
+        "number": "845",
+        "iata": "TK845",
+        "icao": "THY845",
+        "codeshared": null
+      },
+      "aircraft": null,
+      "live": null
+    }
+  ]
+}

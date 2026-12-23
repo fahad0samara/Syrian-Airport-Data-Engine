@@ -767,15 +767,15 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
-        "icon": null,
+        "text": "Canceled",
+        "icon": "red",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "scheduled",
+            "text": "canceled",
             "type": "arrival",
-            "color": "gray",
+            "color": "red",
             "diverted": null
           },
           "eventTime": {
@@ -885,21 +885,21 @@
         "codeshare": null
       },
       "status": {
-        "live": true,
-        "text": "Estimated 13:28",
-        "icon": "green",
+        "live": false,
+        "text": "Unknown",
+        "icon": null,
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "estimated",
+            "text": "unknown",
             "type": "arrival",
-            "color": "green",
+            "color": null,
             "diverted": null
           },
           "eventTime": {
-            "utc": 1798021690,
-            "local": 1798032490
+            "utc": null,
+            "local": null
           }
         }
       },
@@ -1002,10 +1002,10 @@
         },
         "estimated": {
           "departure": null,
-          "arrival": 1798021690
+          "arrival": 1798021738
         },
         "other": {
-          "eta": 1798021690,
+          "eta": null,
           "duration": null
         }
       }

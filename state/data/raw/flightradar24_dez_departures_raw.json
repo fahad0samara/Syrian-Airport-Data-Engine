@@ -767,15 +767,15 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
-        "icon": null,
+        "text": "Canceled",
+        "icon": "red",
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "scheduled",
+            "text": "canceled",
             "type": "departure",
-            "color": "gray",
+            "color": "red",
             "diverted": null
           },
           "eventTime": {
@@ -867,6 +867,145 @@
         },
         "other": {
           "eta": null,
+          "duration": null
+        }
+      }
+    }
+  },
+  {
+    "flight": {
+      "identification": {
+        "id": "4319fbe4",
+        "row": 5902643086,
+        "number": {
+          "default": "KK481",
+          "alternative": null
+        },
+        "callsign": "NGN481",
+        "codeshare": null
+      },
+      "status": {
+        "live": false,
+        "text": "Departed 15:07",
+        "icon": "red",
+        "estimated": null,
+        "ambiguous": false,
+        "generic": {
+          "status": {
+            "text": "departed",
+            "type": "departure",
+            "color": "red",
+            "diverted": null
+          },
+          "eventTime": {
+            "utc": 1798027629,
+            "local": 1798038429
+          }
+        }
+      },
+      "aircraft": {
+        "model": {
+          "code": "A320",
+          "text": "Airbus A320-232"
+        },
+        "registration": "D-ANDI",
+        "country": {
+          "id": 83,
+          "name": "Germany",
+          "alpha2": "DE",
+          "alpha3": "DEU"
+        },
+        "hex": "3C7889",
+        "restricted": false,
+        "serialNo": null,
+        "age": {
+          "availability": true
+        },
+        "availability": {
+          "serialNo": true,
+          "age": true
+        }
+      },
+      "owner": {
+        "name": "LEAV Aviation",
+        "code": {
+          "iata": "KK",
+          "icao": "NGN"
+        },
+        "logo": "https://cdn.flightradar24.com/assets/airlines/logotypes/2094.png"
+      },
+      "airline": {
+        "name": "LEAV Aviation",
+        "code": {
+          "iata": "KK",
+          "icao": "NGN"
+        },
+        "short": "LEAV Aviation"
+      },
+      "airport": {
+        "origin": {
+          "timezone": {
+            "name": "Asia/Damascus",
+            "offset": 10800,
+            "abbr": "+03",
+            "abbrName": null,
+            "isDst": false
+          },
+          "info": {
+            "terminal": null,
+            "baggage": null,
+            "gate": null
+          }
+        },
+        "destination": {
+          "code": {
+            "iata": "CGN",
+            "icao": "EDDK"
+          },
+          "timezone": {
+            "name": "Europe/Berlin",
+            "offset": 3600,
+            "abbr": "CET",
+            "abbrName": "Central European Time",
+            "isDst": false
+          },
+          "info": {
+            "terminal": "2",
+            "baggage": "D",
+            "gate": "2"
+          },
+          "name": "Cologne Bonn Airport",
+          "position": {
+            "latitude": 50.866001,
+            "longitude": 7.143,
+            "country": {
+              "name": "Germany",
+              "code": "DE",
+              "id": 83
+            },
+            "region": {
+              "city": "Cologne"
+            }
+          },
+          "visible": true
+        },
+        "real": null
+      },
+      "time": {
+        "scheduled": {
+          "departure": 1798024500,
+          "arrival": 1798040700
+        },
+        "real": {
+          "departure": 1798027629,
+          "arrival": 1798043575
+        },
+        "estimated": {
+          "departure": null,
+          "arrival": null
+        },
+        "other": {
+          "eta": 1798043575,
           "duration": null
         }
       }
