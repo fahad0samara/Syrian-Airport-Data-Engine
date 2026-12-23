@@ -26,6 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 ACTIVATED_DIR = REPO_ROOT / ".github" / "workflows"
 DOCUMENTED_DIR = REPO_ROOT / "docs" / "workflows"
 ACTIVATION_DOC = REPO_ROOT / "docs" / "workflow-parity-and-activation.md"
+WATCHDOG_DOC = REPO_ROOT / "docs" / "ingestion-watchdog.md"
 
 
 def _workflow_names(directory: Path) -> set[str]:
@@ -101,3 +102,50 @@ def test_activation_doc_embeds_current_monthly_archive_text():
         "docs/workflows/monthly-archive.yml; regenerate the embedded "
         "block from the docs copy."
     )
+
+
+def test_watchdog_doc_embeds_current_ingestion_watchdog_text():
+    """The copy-paste text in the watchdog doc must not drift either.
+
+    Same guard as monthly-archive above: Fahad activates the
+    watchdog by pasting the block in docs/ingestion-watchdog.md
+    into .github/workflows/, so that block must stay byte-identical
+    to the reviewed docs/workflows/ingestion-watchdog.yml.
+    """
+    doc = WATCHDOG_DOC.read_text(encoding="utf-8")
+    begin = "<!-- BEGIN COPY: ingestion-watchdog.yml -->"
+    end = "<!-- END COPY: ingestion-watchdog.yml -->"
+    assert begin in doc and end in doc, (
+        "docs/ingestion-watchdog.md lost its copy-paste "
+        "markers for ingestion-watchdog.yml"
+    )
+    block = doc.split(begin, 1)[1].split(end, 1)[0].strip()
+    assert block.startswith("```yaml") and block.endswith("```")
+    embedded = block[len("```yaml") : -len("```")].strip("\n") + "\n"
+    documented = (DOCUMENTED_DIR / "ingestion-watchdog.yml").read_text(
+        encoding="utf-8"
+    )
+    assert embedded == documented, (
+        "The copy-paste ingestion-watchdog.yml text in "
+        "docs/ingestion-watchdog.md no longer matches "
+        "docs/workflows/ingestion-watchdog.yml; regenerate the embedded "
+        "block from the docs copy."
+    )
+
+
+def test_ingestion_watchdog_is_secret_free_and_writes_no_data():
+    """The watchdog must stay a read-only freshness check.
+
+    It exists to alert when a capture never started, so it must
+    never gain the power to alter the state it watches: no secrets,
+    no contents: write, and its only write is the alert issue.
+    """
+    documented = (DOCUMENTED_DIR / "ingestion-watchdog.yml").read_text(
+        encoding="utf-8"
+    )
+    assert 'cron: "47 */2 * * *"' in documented
+    assert "contents: read" in documented
+    assert "issues: write" in documented
+    assert "contents: write" not in documented
+    assert "secrets." not in documented
+    assert "ingestion-watchdog" in documented
