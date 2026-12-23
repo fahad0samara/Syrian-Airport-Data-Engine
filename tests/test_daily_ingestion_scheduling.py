@@ -248,7 +248,7 @@ def test_ingestion_counts_skipped_separately(monkeypatch):
         def capture_decision(self):
             return {"capture": True, "slot": "morning", "reason": "test"}
 
-        def fetch_airport_flights(self, aid):
+        def fetch_airport_flights(self, aid, capture_mode="scheduled"):
             raise AssertionError("must not query AviationStack without a key")
 
     monkeypatch.setattr(ingestion_module, "Flightradar24Adapter", FakeFR24)
@@ -279,7 +279,7 @@ def test_ingestion_queries_aviationstack_once_per_airport_direction(monkeypatch)
         def capture_decision(self):
             return {"capture": True, "slot": "morning", "reason": "test"}
 
-        def fetch_airport_flights(self, aid):
+        def fetch_airport_flights(self, aid, capture_mode="scheduled"):
             queried.append(aid)
             return {
                 "status": "SUCCESS",
@@ -391,7 +391,7 @@ def test_ingestion_evening_skips_aviationstack_for_quota(monkeypatch):
             return {"capture": False, "slot": "evening",
                     "reason": "quota: evening capture does not query AviationStack"}
 
-        def fetch_airport_flights(self, aid):
+        def fetch_airport_flights(self, aid, capture_mode="scheduled"):
             raise AssertionError("evening run must not query AviationStack")
 
     monkeypatch.setattr(ingestion_module, "Flightradar24Adapter", FakeFR24)
@@ -421,26 +421,28 @@ def test_aviationstack_quota_calendar_fits_free_tier():
         assert capture[0] == 1 and capture[-1] == days_in_month
 
 
-def test_aviationstack_capture_decision_slots():
+def test_aviationstack_capture_decision_slots(tmp_path):
     from datetime import datetime, timezone
     from src.adapters.aviationstack import AviationStackAdapter
 
+    # Empty quota ledger: decision is driven by slot/calendar only.
+    env = {"AVIATIONSTACK_QUOTA_LEDGER_PATH": str(tmp_path / "ledger.json")}
     morning = datetime(2026, 12, 23, 3, 17, tzinfo=timezone.utc)
     evening = datetime(2026, 12, 23, 15, 17, tzinfo=timezone.utc)
     # 2026-12-23 is a capture day (24 of 31 spread evenly).
-    assert AviationStackAdapter.capture_decision(morning, {})["capture"] is True
-    dec = AviationStackAdapter.capture_decision(evening, {})
+    assert AviationStackAdapter.capture_decision(morning, env)["capture"] is True
+    dec = AviationStackAdapter.capture_decision(evening, env)
     assert dec["capture"] is False and "quota" in dec["reason"]
     # Explicit slot env overrides the clock.
     assert AviationStackAdapter.capture_decision(
-        morning, {"AVIATIONSTACK_CAPTURE_SLOT": "evening"})["capture"] is False
+        morning, {**env, "AVIATIONSTACK_CAPTURE_SLOT": "evening"})["capture"] is False
     # Non-capture morning (2026-12-24) skips for quota.
     dec = AviationStackAdapter.capture_decision(
-        datetime(2026, 12, 24, 3, 17, tzinfo=timezone.utc), {})
+        datetime(2026, 12, 24, 3, 17, tzinfo=timezone.utc), env)
     assert dec["capture"] is False and "quota" in dec["reason"]
     # Forced manual capture overrides slot and calendar.
     assert AviationStackAdapter.capture_decision(
-        evening, {"AVIATIONSTACK_FORCE_CAPTURE": "1"})["capture"] is True
+        evening, {**env, "AVIATIONSTACK_FORCE_CAPTURE": "1"})["capture"] is True
 
 
 def test_aviationstack_adapter_refuses_out_of_scope_airport():

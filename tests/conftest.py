@@ -63,3 +63,15 @@ def protect_data_assets():
     _snapshot_all()
     yield
     _restore_changed()
+
+
+@pytest.fixture(autouse=True)
+def isolate_aviationstack_quota_ledger(tmp_path, monkeypatch):
+    """The AviationStack adapter reserves every request in a
+    persistent ledger under data/processed/ before querying. Tests
+    must never write (or be blocked by) the real ledger, so point
+    the adapter at a per-test tmp file."""
+    monkeypatch.setenv(
+        "AVIATIONSTACK_QUOTA_LEDGER_PATH",
+        str(tmp_path / "aviationstack_quota_ledger.json"),
+    )

@@ -97,8 +97,9 @@ def run_ingestion_pipeline(airports: List[str] = None) -> Dict[str, Any]:
         summary["runs"].append({"adapter": "aviationstack_live", **res})
         tally(res)
     else:
+        capture_mode = "forced" if decision["slot"] == "forced" else "scheduled"
         for aid in avstack.supported_airports:
-            res = avstack.fetch_airport_flights(aid)
+            res = avstack.fetch_airport_flights(aid, capture_mode=capture_mode)
             directions = res.get("directions") or []
             if directions:
                 for dir_res in directions:

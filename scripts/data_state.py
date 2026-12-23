@@ -50,6 +50,12 @@ STATE_GLOBS = (
 DB_REL = "data/damascus_airport.db"
 EXCLUDE_SUFFIXES = ("-journal", "-wal", "-shm", ".tmp")
 
+# Accumulating tables that must never shrink between snapshots:
+# canonical events (monotonic reconcile), their evidence ledger, and
+# the ingestion audit trail. A missing/unreadable count for any of
+# them refuses the snapshot instead of bypassing the shrink guard.
+CRITICAL_TABLES = ("flight_events", "event_evidence", "ingestion_runs")
+
 
 class StateError(RuntimeError):
     pass
@@ -82,7 +88,7 @@ def record_counts(db_path: Path) -> dict:
     counts = {}
     conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
-        for table in ("flight_events", "event_evidence", "ingestion_runs"):
+        for table in CRITICAL_TABLES:
             try:
                 counts[table] = conn.execute(
                     f"SELECT COUNT(*) FROM {table}"  # noqa: S608 - fixed names
@@ -147,6 +153,59 @@ def verify_state(state_dir: Path, manifest: dict) -> None:
             raise StateError(f"manifest path outside allowlist: {rel}")
 
 
+def _valid_count(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def check_no_shrink(existing: dict, counts: dict, new_file_paths: set,
+                    allow_shrink: bool = False) -> None:
+    """Refuse a snapshot that would shrink accumulated state.
+
+    Every critical table is compared, not just flight_events: losing
+    evidence rows or ingestion audit rows is the same silent data
+    loss as losing events. A missing/NULL/invalid count on either
+    side (manifest without counts, dropped table) refuses instead
+    of bypassing the guard. State files listed in the previous
+    manifest must still be present (raw/processed files legitimately
+    change size, so presence is guarded, not size)."""
+    if allow_shrink:
+        return
+    prev_counts = existing.get("record_counts")
+    if not isinstance(prev_counts, dict):
+        raise StateError(
+            "existing manifest has no record_counts; refusing snapshot "
+            "instead of bypassing the shrink guard "
+            "(pass --allow-shrink if intentional)"
+        )
+    for table in CRITICAL_TABLES:
+        prev = prev_counts.get(table)
+        new = counts.get(table)
+        if not _valid_count(prev):
+            raise StateError(
+                f"previous {table} count is missing/invalid ({prev!r}); "
+                "refusing snapshot instead of bypassing the shrink guard "
+                "(pass --allow-shrink if intentional)"
+            )
+        if not _valid_count(new):
+            raise StateError(
+                f"new {table} count is unavailable ({new!r}, table missing?); "
+                "refusing snapshot instead of bypassing the shrink guard "
+                "(pass --allow-shrink if intentional)"
+            )
+        if new < prev:
+            raise StateError(
+                f"{table} would shrink {prev} -> {new}; "
+                "refusing snapshot (pass --allow-shrink if intentional)"
+            )
+    prev_paths = {entry["path"] for entry in existing.get("files", [])}
+    missing = sorted(prev_paths - new_file_paths)
+    if missing:
+        raise StateError(
+            f"state files would disappear (shrink): {missing}; "
+            "refusing snapshot (pass --allow-shrink if intentional)"
+        )
+
+
 def restore(state_dir: Path, work_dir: Path) -> str:
     """Copy accumulated state into the work tree.  Returns 'seeded' on
     first run (no manifest: keep the tracked baseline as-is) or
@@ -177,8 +236,10 @@ def snapshot(
     """Copy post-refresh files into the state dir and write a manifest.
 
     Guards: DB integrity, no overwriting a newer state, no overwriting
-    a corrupt existing state, no flight-event count shrink (unless
-    explicitly allowed).  Files are staged then moved into place, and
+    a corrupt existing state, no shrink of any critical table count
+    or disappearance of a state file (unless explicitly allowed);
+    missing/NULL counts refuse rather than bypass the guard.  Files
+    are staged then moved into place, and
     the manifest is written last, so an interrupted snapshot leaves the
     previous manifest pointing at the previous files."""
     generated_at = generated_at or datetime.now(timezone.utc)
@@ -195,20 +256,13 @@ def snapshot(
                 f"existing state is newer ({prev_at}) than this snapshot "
                 f"({generated_at.isoformat()}); refusing to overwrite"
             )
-        prev_events = (existing.get("record_counts") or {}).get("flight_events")
-        new_events = counts.get("flight_events")
-        if (
-            not allow_shrink
-            and prev_events is not None
-            and new_events is not None
-            and new_events < prev_events
-        ):
-            raise StateError(
-                f"flight_events would shrink {prev_events} -> {new_events}; "
-                "refusing snapshot (pass --allow-shrink if intentional)"
-            )
-
     rel_files = collect_state_files(work_dir)
+    if existing is not None:
+        check_no_shrink(
+            existing, counts,
+            {rel.as_posix() for rel in rel_files},
+            allow_shrink=allow_shrink,
+        )
     if existing is not None and existing.get("run_date") == generated_at.date().isoformat():
         new_hashes = {rel.as_posix(): sha256_of(work_dir / rel) for rel in rel_files}
         old_hashes = {e["path"]: e["sha256"] for e in existing.get("files", [])}
