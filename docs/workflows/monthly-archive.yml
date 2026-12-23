@@ -1,0 +1,142 @@
+name: Monthly data archive
+
+# Monthly archive of the accumulating `data/daily` state to a GitHub
+# Release (runbook section 8/9). The daily series cannot be
+# re-fetched (sources expose a current-day window), so this is the
+# off-branch safety copy; Fahad also keeps a downloaded copy outside
+# GitHub (see runbook).
+#
+# - Runs on the 1st at 04:23 UTC (07:23 Asia/Damascus), archiving the
+#   state as it stands at month start under the PREVIOUS month's tag
+#   `data-YYYY-MM`. Manual dispatch archives the previous month too,
+#   unless a `month` input (YYYY-MM) names the tag explicitly.
+# - Idempotent: if the release already exists it is left untouched
+#   (never overwritten) and the run succeeds with a summary note.
+# - The state is verified (manifest hashes + SQLite integrity/FK +
+#   allowlist via scripts/data_state.py) before anything is packed.
+# - Split privileges as in daily-refresh: this job holds no secret
+#   and processes no external content; its only write permission is
+#   contents (release creation). It never pushes to any branch and
+#   never prunes `data/daily` (pruning stays a manual, documented
+#   decision by Fahad).
+#
+# ACTIVATION: copy this file to .github/workflows/monthly-archive.yml
+# on master via the browser (scheduled workflows run only from the
+# default branch).
+
+on:
+  schedule:
+    - cron: "23 4 1 * *"
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "Archive tag month YYYY-MM (default: previous month)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-data-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STATE_DIR: ${{ github.workspace }}/../data-state
+    steps:
+      # Code checkout only for scripts/data_state.py verification.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve archive month and check for existing release
+        id: target
+        run: |
+          month="${{ inputs.month }}"
+          if [ -z "$month" ]; then
+            month="$(date -u -d 'last month' +%Y-%m)"
+          fi
+          case "$month" in
+            [0-9][0-9][0-9][0-9]-[0-9][0-9]) ;;
+            *) echo "::error::month must be YYYY-MM, got: $month"; exit 1 ;;
+          esac
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          echo "tag=data-$month" >> "$GITHUB_OUTPUT"
+          if gh release view "data-$month" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release data-$month already exists; leaving it untouched."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out and verify accumulating state (data/daily)
+        if: steps.target.outputs.exists == 'false'
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git clone -q --depth 1 --branch data/daily "$remote" "$STATE_DIR"
+          echo "data/daily head: $(git -C "$STATE_DIR" rev-parse HEAD)"
+          python scripts/data_state.py verify \
+            --state-dir "$STATE_DIR" --work-dir "$GITHUB_WORKSPACE"
+
+      - name: Pack state archive with checksum
+        if: steps.target.outputs.exists == 'false'
+        id: pack
+        run: |
+          month="${{ steps.target.outputs.month }}"
+          archive="syrian-airport-state-$month.tar.gz"
+          tar -czf "$archive" -C "$STATE_DIR" state
+          sha256sum "$archive" > "$archive.sha256"
+          cat "$archive.sha256"
+          python - "$STATE_DIR/state/manifest.json" > release-notes.md <<'PY'
+          import json, sys
+          m = json.load(open(sys.argv[1], encoding="utf-8"))
+          counts = m.get("record_counts", {})
+          print("Monthly archive of the accumulating `data/daily` state")
+          print("(operational DB + processed exports + rolling raw JSON")
+          print("+ manifest with per-file SHA-256).")
+          print()
+          print(f"- State generated at: {m.get('generated_at')}")
+          print(f"- State run date: {m.get('run_date')} (run {m.get('run_id')})")
+          print(f"- Code SHA: {m.get('code_sha')}")
+          for key in sorted(counts):
+              print(f"- {key}: {counts[key]}")
+          print()
+          print("Verify after download: `sha256sum -c *.sha256`, then")
+          print("extract and run `scripts/data_state.py verify`.")
+          print("Restore procedure: docs/daily-ingestion-runbook.md section 8.")
+          PY
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          ls -lh "$archive"
+
+      - name: Create GitHub Release with the archive
+        if: steps.target.outputs.exists == 'false'
+        run: |
+          gh release create "${{ steps.target.outputs.tag }}" \
+            --repo "${{ github.repository }}" \
+            --title "Data archive ${{ steps.target.outputs.month }}" \
+            --notes-file release-notes.md \
+            "${{ steps.pack.outputs.archive }}" \
+            "${{ steps.pack.outputs.archive }}.sha256"
+
+      - name: Summarize result
+        if: always()
+        run: |
+          {
+            echo "## Monthly data archive"
+            echo ""
+            echo "- Tag: \`data-${{ steps.target.outputs.month }}\`"
+            echo "- Already existed (untouched): ${{ steps.target.outputs.exists }}"
+            echo "- Reminder: download the release asset and keep a copy outside GitHub (runbook section 9)."
+          } >> "$GITHUB_STEP_SUMMARY"

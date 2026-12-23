@@ -28,8 +28,19 @@ name: Daily ingestion refresh
 
 on:
   schedule:
-    # 03:17 UTC daily (~06:17 Asia/Damascus in winter, 07:17 in summer).
+    # Twice daily (Asia/Damascus is UTC+3 year-round):
+    # 03:17 UTC = 06:17 Damascus (morning capture) and
+    # 15:17 UTC = 18:17 Damascus (evening capture). GACA exposes one
+    # local-day board and FR24 a rolling ~24h window, so the evening
+    # run catches late-day actuals/status changes the morning board
+    # could not show, and either run alone still covers the day if
+    # the other fails. Duplicates are absorbed by the existing
+    # matching/idempotent state (same-day identical = no-op).
+    # Quota note: this doubles source requests; with an
+    # AviationStack key set, budget ~2x the per-run queries
+    # (see runbook section 9) or remove the known double-fetch first.
     - cron: "17 3 * * *"
+    - cron: "17 15 * * *"
   workflow_dispatch:
 
 # Read-only by default; only the push job below gets write.
@@ -318,14 +329,90 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
+  # Failure alerting (free, inside GitHub): a single deduplicated
+  # open issue labelled `ingestion-alert`. The first failing run
+  # opens it (owner gets the issue notification), later failures
+  # comment on the same issue instead of spamming new ones, and the
+  # `alert-resolved` job below closes it on the next healthy run.
+  # This job runs no project code and holds no secret; its only
+  # write permission is issues. The run still ends red (exit 1) so
+  # the failure is never masked.
   report-failure:
     needs: [fetch, push-state]
-    if: always() && needs.fetch.outputs.refresh_outcome == 'failure'
+    if: >-
+      always() && (needs.fetch.result != 'success'
+      || needs.fetch.outputs.refresh_outcome == 'failure'
+      || needs.push-state.result == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions: {}
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - name: Fail the run if ingestion failed
+      - name: Open or update the ingestion alert issue
         run: |
-          echo "::error::Daily refresh reported failed source(s) or a publish failure; see the fetch job log and the uploaded artifact."
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          body="Daily ingestion refresh failed.
+
+          - Run: $run_url
+          - Trigger: ${{ github.event_name }} at $(date -u '+%Y-%m-%d %H:%M UTC')
+          - Fetch job: ${{ needs.fetch.result }} (refresh outcome: ${{ needs.fetch.outputs.refresh_outcome }}, publish completed: ${{ needs.fetch.outputs.publish_completed }})
+          - Push-state job: ${{ needs.push-state.result }}
+
+          A missed day is a permanent data gap (sources expose only a
+          current-day / rolling window). Check the fetch job log and
+          the daily-refresh artifact, fix the root cause, then re-run
+          the workflow the same day if possible. This issue closes
+          automatically on the next healthy run."
+          gh label create ingestion-alert --repo "${{ github.repository }}" \
+            --color B60205 --description "Daily ingestion failure alert" --force
+          existing="$(gh issue list --repo "${{ github.repository }}" \
+            --label ingestion-alert --state open --limit 1 \
+            --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "${{ github.repository }}" --body "$body"
+            echo "Updated alert issue #$existing"
+          else
+            gh issue create --repo "${{ github.repository }}" \
+              --title "[alert] Daily ingestion refresh failing" \
+              --label ingestion-alert --body "$body"
+          fi
+          {
+            echo "## ⚠️ Daily ingestion refresh failed"
+            echo ""
+            echo "Alert issue opened/updated (label \`ingestion-alert\`). Run: $run_url"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Daily refresh failed; alert issue opened/updated. See the fetch job log and the uploaded artifact."
           exit 1
+
+  # Close the alert issue once a run is fully healthy again, so an
+  # open `ingestion-alert` issue always means "currently broken".
+  alert-resolved:
+    needs: [fetch, push-state]
+    if: >-
+      always() && needs.fetch.result == 'success'
+      && needs.fetch.outputs.refresh_outcome == 'success'
+      && needs.fetch.outputs.publish_completed == 'true'
+      && needs.push-state.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Close the ingestion alert issue if open
+        run: |
+          existing="$(gh issue list --repo "${{ github.repository }}" \
+            --label ingestion-alert --state open --limit 1 \
+            --json number --jq '.[0].number // empty')"
+          if [ -z "$existing" ]; then
+            echo "No open ingestion alert; nothing to close."
+            exit 0
+          fi
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh issue comment "$existing" --repo "${{ github.repository }}" \
+            --body "Recovered: healthy run $run_url (publish completed, state pushed). Closing automatically."
+          gh issue close "$existing" --repo "${{ github.repository }}"
+          echo "Closed alert issue #$existing"
