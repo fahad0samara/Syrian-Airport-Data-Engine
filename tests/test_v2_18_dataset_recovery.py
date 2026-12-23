@@ -82,7 +82,7 @@ def test_02_download_hash_verification():
         reader = list(csv.DictReader(f))
     assert len(reader) >= 4
     for r in reader:
-        lp = r["local_path"]
+        lp = r["local_path"].replace("\\", "/")
         assert os.path.exists(lp), f"Manifest file missing: {lp}"
         actual_hash = get_file_sha256(lp)
         assert actual_hash == r["sha256_hash"], f"Hash mismatch for {lp}: {actual_hash} != {r['sha256_hash']}"

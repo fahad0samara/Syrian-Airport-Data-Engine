@@ -120,11 +120,19 @@ def test_www_and_non_www_endpoint_separation():
 
 
 # 6. CDX failure classification
-def test_cdx_failure_classification():
-    # If CDX query fails or cannot connect, it must return None or query_failed status
-    # rather than asserting no archives exist
-    from scripts.discover_wayback_fids import query_cdx
-    res = query_cdx("invalid://nonexistent-domain-test.local/api", timeout=1)
+def test_cdx_failure_classification(monkeypatch):
+    # If CDX query fails or cannot connect, it must return None
+    # rather than asserting no archives exist. Mock the network: querying
+    # the real CDX API for an unknown domain returns an empty capture
+    # list (HTTP 200), which is not a failure.
+    import urllib.error
+    import scripts.discover_wayback_fids as discover
+
+    def failing_urlopen(req, timeout=None):
+        raise urllib.error.URLError("simulated connection failure")
+
+    monkeypatch.setattr(discover.urllib.request, "urlopen", failing_urlopen)
+    res = discover.query_cdx("https://damairport.gov.sy/api/flights.php", timeout=1)
     assert res is None
 
 

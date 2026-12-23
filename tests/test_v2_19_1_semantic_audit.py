@@ -133,10 +133,11 @@ def test_04_standardize_data_categories():
 
 # 5. Enumerate All FastAPI Routes Directly from Application
 def test_05_enumerate_api_routes_scope_integrity():
-    routes = [r for r in app.routes if hasattr(r, "path")]
-    assert len(routes) >= 30, f"Expected at least 30 routes, got {len(routes)}"
-
-    paths = [r.path for r in routes]
+    # Enumerate via the OpenAPI schema: newer FastAPI/Starlette versions
+    # represent included routers lazily in app.routes (no .path), so
+    # router paths such as /api/archived-fids/* would be missed there.
+    paths = list(app.openapi()["paths"].keys())
+    assert len(paths) >= 30, f"Expected at least 30 routes, got {len(paths)}"
     assert "/api/flights" in paths
     assert "/api/movements/daily" in paths
     assert "/api/movements/verified" in paths

@@ -72,8 +72,9 @@ def test_02_raw_adsb_snapshot_hashes():
     for item in manifest:
         assert item["sha256"] is not None
         assert len(item["sha256"]) == 64
-        assert os.path.exists(item["local_file"])
-        computed = get_file_sha256(item["local_file"])
+        local_file = item["local_file"].replace("\\", "/")
+        assert os.path.exists(local_file)
+        computed = get_file_sha256(local_file)
         assert computed == item["sha256"], f"Hash mismatch for {item['local_file']}"
 
 # 3. Capture metadata preservation
@@ -140,8 +141,9 @@ def test_08_adsb_raw_payload_preservation():
     rows = cur.fetchall()
     assert len(rows) >= 4
     for r in rows:
-        assert os.path.exists(r[3])
-        assert get_file_sha256(r[3]) == r[2]
+        local_filepath = r[3].replace("\\", "/")
+        assert os.path.exists(local_filepath)
+        assert get_file_sha256(local_filepath) == r[2]
     conn.close()
 
 # 9. Observation timestamp semantics
