@@ -1,0 +1,103 @@
+"""Byte-for-byte parity between activated and documented workflows.
+
+`docs/workflows/` holds the reviewed reference copy of every workflow
+(the agent tooling cannot push `.github/workflows/`, so activation is
+a manual copy through the GitHub web UI). That arrangement is only
+safe if the two copies can never drift silently: on 2026-12-23 the
+activated `monthly-archive.yml` turned out to be a different, older
+workflow than the documented one (wrong day, current-month tag,
+manifest-only verification) and nothing failed.
+
+So: the two directories must contain exactly the same files, byte
+for byte. A failure here is not a test bug to relax -- it means the
+activated workflow is not the reviewed one. Fix it by copying the
+`docs/workflows/` version over `.github/workflows/` via the browser
+(see docs/workflow-parity-and-activation.md), or, if the activated
+change was intentional, update the docs copy in the same change.
+Never add an exception/allowlist for a drifted file.
+"""
+
+import difflib
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ACTIVATED_DIR = REPO_ROOT / ".github" / "workflows"
+DOCUMENTED_DIR = REPO_ROOT / "docs" / "workflows"
+ACTIVATION_DOC = REPO_ROOT / "docs" / "workflow-parity-and-activation.md"
+
+
+def _workflow_names(directory: Path) -> set[str]:
+    return {
+        path.name
+        for path in directory.iterdir()
+        if path.is_file() and path.suffix in {".yml", ".yaml"}
+    }
+
+
+def test_workflow_file_sets_match_exactly():
+    activated = _workflow_names(ACTIVATED_DIR)
+    documented = _workflow_names(DOCUMENTED_DIR)
+    assert activated == documented, (
+        "Workflow file sets drifted: "
+        f"only in .github/workflows: {sorted(activated - documented)}, "
+        f"only in docs/workflows: {sorted(documented - activated)}. "
+        "Every activated workflow needs a reviewed reference copy in "
+        "docs/workflows/ and vice versa."
+    )
+
+
+@pytest.mark.parametrize(
+    "name", sorted(_workflow_names(ACTIVATED_DIR) | _workflow_names(DOCUMENTED_DIR))
+)
+def test_workflow_copies_are_byte_identical(name: str):
+    activated_path = ACTIVATED_DIR / name
+    documented_path = DOCUMENTED_DIR / name
+    assert activated_path.is_file(), f"{name} missing from .github/workflows/"
+    assert documented_path.is_file(), f"{name} missing from docs/workflows/"
+
+    activated = activated_path.read_bytes()
+    documented = documented_path.read_bytes()
+    if activated != documented:
+        diff = "\n".join(
+            list(
+                difflib.unified_diff(
+                    documented.decode("utf-8").splitlines(),
+                    activated.decode("utf-8").splitlines(),
+                    fromfile=f"docs/workflows/{name} (reviewed)",
+                    tofile=f".github/workflows/{name} (activated)",
+                    lineterm="",
+                )
+            )[:120]
+        )
+        pytest.fail(
+            f"{name} drifted: the activated .github/workflows/ copy is not "
+            "the reviewed docs/workflows/ copy. Copy the docs version over "
+            "the activated one via the GitHub web UI (see "
+            "docs/workflow-parity-and-activation.md); do not relax this "
+            f"test.\n{diff}"
+        )
+
+
+def test_activation_doc_embeds_current_monthly_archive_text():
+    """The copy-paste text in the activation doc must not drift either."""
+    doc = ACTIVATION_DOC.read_text(encoding="utf-8")
+    begin = "<!-- BEGIN COPY: monthly-archive.yml -->"
+    end = "<!-- END COPY: monthly-archive.yml -->"
+    assert begin in doc and end in doc, (
+        "docs/workflow-parity-and-activation.md lost its copy-paste "
+        "markers for monthly-archive.yml"
+    )
+    block = doc.split(begin, 1)[1].split(end, 1)[0].strip()
+    assert block.startswith("```yaml") and block.endswith("```")
+    embedded = block[len("```yaml") : -len("```")].strip("\n") + "\n"
+    documented = (DOCUMENTED_DIR / "monthly-archive.yml").read_text(
+        encoding="utf-8"
+    )
+    assert embedded == documented, (
+        "The copy-paste monthly-archive.yml text in "
+        "docs/workflow-parity-and-activation.md no longer matches "
+        "docs/workflows/monthly-archive.yml; regenerate the embedded "
+        "block from the docs copy."
+    )
