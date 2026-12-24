@@ -87,7 +87,8 @@ def _aggregate(events, reference):
             continue
         nature = ev.get("record_nature") or "unknown"
         airport_events[home["airport_key"]][nature] += 1
-        airport_events[other["airport_key"]][nature] += 1
+        if other["airport_key"] != home["airport_key"]:
+            airport_events[other["airport_key"]][nature] += 1
         if ev.get("flight_date"):
             dates.append(ev["flight_date"])
         if home["airport_key"] == other["airport_key"]:
@@ -106,11 +107,29 @@ def _aggregate(events, reference):
             link["last_date"] = max(link["last_date"] or d, d)
     window = {"first_date": min(dates) if dates else None,
               "last_date": max(dates) if dates else None}
-    return links, airport_events, unresolved, window
+    stats = {
+        "total_events_in_window": len(events),
+        "resolved_event_count": len(events) - sum(unresolved.values()),
+        "unresolved_event_count": sum(unresolved.values()),
+    }
+    return links, airport_events, unresolved, window, stats
 
 
-def _metadata(reference, window, unresolved, filters):
+def _metadata(reference, window, unresolved, filters, stats=None):
     return {
+        "event_count_definition": (
+            "Per-airport event_count counts each resolved event once "
+            "at EACH endpoint of its pair (home and connected "
+            "airport), so a Syrian airport's event_count includes "
+            "events whose stored airport_id is another airport, and "
+            "excludes events with unresolved connected codes (listed "
+            "in unresolved_code_pairs). It therefore differs by "
+            "definition from the database/export record_count, which "
+            "counts each stored record once under its airport_id. "
+            "Route event_count counts each resolved event once. "
+            "Reconcile with total_events_in_window = "
+            "resolved_event_count + unresolved_event_count."),
+        **(stats or {}),
         "coordinate_system": "WGS84",
         "coordinate_source": reference.metadata.get("coordinate_source"),
         "coordinate_license": reference.metadata.get("coordinate_license"),
@@ -131,7 +150,7 @@ def build_airports_geojson(events, reference=None, record_nature=None):
     reference = reference or load_reference()
     if record_nature:
         events = [e for e in events if e.get("record_nature") == record_nature]
-    _, airport_events, unresolved, window = _aggregate(events, reference)
+    _, airport_events, unresolved, window, stats = _aggregate(events, reference)
     features = []
     for rec in reference.airports:
         counts = airport_events.get(rec["airport_key"], Counter())
@@ -150,7 +169,8 @@ def build_airports_geojson(events, reference=None, record_nature=None):
         })
     return {"type": "FeatureCollection", "features": features,
             "metadata": _metadata(reference, window, unresolved,
-                                  {"record_nature": record_nature})}
+                                  {"record_nature": record_nature},
+                                  stats)}
 
 
 def build_routes_geojson(events, reference=None, record_nature=None,
@@ -158,7 +178,7 @@ def build_routes_geojson(events, reference=None, record_nature=None,
     reference = reference or load_reference()
     if record_nature:
         events = [e for e in events if e.get("record_nature") == record_nature]
-    links, _, unresolved, window = _aggregate(events, reference)
+    links, _, unresolved, window, stats = _aggregate(events, reference)
     features = []
     for (a_key, b_key), link in sorted(links.items()):
         if airport_id and airport_id.upper() not in (a_key, b_key):
@@ -195,4 +215,4 @@ def build_routes_geojson(events, reference=None, record_nature=None,
     return {"type": "FeatureCollection", "features": features,
             "metadata": _metadata(reference, window, unresolved,
                                   {"record_nature": record_nature,
-                                   "airport_id": airport_id})}
+                                   "airport_id": airport_id}, stats)}

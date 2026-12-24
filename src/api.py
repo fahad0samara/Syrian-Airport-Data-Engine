@@ -1678,32 +1678,68 @@ def _dynamic_export_meta(target_key: str) -> dict:
     license, and corrected provenance at request/export time.
     """
     meta = dict(EXPORT_METADATA.get(target_key, {}))
-    meta["generation_timestamp"] = datetime.now(timezone.utc).strftime(
-        "%Y-%m-%dT%H:%M:%SZ")
-    meta["license"] = (
-        "Derived data and methodology: CC BY 4.0 with attribution. "
-        "Raw source data remains under its providers' terms "
-        "(Flightradar24, republished by the GACA portal -- not an "
-        "independent official source -- and AviationStack); see "
-        "DATA_LICENSE.md.")
+    now = datetime.now(timezone.utc)
+    meta["generation_timestamp"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    if target_key == "historical_daily_movements_2024":
+        # This aggregate comes from the World Bank Syria Economic
+        # Monitor, not from any flight-tracking feed; naming
+        # Flightradar24/GACA/AviationStack here misattributes it.
+        meta["license"] = (
+            "Derived data and methodology: CC BY 4.0 with attribution. "
+            "Underlying aggregate: World Bank Syria Economic Monitor "
+            "(Data Partnership), under its providers' terms. This "
+            "dataset contains no Flightradar24, GACA-portal or "
+            "AviationStack records; see DATA_LICENSE.md.")
+    else:
+        meta["license"] = (
+            "Derived data and methodology: CC BY 4.0 with attribution. "
+            "Raw source data remains under its providers' terms "
+            "(Flightradar24, republished by the GACA portal -- not an "
+            "independent official source -- and AviationStack); see "
+            "DATA_LICENSE.md.")
+    today = now.strftime("%Y-%m-%d")
+    # flight_date extends past generation day for published future
+    # schedules, so MIN..MAX is a data period, not an observation
+    # period. Split the two: observation ends at generation day, the
+    # future tail is reported as the scheduled horizon.
     queries = {
         "damascus_flight_events": (
-            "SELECT COUNT(*), MIN(flight_date), MAX(flight_date) "
+            "SELECT COUNT(*), MIN(flight_date), MAX(flight_date), "
+            "MAX(CASE WHEN flight_date <= ? THEN flight_date END), "
+            "SUM(CASE WHEN flight_date > ? THEN 1 ELSE 0 END) "
             "FROM flight_events WHERE airport_id = 'DAM'"),
         "all_syrian_flight_events": (
-            "SELECT COUNT(*), MIN(flight_date), MAX(flight_date) "
+            "SELECT COUNT(*), MIN(flight_date), MAX(flight_date), "
+            "MAX(CASE WHEN flight_date <= ? THEN flight_date END), "
+            "SUM(CASE WHEN flight_date > ? THEN 1 ELSE 0 END) "
             "FROM flight_events"),
         "historical_daily_movements_2024": (
-            "SELECT COUNT(*), MIN(flight_date), MAX(flight_date) "
+            "SELECT COUNT(*), MIN(flight_date), MAX(flight_date), "
+            "MAX(CASE WHEN flight_date <= ? THEN flight_date END), "
+            "SUM(CASE WHEN flight_date > ? THEN 1 ELSE 0 END) "
             "FROM historical_daily_movements_2024"),
     }
     if target_key in queries:
         with get_connection() as conn:
-            count, earliest, latest = conn.execute(
-                queries[target_key]).fetchone()
+            count, earliest, latest, observed_latest, future_count = (
+                conn.execute(queries[target_key], (today, today))
+                .fetchone())
         meta["record_count"] = count
         if earliest and latest:
-            meta["source_observation_period"] = f"{earliest} to {latest}"
+            meta["data_period"] = f"{earliest} to {latest}"
+            observed_end = observed_latest or earliest
+            meta["source_observation_period"] = (
+                f"{earliest} to {observed_end}")
+            meta["scheduled_horizon_end"] = (
+                latest if latest > today else None)
+            meta["future_scheduled_record_count"] = future_count or 0
+            meta["period_semantics"] = (
+                "source_observation_period ends at the generation "
+                "date; records dated later are published future "
+                "schedules, reported separately as "
+                "scheduled_horizon_end / "
+                "future_scheduled_record_count, and are not "
+                "observations. data_period spans all records.")
     if target_key in ("damascus_flight_events", "all_syrian_flight_events"):
         meta["source_provenance"] = (
             "Flightradar24 commercial feed, including records "
