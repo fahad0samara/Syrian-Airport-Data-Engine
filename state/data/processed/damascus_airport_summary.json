@@ -2,13 +2,30 @@
   "airport_iata": "DAM",
   "airport_icao": "OSDI",
   "airport_name": "Damascus International Airport",
-  "total_verified_damascus_flights": 394,
-  "earliest_damascus_flight_date": "2026-10-09",
-  "latest_damascus_flight_date": "2026-10-12",
+  "generated_at": "2026-12-24T10:32:01Z",
+  "total_damascus_records": 2035,
+  "operating_records_excluding_marketing_codeshares": 2001,
+  "marketing_codeshare_records": 34,
+  "damascus_commercially_reported_movement_records": 245,
+  "deprecated_metrics": {
+    "total_verified_damascus_flights": "Removed misleading name; use damascus_commercially_reported_movement_records.",
+    "damascus_physical_movement_records": "Deprecated name; commercially reported, not sensor-verified."
+  },
+  "damascus_physical_movement_records": 245,
+  "damascus_scheduled_service_records": 1635,
+  "damascus_unverified_movement_records": 121,
+  "damascus_events_by_record_nature": {
+    "physical_movement": 245,
+    "scheduled_service": 1635,
+    "unverified_movement": 121,
+    "marketing_codeshare": 34
+  },
+  "earliest_damascus_flight_date": "2026-09-30",
+  "latest_damascus_flight_date": "2026-12-26",
   "historical_2024_records_count": 578,
   "historical_2024_earliest_date": "2024-01-01",
   "historical_2024_latest_date": "2024-10-15",
-  "total_unique_aircraft": 98,
-  "total_unique_airlines": 25,
-  "deduplication_records_audited": 579
+  "total_unique_aircraft": 97,
+  "total_unique_airlines": 27,
+  "deduplication_records_audited": 591
 }

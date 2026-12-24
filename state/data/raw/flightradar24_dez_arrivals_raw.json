@@ -529,13 +529,13 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
+        "text": "Unknown",
         "icon": null,
         "estimated": null,
         "ambiguous": false,
         "generic": {
           "status": {
-            "text": "scheduled",
+            "text": "unknown",
             "type": "arrival",
             "color": "gray",
             "diverted": null
@@ -648,10 +648,10 @@
       },
       "status": {
         "live": false,
-        "text": "Scheduled",
+        "text": "Scheduled*",
         "icon": null,
         "estimated": null,
-        "ambiguous": false,
+        "ambiguous": true,
         "generic": {
           "status": {
             "text": "scheduled",
