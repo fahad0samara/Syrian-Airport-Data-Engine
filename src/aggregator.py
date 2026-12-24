@@ -24,6 +24,11 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
     if not events:
         return []
 
+    # One event_id is one movement: collapse duplicate copies (e.g. two
+    # sources reconciled onto the same stored record) before counting,
+    # or every daily total derived from the list is inflated.
+    events = deduplicate_events_by_event_id(events)
+
     df = pd.DataFrame(events)
     df = df[df["flight_date"].notnull() & (df["flight_date"] != "")]
 
@@ -334,6 +339,116 @@ def _union_quality_flags(*raw_flag_strings: Any) -> str:
     return ";".join(flags)
 
 
+def _source_tokens(raw_source: Any) -> List[str]:
+    return [s.strip() for s in str(raw_source or "").split("+") if s.strip()]
+
+
+def _is_empty_value(value: Any) -> bool:
+    return value is None or (isinstance(value, str) and value.strip() in ("", "{}"))
+
+
+def deduplicate_events_by_event_id(
+    events: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """Collapse rows sharing one ``event_id`` into a single richest row.
+
+    Two candidates from different sources can both reconcile onto the
+    same stored record and inherit its ``event_id`` (observed
+    2026-12-23: an ``aviationstack+flightradar24`` row and a
+    ``flightradar24`` row for one flight). The database upsert absorbs
+    that duplicate, but every list-derived product -- daily aggregates,
+    the CSV/JSON exports and the summary counts -- was inflated by it
+    (2369 exported rows vs 2365 unique ids). Callers must run this
+    before any aggregation or export so ``len(rows)`` always equals
+    ``len({row["event_id"]})``.
+
+    Merging keeps the richest copy as the base (most source tokens,
+    then physical evidence, then most populated fields), unions the
+    ``source`` tokens and ``quality_flags`` across copies, and fills
+    fields the base lacks from the other copies. An explicit
+    cancellation/diversion in any copy wins (retraction semantics, as
+    in reconciliation); otherwise a landed/departed status wins over
+    scheduled/active/unknown, and ``physical_movement`` nature is
+    never downgraded. Rows without an ``event_id`` cannot be proven
+    duplicates and are kept untouched rather than silently dropped.
+    """
+    merged_by_id: Dict[str, Dict[str, Any]] = {}
+    order: List[Any] = []
+
+    def _richness(row: Dict[str, Any]) -> tuple:
+        return (
+            len(_source_tokens(row.get("source"))),
+            1 if row.get("record_nature") == "physical_movement" else 0,
+            1 if (row.get("actual_arr_time") or row.get("actual_dep_time")) else 0,
+            sum(1 for v in row.values() if not _is_empty_value(v)),
+        )
+
+    for event in events:
+        eid = event.get("event_id")
+        if not eid:
+            order.append(("row", dict(event)))
+            continue
+        if eid not in merged_by_id:
+            merged_by_id[eid] = dict(event)
+            order.append(("id", eid))
+            continue
+
+        base = merged_by_id[eid]
+        other = dict(event)
+        if _richness(other) > _richness(base):
+            base, other = other, base
+
+        base_tokens = _source_tokens(base.get("source"))
+        other_tokens = _source_tokens(other.get("source"))
+
+        # Richest provenance: union every source token, base first.
+        base["source"] = "+".join(dict.fromkeys(base_tokens + other_tokens))
+        base["quality_flags"] = _union_quality_flags(
+            base.get("quality_flags"), other.get("quality_flags")
+        )
+
+        # Flightradar24 actual times outrank other sources' (same rule
+        # as the database upsert); otherwise fill only missing fields.
+        base_has_fr24 = "flightradar24" in base_tokens
+        other_has_fr24 = "flightradar24" in other_tokens
+        if other_has_fr24 and not base_has_fr24:
+            for actual_field, raw_field in (
+                ("actual_arr_time", "raw_actual_arr_time"),
+                ("actual_dep_time", "raw_actual_dep_time"),
+            ):
+                if other.get(actual_field):
+                    base[actual_field] = other[actual_field]
+                    if other.get(raw_field):
+                        base[raw_field] = other[raw_field]
+
+        for field, value in other.items():
+            if field in ("source", "quality_flags"):
+                continue
+            if _is_empty_value(base.get(field)) and not _is_empty_value(value):
+                base[field] = value
+
+        if other.get("record_nature") == "physical_movement":
+            base["record_nature"] = "physical_movement"
+
+        base_status = str(base.get("flight_status") or "").lower()
+        other_status = str(other.get("flight_status") or "").lower()
+        if other_status in ("cancelled", "diverted") and base_status not in (
+            "cancelled", "diverted",
+        ):
+            base["flight_status"] = other_status
+        elif base_status in ("scheduled", "active", "unknown", "") and (
+            other_status in ("landed", "departed")
+        ):
+            base["flight_status"] = other_status
+
+        merged_by_id[eid] = base
+
+    return [
+        merged_by_id[value] if kind == "id" else value
+        for kind, value in order
+    ]
+
+
 def reconcile_monotonic_events(
     incoming_events: List[Dict[str, Any]],
     existing_events: List[Dict[str, Any]]
@@ -353,6 +468,11 @@ def reconcile_monotonic_events(
     5. Quality-Flag Union: On every match against an existing record, quality_flags are
        unioned (existing + incoming + any reconcile marker), never replaced, so provenance
        such as 'republished_fr24' survives a rebuild/reconcile cycle.
+    6. Unique event_id: The result holds at most one row per event_id. When candidates
+       from several sources match the same stored record they all inherit its id, so the
+       copies are collapsed to the richest merged row (source/flag union) before return;
+       otherwise list-derived aggregates and exports double-count what the database
+       upsert absorbs.
 
     Codeshare retention is intentional, not an oversight: the baseline database
     (2026-12-23) holds 34 marketing_codeshare rows that deduplication now merges
@@ -372,7 +492,8 @@ def reconcile_monotonic_events(
     for audit.
     """
     if not existing_events:
-        res = [dict(c) for c in incoming_events]
+        # Incoming copies can already share an event_id across sources.
+        res = deduplicate_events_by_event_id(incoming_events)
         res.sort(key=lambda x: (
             str(x.get("airport_id") or ""),
             str(x.get("flight_date") or ""),
@@ -516,6 +637,12 @@ def reconcile_monotonic_events(
         if prev_id not in matched_existing_ids:
             reconciled.append(dict(prev_rec))
 
+    # Several incoming candidates can match the same stored record and
+    # all inherit its event_id; collapse them to the richest copy so
+    # downstream aggregates/exports never see the duplicate the
+    # database upsert would have absorbed silently.
+    reconciled = deduplicate_events_by_event_id(reconciled)
+
     reconciled.sort(key=lambda x: (
         str(x.get("airport_id") or ""),
         str(x.get("flight_date") or ""),
@@ -552,6 +679,12 @@ def persist_all_to_database_and_exports(
 
         # Reconcile incoming events with existing database records
         events = reconcile_monotonic_events(events, existing_rows)
+
+        # Invariant for every list-derived product below (daily
+        # aggregates, CSV/JSON exports, summary counts): one row per
+        # event_id, matching the flight_events primary key. Without
+        # this, exports can carry more rows than the database holds.
+        events = deduplicate_events_by_event_id(events)
 
         # Recompute daily movement aggregates to ensure perfect synchronization
         all_daily_movements = aggregate_daily_airport_movements(events)
