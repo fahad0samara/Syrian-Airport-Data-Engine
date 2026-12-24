@@ -7,12 +7,14 @@ RAW = ROOT / "data" / "raw"
 
 
 def test_no_fr24_or_aviationstack_raw_payloads_in_public_tree():
-    offenders = [
-        p.relative_to(ROOT).as_posix()
-        for p in RAW.rglob("*_raw.json")
-        if "flightradar24" in p.name or "aviationstack" in p.name
-    ]
-    assert offenders == []
+    import json
+
+    for p in RAW.rglob("*_raw.json"):
+        if "flightradar24" not in p.name and "aviationstack" not in p.name:
+            continue
+        payload = json.loads(p.read_text(encoding="utf-8"))
+        assert isinstance(payload, dict) and payload.get("_redacted") is True, p
+        assert not payload.get("data"), p
 
 
 def test_gitignore_and_history_disclosure_present():

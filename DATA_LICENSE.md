@@ -32,7 +32,7 @@ https://creativecommons.org/licenses/by/4.0/
 
 ## إفصاح الشجرة الحالية وتاريخ git
 
-أُزيلت حمولات Flightradar24 وAviationStack الخام
+أُزيلت حمولات Flightradar24 وAviationStack الخام (واستُبدلت بعناصر محجوبة فارغة حيث بقي المسار)
 (`data/raw/*flightradar24*_raw.json` و`data/raw/*aviationstack*_raw.json`
 ولقطاتهما في `data/raw/snapshots/`) من شجرة `master` العامة،
 وأنماط `.gitignore` تمنع عودتها إليها. المنشور في الشجرة الحالية
