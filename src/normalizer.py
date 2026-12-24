@@ -920,7 +920,14 @@ def deduplicate_with_audit(
                         lead["estimated_dep_time"] = cand["estimated_dep_time"]
                         lead["raw_estimated_dep_time"] = cand.get("raw_estimated_dep_time")
 
-                    # Upgrade status: confirmed physical operation overrides scheduled/active
+                    # Upgrade status: confirmed physical operation overrides scheduled/active.
+                    # A marketing codeshare listing is a commercial attribute,
+                    # not evidence about the operating leg (same principle as
+                    # record_nature below): its status must never override the
+                    # operating record's status. Otherwise a cancelled EK2179
+                    # listing erases a physically landed FZ1115 from every
+                    # movement count. When exactly one side is marketing, the
+                    # operating side's status wins outright.
                     cand_st = cand.get("flight_status")
                     lead_st = lead.get("flight_status")
                     status_prio = {
@@ -932,7 +939,18 @@ def deduplicate_with_audit(
                         "scheduled": 1,
                         "unknown": 0,
                     }
-                    if status_prio.get(cand_st, 0) > status_prio.get(lead_st, 0):
+                    lead_marketing = lead.get("record_nature") == "marketing_codeshare"
+                    cand_marketing = cand.get("record_nature") == "marketing_codeshare"
+                    # cancelled/diverted against landed/departed is a real
+                    # source conflict; flag it for audit instead of letting
+                    # the priority table resolve it silently.
+                    status_conflict = (
+                        {lead_st, cand_st} & {"cancelled", "diverted"}
+                        and {lead_st, cand_st} & {"landed", "departed"}
+                    )
+                    if lead_marketing != cand_marketing:
+                        lead["flight_status"] = lead_st if cand_marketing else cand_st
+                    elif status_prio.get(cand_st, 0) > status_prio.get(lead_st, 0):
                         lead["flight_status"] = cand_st
                     elif lead.get("movement_type") == "departure" and lead_st == "landed" and cand_st == "departed":
                         lead["flight_status"] = "departed"
@@ -956,6 +974,8 @@ def deduplicate_with_audit(
                         merge_flag = "merged_cross_source_verified"
                     if merge_flag not in flags:
                         flags.append(merge_flag)
+                    if status_conflict and "status_conflict_cancelled_vs_operated" not in flags:
+                        flags.append("status_conflict_cancelled_vs_operated")
                     lead["quality_flags"] = ";".join(flags)
 
                     # Record nature inheritance: marketing_codeshare is a

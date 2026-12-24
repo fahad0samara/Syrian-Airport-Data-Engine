@@ -59,6 +59,52 @@ def test_codeshare_merges_into_operating_flight_via_dedup():
         assert "has_marketing_codeshare_listing" in events[0]["quality_flags"].split(";")
 
 
+def test_cancelled_marketing_listing_must_not_erase_landed_operating():
+    """Rejecter 2026-12-23 23:27 defect 1: a cancelled marketing listing
+    (EK2179) merged into the physically landed operating leg (FZ1115)
+    must not poison flight_status via the status-priority table, or the
+    landed movement vanishes from total/completed counts. The conflict
+    stays visible as a quality flag."""
+    operating = _rec(event_id="ev_op")
+    marketing = _rec(
+        event_id="ev_mkt",
+        flight_number="EK2179",
+        airline_name="Emirates",
+        record_nature="marketing_codeshare",
+        flight_status="cancelled",
+        actual_arr_time=None,
+        source="aviationstack",
+        source_record_id="r2",
+    )
+    for records in ([operating, marketing], [dict(marketing), dict(operating)]):
+        events, audit, stats = deduplicate_with_audit([dict(r) for r in records])
+        assert len(events) == 1
+        assert events[0]["record_nature"] == "physical_movement"
+        assert events[0]["flight_status"] == "landed"
+        flags = events[0]["quality_flags"].split(";")
+        assert "has_marketing_codeshare_listing" in flags
+        assert "status_conflict_cancelled_vs_operated" in flags
+        daily = aggregate_daily_airport_movements(events)
+        assert daily[0]["total_movements"] == 1
+        assert daily[0]["completed_movements"] == 1
+        assert daily[0]["cancelled_count"] == 0
+
+
+def test_marketing_status_never_overrides_operating_status():
+    """Same principle, non-conflict direction: a landed marketing listing
+    must not upgrade a merely scheduled operating record, and a cancelled
+    listing must not cancel a scheduled operating record."""
+    for marketing_status in ("landed", "cancelled", "diverted"):
+        operating = _scheduled_operating(
+            flight_number="FZ1115", operating_flight_number="FZ1115")
+        marketing = _marketing_listing(
+            flight_number="EK2179", operating_flight_number="FZ1115",
+            flight_status=marketing_status)
+        events, audit, stats = deduplicate_with_audit([operating, marketing])
+        assert len(events) == 1
+        assert events[0]["flight_status"] == "scheduled", marketing_status
+
+
 def _scheduled_operating(**kw):
     base = dict(
         event_id="ev_op_sched",
