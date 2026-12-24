@@ -1727,19 +1727,26 @@ def _dynamic_export_meta(target_key: str) -> dict:
         meta["record_count"] = count
         if earliest and latest:
             meta["data_period"] = f"{earliest} to {latest}"
-            observed_end = observed_latest or earliest
+            # All-future edge: observed_latest is None when every
+            # record is a future schedule; falling back to earliest
+            # would publish a future "observation" period.
             meta["source_observation_period"] = (
-                f"{earliest} to {observed_end}")
+                f"{earliest} to {observed_latest}"
+                if observed_latest else None)
             meta["scheduled_horizon_end"] = (
                 latest if latest > today else None)
             meta["future_scheduled_record_count"] = future_count or 0
             meta["period_semantics"] = (
-                "source_observation_period ends at the generation "
-                "date; records dated later are published future "
-                "schedules, reported separately as "
+                "source_observation_period spans record dates up "
+                "to the generation date and INCLUDES "
+                "scheduled_service records, which are published "
+                "schedules, not observations of movement; only "
+                "physical_movement records are commercially "
+                "reported movements. Records dated later are "
+                "future schedules, reported separately as "
                 "scheduled_horizon_end / "
-                "future_scheduled_record_count, and are not "
-                "observations. data_period spans all records.")
+                "future_scheduled_record_count. data_period "
+                "spans all records.")
     if target_key in ("damascus_flight_events", "all_syrian_flight_events"):
         meta["source_provenance"] = (
             "Flightradar24 commercial feed, including records "
@@ -1765,7 +1772,10 @@ def get_export_sidecar(dataset: str):
         "X-Dataset-Category": meta.get("dataset_category", "unknown"),
         "X-Evidence-Level": meta.get("evidence_level", "unknown"),
         "X-Source-Provenance": meta.get("source_provenance", "Unknown"),
-        "X-Source-Observation-Period": meta.get("source_observation_period", "Unknown"),
+        # All-future datasets have source_observation_period=None;
+        # a None header value would crash the response.
+        "X-Source-Observation-Period": (
+            meta.get("source_observation_period") or "Unknown"),
         "X-Generation-Timestamp": meta.get("generation_timestamp", "2026-10-11T17:45:00Z"),
         "X-Known-Limitations": meta.get("known_limitations", "None")
     }

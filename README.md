@@ -243,4 +243,4 @@ $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD="1"; pytest tests/ -v -p no:langsmith
 
 - **الكود**: MIT — انظر [LICENSE](LICENSE).
 - **البيانات المشتقة والمنهجية**: CC BY 4.0 مع ذكر المصدر — انظر [DATA_LICENSE.md](DATA_LICENSE.md).
-- **تنبيه مصدر**: البيانات الخام من Flightradar24 وبوابة GACA (التي تعيد نشر FR24)؛ حقوق المصادر محفوظة، ولا يدّعي المشروع ملكية الخام، ويُوصى بالاستخدام غير التجاري حتى إذن المصدر. التفاصيل في [DATA_LICENSE.md](DATA_LICENSE.md) و[docs/LICENSING.md](docs/LICENSING.md).
+- **تنبيه مصدر**: البيانات الخام من Flightradar24 وبوابة GACA (التي تعيد نشر FR24)؛ حقوق المصادر محفوظة، ولا يدّعي المشروع ملكية الخام، ويُوصى بالاستخدام غير التجاري للبيانات الخام (لا قيد على المشتقات CC BY 4.0) حتى إذن المصدر. التفاصيل في [DATA_LICENSE.md](DATA_LICENSE.md) و[docs/LICENSING.md](docs/LICENSING.md).
