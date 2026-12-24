@@ -402,6 +402,9 @@ def normalize_aviationstack(raw_data: List[Dict[str, Any]], movement_type: str, 
 
 # 3. Flightradar24 Normalizer (Multi-Airport)
 def normalize_flightradar24(raw_data: List[Dict[str, Any]], movement_type: str, airport_id: str = "DAM") -> List[Dict[str, Any]]:
+    if not isinstance(raw_data, list):
+        # Redacted placeholder in the public tree (raw payload removed).
+        return []
     records = []
     reg_info = SYRIAN_AIRPORTS_REGISTRY.get(airport_id, {})
     airport_iata = reg_info.get("iata_code", airport_id)

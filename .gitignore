@@ -67,3 +67,12 @@ test_r/
 *.sqlite
 *.sqlite3
 data/**/backup_*
+
+# Commercial raw payloads are never redistributed in the public tree.
+# Ingestion may write them locally / to operational state; keep them out of master.
+data/raw/*flightradar24*_raw.json
+data/raw/*aviationstack*_raw.json
+data/raw/*gaca_fr24*_raw.json
+data/raw/snapshots/*flightradar24*_raw.json
+data/raw/snapshots/*aviationstack*_raw.json
+data/raw/snapshots/*gaca_fr24*_raw.json
