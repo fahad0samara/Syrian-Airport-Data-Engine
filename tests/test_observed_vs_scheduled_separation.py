@@ -120,7 +120,7 @@ def test_comparison_exposes_explicit_nature_counts():
 
 def test_homepage_renders_split_not_merged_headline():
     js = (ROOT / "static" / "redesign.js").read_text(encoding="utf-8")
-    assert "حركة مرصودة فعلياً" in js
+    assert "حركة مرصودة تجارياً" in js
     assert "سجل مجدول منشور" in js
     assert "حركة غير مؤكدة" in js
     assert "لا يُقرأ عددَ رحلات منفذة" in js

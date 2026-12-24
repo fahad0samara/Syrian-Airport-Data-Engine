@@ -12,6 +12,7 @@ from src.config import (
     DB_PATH,
     SYRIAN_AIRPORTS_REGISTRY,
 )
+from src.airline_names import count_unique_airlines, normalize_airline_name
 from src.database import get_connection, ensure_column_migrations
 from src.normalizer import get_timestamp_priority, determine_evidence_source, evaluate_cross_source_match
 
@@ -127,8 +128,9 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
         airlines = set()
         for _, row in op_group.iterrows():
             al = row.get("airline_name") or row.get("airline_iata") or row.get("airline_icao")
-            if al and str(al).strip():
-                airlines.add(str(al).strip())
+            key = normalize_airline_name(al)
+            if key:
+                airlines.add(key)
 
         daily_records.append({
             "airport_id": airport_id,
@@ -1186,6 +1188,10 @@ def persist_all_to_database_and_exports(
         # "total_verified_damascus_flights" sounded like a verified
         # total while most records are scheduled timetable listings,
         # so the name is gone and the nature split is explicit.
+        "damascus_commercially_reported_movement_records": len(dam_physical),
+        "deprecated_metrics": {
+            "total_verified_damascus_flights": "Removed misleading name; use damascus_commercially_reported_movement_records.",
+            "damascus_physical_movement_records": "Deprecated name; commercially reported, not sensor-verified."},
         "damascus_physical_movement_records": len(dam_physical),
         "damascus_scheduled_service_records": len(
             [e for e in dam_events
@@ -1206,10 +1212,9 @@ def persist_all_to_database_and_exports(
         "total_unique_aircraft": len({
             str(e["aircraft_registration"]).strip().upper()
             for e in dam_events if e.get("aircraft_registration")}),
-        "total_unique_airlines": len({
-            e["airline_name"] for e in dam_events
-            if e.get("airline_name")
-            and e.get("record_nature") != "marketing_codeshare"}),
+        "total_unique_airlines": count_unique_airlines(
+            e.get("airline_name") for e in dam_events
+            if e.get("record_nature") != "marketing_codeshare"),
         "deduplication_records_audited": len(audit_log),
     }
     with open(PROCESSED_DATA_DIR / "damascus_airport_summary.json", "w", encoding="utf-8") as f:

@@ -266,7 +266,9 @@ class TestDashboardUsabilityElements:
     def test_no_misleading_radar_verified_movement_claims(self, html_content):
         # Must not claim radar verified movements in UI cards
         assert "Physical Movement (Radar Verified)" not in html_content
-        assert "مرصودة فعلياً" in html_content
+        # commercially reported, never "actually observed" by sensor
+        assert "مرصودة تجارياً" in html_content
+        assert "مرصودة فعلياً" not in html_content
 
 
 class TestCryptographicIntegrityOfProtectedAssets:

@@ -5,7 +5,7 @@ function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/
 function safeHttpUrl(value){try{var u=new URL(String(value||''));return(u.protocol==='http:'||u.protocol==='https:')?u.href:'';}catch(e){return '';}}
 var $=function(s){return document.querySelector(s);};
 var $$=function(s){return Array.from(document.querySelectorAll(s));};
-var NATURE={scheduled_service:'مجدولة',physical_movement:'مرصودة فعلياً',marketing_codeshare:'مشاركة تسويقية',unverified_movement:'حركة غير مؤكدة'};
+var NATURE={scheduled_service:'مجدولة',physical_movement:'مرصودة تجارياً',marketing_codeshare:'مشاركة تسويقية',unverified_movement:'حركة غير مؤكدة'};
 var STATUS={scheduled:'مجدولة',landed:'هبطت',departed:'أقلعت',active:'جارية',cancelled:'ملغاة',diverted:'حوّلت مسارها',unknown:'غير معروفة',arrived:'وصلت'};
 var AIRPORT_AR={DAM:'دمشق',ALP:'حلب',DEZ:'دير الزور',LTK:'اللاذقية',KAC:'القامشلي',PMS:'تدمر'};
 var SOURCE_AR={damairport_official:'بوابة مطار دمشق (سابقاً)',alpairport_official:'بوابة مطار حلب (سابقاً)',flightradar24:'رصد تجاري',gaca_fr24_dam:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_alp:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_dez:'بوابة هيئة الطيران — إعادة نشر تجارية',aviationstack:'بيانات طيران تجارية',aviationstack_live:'بيانات طيران تجارية',official_portal:'بوابة رسمية',deirezzorairport_official:'بوابة مطار دير الزور (سابقاً)',qamishliairport_official:'بوابة مطار القامشلي',adsb_exchange:'رصد جوي تبادلي',flightaware_aeroapi:'رصد تجاري ثانٍ',opensky_network:'شبكة رصد مفتوحة',ourairports:'قاعدة بيانات مطارات مفتوحة',syria_economic_monitor:'مرصد اقتصادي سوري',syrian_eaip:'دليل الطيران السوري الإلكتروني'};
@@ -128,28 +128,24 @@ $('#hero-airport').addEventListener('change',renderHeroFlights);
 
 function loadHomeStats(){
   return getJson('/api/movements/stats').then(function(d){
-    /* Observed and scheduled are never merged into one headline:
-       most captured records are published timetable listings, only a
-       minority are commercially observed movements. Show the split. */
-    var byNature=d.record_nature_breakdown||{};
-    var observed=d.observed_physical_movement_count!=null?d.observed_physical_movement_count:(byNature.physical_movement||0);
-    var scheduled=d.scheduled_service_count!=null?d.scheduled_service_count:(byNature.scheduled_service||0);
-    var unverified=d.unverified_movement_count!=null?d.unverified_movement_count:(byNature.unverified_movement||0);
-    var codeshareTotal=d.marketing_codeshare_count!=null?d.marketing_codeshare_count:(byNature.marketing_codeshare||0);
-    var totalRecords=d.total_record_count!=null?d.total_record_count:(observed+scheduled+unverified+codeshareTotal);
-    var dates=(d.airport_events_breakdown||[]).map(function(a){return a.max_date;}).sort();
+    var codeshareTotal=d.marketing_codeshare_count!=null?d.marketing_codeshare_count:(d.airport_events_breakdown||[]).reduce(function(s,a){return s+(a.codeshare_cnt||0);},0);
+    var sc=d.scheduled_status_composition||{};
+    var schedNote='سجل مجدول منشور — لا يثبت الطيران'
+      +((sc.cancelled||sc.diverted||sc.unknown||sc.active)
+        ?' (منها ملغاة '+fmt(sc.cancelled||0)+'، محوّلة '+fmt(sc.diverted||0)+'، جارية '+fmt(sc.active||0)+'، حالة غير معروفة '+fmt(sc.unknown||0)+')':'');
     $('#hero-stats').innerHTML=
-       '<div class="stat"><span class="stat-num c-obs">'+fmt(observed)+'</span><span class="stat-label">حركة مرصودة فعلياً (وقت فعلي مُبلَّغ تجارياً)</span></div>'
-      +'<div class="stat"><span class="stat-num c-sched">'+fmt(scheduled)+'</span><span class="stat-label">سجل مجدول منشور (لا يثبت أن الرحلة طارت)</span></div>'
-      +'<div class="stat"><span class="stat-num">'+fmt(unverified)+'</span><span class="stat-label">حركة غير مؤكدة</span></div>'
-      +'<div class="stat"><span class="stat-num date" dir="ltr">'+escapeHtml(dates[dates.length-1]||'—')+'</span><span class="stat-label">أحدث تاريخ رحلة</span></div>'
-      +'<p class="note hero-split-note">إجمالي السجلات الملتقطة '+fmt(totalRecords)+' سجلاً'+(codeshareTotal?'، منها '+fmt(codeshareTotal)+' قائمة مشاركة تسويقية لا تُعد رحلات إضافية':'')+' — الإجمالي خليط مجدول ومرصود، فلا يُقرأ عددَ رحلات منفذة، ولا نسبة تنفيذ تُستنتج منه (لا مقام رسمياً كاملاً). '+fmt(d.total_unique_airlines)+' شركة طيران مشغّلة في السجلات.</p>';
+       '<div class="stat"><span class="stat-num orange">'+fmt(d.observed_commercially_reported_count)+'</span><span class="stat-label">حركة مرصودة تجارياً (وقت فعلي مُبلَّغ، في '+fmt(d.observed_dates_count)+' يوماً)</span></div>'
+      +'<div class="stat"><span class="stat-num">'+fmt(d.scheduled_record_count)+'</span><span class="stat-label">'+escapeHtml(schedNote)+'</span></div>'
+      +'<div class="stat"><span class="stat-num">'+fmt(d.unverified_record_count)+'</span><span class="stat-label">حركة غير مؤكدة'+(codeshareTotal?' (+'+fmt(codeshareTotal)+' قائمة مشاركة تسويقية لا تُعد رحلات إضافية)':'')+'</span></div>'
+      +'<div class="stat"><span class="stat-num">'+fmt(d.total_unique_airlines)+'</span><span class="stat-label">شركة طيران (بعد توحيد صيغ الأسماء)</span></div>'
+      +'<div class="stat"><span class="stat-num date" dir="ltr">'+escapeHtml(d.latest_observed_date||'—')+'</span><span class="stat-label">أحدث رصد</span></div>'
+      +'<div class="stat"><span class="stat-num date" dir="ltr">'+escapeHtml(d.furthest_scheduled_date||'—')+'</span><span class="stat-label">أبعد جدول منشور</span></div>'
+      +'<p class="note hero-split-note">إجمالي السجلات الملتقطة '+fmt(d.total_record_count)+' سجلاً — خليط مجدول ومرصود، فلا يُقرأ عددَ رحلات منفذة، ولا نسبة تنفيذ تُستنتج منه (لا مقام رسمياً كاملاً).</p>';
+    var scopeEl=$('#hero-scope');
+    if(scopeEl)scopeEl.textContent='النطاق الفعلي: سجلات من '+fmt((d.airports_with_records||[]).length)+' مطارات ('+(d.airports_with_records||[]).map(function(x){return AIRPORT_AR[x]||x;}).join('، ')+')، والمرصود تجارياً في '+fmt(d.observed_dates_count)+' يوماً فقط — لا ادعاء بتغطية كل رحلة أو كل مطار.';
     $('#home-coverage').innerHTML=(d.airport_events_breakdown||[]).slice().sort(function(a,b){return b.cnt-a.cnt;}).map(function(a){
       var mx=Math.max.apply(null,(d.airport_events_breakdown||[]).map(function(x){return x.operating_cnt!=null?x.operating_cnt:x.cnt;}).concat([1]));
-      var split=(a.observed_physical_movement_count!=null)
-        ?('<span class="c-obs">'+fmt(a.observed_physical_movement_count)+' مرصودة</span> · <span class="c-sched">'+fmt(a.scheduled_service_count)+' مجدولة</span>'+(a.unverified_movement_count?' · '+fmt(a.unverified_movement_count)+' غير مؤكدة':'')+(a.codeshare_cnt?' · +'+fmt(a.codeshare_cnt)+' تسويقي':''))
-        :(fmt(a.operating_cnt!=null?a.operating_cnt:a.cnt)+' سجل تشغيلي'+(a.codeshare_cnt?' + '+fmt(a.codeshare_cnt)+' تسويقي':''));
-      return '<div class="src-row"><span>'+escapeHtml(AIRPORT_AR[a.airport_id]||a.airport_id)+' <span dir="ltr">'+escapeHtml(a.airport_id)+'</span></span><span>'+split+' · '+fmt(a.operating_dates_count!=null?a.operating_dates_count:a.dates_count)+' يوم</span></div><div class="coverage-bar"><i style="width:'+Math.round(100*(a.operating_cnt!=null?a.operating_cnt:a.cnt)/mx)+'%"></i></div>';
+      return '<div class="src-row"><span>'+escapeHtml(AIRPORT_AR[a.airport_id]||a.airport_id)+' <span dir="ltr">'+escapeHtml(a.airport_id)+'</span></span><span>'+fmt(a.observed_cnt||0)+' مرصودة · '+fmt(a.scheduled_cnt||0)+' مجدولة · '+fmt(a.unverified_cnt||0)+' غير مؤكدة'+(a.codeshare_cnt?' + '+fmt(a.codeshare_cnt)+' تسويقي':'')+' · '+fmt(a.operating_dates_count!=null?a.operating_dates_count:a.dates_count)+' يوم</span></div><div class="coverage-bar"><i style="width:'+Math.round(100*(a.operating_cnt!=null?a.operating_cnt:a.cnt)/mx)+'%"></i></div>';
     }).join('')+'<p class="note">مطارات بلا سجلات في النافذة لا تظهر هنا — غيابها فجوة تغطية، لا صفر.</p>';
   }).catch(function(e){
     showLoadError($('#hero-stats'),'ملخص الحركة',loadHomeStats);
@@ -390,12 +386,15 @@ function renderRoutes(){
 }
 
 /* ── التاريخ والتغطية ── */
-function barChart(el,rows,valueFn,labelFn){
+function barChart(el,rows,valueFn,labelFn,opts){
+  opts=opts||{};
   if(!rows.length){el.innerHTML='<div class="empty">لا بيانات في هذه الفترة — فجوة معلنة.</div>';return;}
   var max=Math.max.apply(null,rows.map(valueFn).concat([1]));
-  el.innerHTML='<div class="chart-axis"><span>'+fmt(max)+'</span><span>0</span></div><div class="chart-bars">'+rows.map(function(r){
+  el.innerHTML='<div class="chart-axis"><span>'+fmt(max)+'</span><span>0</span></div><div class="chart-bars">'+rows.map(function(r,i){
     var v=valueFn(r);
-    return '<div class="bar" style="height:'+Math.max(3,100*v/max)+'%" title="'+escapeHtml(labelFn(r))+'"></div>';
+    var brk=(opts.breakBefore&&opts.breakBefore(r,i))?'<div class="chart-break" title="كسر تغطية: تغيّر مزيج الالتقاط"><span>كسر تغطية</span></div>':'';
+    var cls=opts.classFn?(' '+opts.classFn(r,i)):'';
+    return brk+'<div class="bar'+cls+'" style="height:'+Math.max(3,100*v/max)+'%" title="'+escapeHtml(labelFn(r))+'"></div>';
   }).join('')+'</div><div class="chart-x"><span dir="ltr">'+escapeHtml(labelFn(rows[0]).split(':')[0])+'</span><span dir="ltr">'+escapeHtml(labelFn(rows[rows.length-1]).split(':')[0])+'</span></div>';
 }
 function loadDaily(){
@@ -417,16 +416,17 @@ function loadDaily(){
     var max=Math.max.apply(null,rows.map(function(r){return r.observed+r.scheduled+r.unverified;}).concat([1]));
     $('#daily-chart').innerHTML=rows.length
       ?('<div class="chart-axis"><span>'+fmt(max)+'</span><span>0</span></div><div class="chart-bars">'
-        +rows.map(function(r){
+        +rows.map(function(r,i){
           var total=r.observed+r.scheduled+r.unverified;
+          var brk=(i>0&&((rows[i-1].observed>0)!==(r.observed>0)))?'<div class="chart-break" title="كسر تغطية: تغيّر مزيج الالتقاط"><span>كسر تغطية</span></div>':'';
           var seg=function(v,cls){return v?'<i class="bar-seg '+cls+'" style="height:'+(100*v/total)+'%"></i>':'';};
-          return '<div class="bar stacked" style="height:'+Math.max(3,100*total/max)+'%" title="'+escapeHtml(r.flight_date+': '+fmt(r.observed)+' مرصودة فعلياً · '+fmt(r.scheduled)+' مجدولة'+(r.unverified?' · '+fmt(r.unverified)+' غير مؤكدة':''))+'">'
+          return brk+'<div class="bar stacked" style="height:'+Math.max(3,100*total/max)+'%" title="'+escapeHtml(r.flight_date+': '+fmt(r.observed)+' مرصودة تجارياً · '+fmt(r.scheduled)+' مجدولة'+(r.unverified?' · '+fmt(r.unverified)+' غير مؤكدة':''))+'">'
             +seg(r.unverified,'seg-unv')+seg(r.scheduled,'seg-sched')+seg(r.observed,'seg-obs')+'</div>';
         }).join('')
         +'</div><div class="chart-x"><span dir="ltr">'+escapeHtml(rows[0].flight_date)+'</span><span dir="ltr">'+escapeHtml(rows[rows.length-1].flight_date)+'</span></div>')
       :'<div class="empty">لا بيانات في هذه الفترة — فجوة معلنة.</div>';
     $('#daily-note').textContent=rows.length
-      ?(fmt(rows.length)+' يوماً بسجلات، من '+rows[0].flight_date+' إلى '+rows[rows.length-1].flight_date+'. كل عمود مقسوم: أخضر مرصود فعلياً، أزرق مجدول منشور، رمادي غير مؤكد — قوائم المشاركة التسويقية مستبعدة لأنها ليست رحلات إضافية. المزيج يختلف من يوم لآخر (منها أيام بلا التقاط AviationStack، الذي يُلتقط 24 يوماً في الشهر لدمشق وحلب صباحاً)؛ فتفاوت الأعمدة قد يعكس تفاوت التغطية لا تفاوت الحركة، وغياب الأخضر في يوم لا يعني أن رحلاته لم تطر. الأيام الغائبة من الرسم فجوات تغطية، لا أصفار.')
+      ?(fmt(rows.length)+' يوماً بسجلات، من '+rows[0].flight_date+' إلى '+rows[rows.length-1].flight_date+'. كل عمود مقسوم: أخضر مرصود تجارياً، أزرق مجدول منشور، رمادي غير مؤكد — قوائم المشاركة التسويقية مستبعدة لأنها ليست رحلات إضافية. المزيج يختلف من يوم لآخر (منها أيام بلا التقاط AviationStack، الذي يُلتقط 24 يوماً في الشهر لدمشق وحلب صباحاً)؛ فتفاوت الأعمدة قد يعكس تفاوت التغطية لا تفاوت الحركة، وغياب الأخضر في يوم لا يعني أن رحلاته لم تطر، وخط «كسر تغطية» يعلّم الانتقال بين أيام فيها رصد وأيام مجدولة فقط. الأيام الغائبة من الرسم فجوات تغطية، لا أصفار.')
       :'لا أيام مسجلة لهذا المطار بعد.';
   }).catch(function(e){$('#daily-note').textContent='';showLoadError($('#daily-chart'),'السجلات اليومية الملتقطة',loadDaily);throw e;});
 }
@@ -436,8 +436,11 @@ function loadComparison(){
   $('#comparison-table-body').innerHTML='<tr><td colspan="5">جارٍ التحميل…</td></tr>';
   return getJson('/api/movements/comparison?airport_id='+encodeURIComponent(apt)).then(function(d){
     var rows=(d.comparison||[]).slice().sort(function(a,b){return String(b.flight_date).localeCompare(String(a.flight_date));});
+    var csc=d.scheduled_status_composition||{};
+    var cnote=$('#comparison-note');
+    if(cnote&&Object.keys(csc).length)cnote.textContent='تركيبة «المجدولة» لهذا المطار ليست نقية: مجدولة الحالة '+fmt(csc.scheduled||0)+'، ملغاة '+fmt(csc.cancelled||0)+'، محوّلة '+fmt(csc.diverted||0)+'، جارية '+fmt(csc.active||0)+'، حالة غير معروفة '+fmt(csc.unknown||0)+' — فلا تُقرأ كلها رحلات ستطير. '+cnote.textContent.replace(/^تركيبة[^.]*\. /,'');
     $('#comparison-table-body').innerHTML=rows.length?rows.map(function(r){
-      return '<tr><td dir="ltr">'+escapeHtml(r.flight_date)+'</td><td>'+fmt(r.unique_event_count)+'</td><td>'+fmt(r.scheduled_service_count)+'</td><td>'+fmt(r.commercial_operational_event_count)+'</td><td>'+fmt(r.codeshare_record_count)+'</td></tr>';
+      return '<tr><td dir="ltr">'+escapeHtml(r.flight_date)+'</td><td>'+fmt(r.observed_unique_movement_count!=null?r.observed_unique_movement_count:r.unique_event_count)+'</td><td>'+fmt(r.scheduled_service_count)+'</td><td>'+fmt(r.commercial_operational_event_count)+'</td><td>'+fmt(r.codeshare_record_count)+'</td></tr>';
     }).join(''):'<tr><td colspan="5">لا سجلات لهذا المطار في النافذة — فجوة، لا صفر.</td></tr>';
   }).catch(function(e){showLoadError($('#comparison-table-body'),'جدول المقارنة',loadComparison,5);throw e;});
 }
@@ -456,11 +459,14 @@ function loadHist2024(dir){
   $('#hist2024-summary').innerHTML='<p class="note">جارٍ التحميل…</p>';
   return getJson('/api/movements/historical-2024'+(dir?'?movement_type='+encodeURIComponent(dir):'')).then(function(d){
     var rows=d.records||d.data||[];
-    $('#hist2024-summary').innerHTML='<p class="note">'+fmt(d.total)+' سجلاً يومياً مجمّعاً، من '+escapeHtml(d.earliest_observed_date)+' إلى '+escapeHtml(d.latest_observed_date)+(dir?' — '+(dir==='arrival'?'وصول فقط':'مغادرة فقط'):'')+'.</p>';
+    var comp=d.status_composition||{};
+    $('#hist2024-summary').innerHTML='<p class="note">'+fmt(d.total)+' صفاً يومياً (289 يوماً × اتجاهين)، من '+escapeHtml(d.earliest_observed_date)+' إلى '+escapeHtml(d.latest_observed_date)+(dir?' — '+(dir==='arrival'?'وصول فقط':'مغادرة فقط'):'')+'. تركيبة الحالات في المجموع: هبطت '+fmt(comp.landed||0)+'، مجدولة '+fmt(comp.scheduled||0)+'، جارية '+fmt(comp.active||0)+'، غير معروفة '+fmt(comp.unknown||0)+'، محوّلة '+fmt(comp.diverted||0)+'، ملغاة '+fmt(comp.cancelled||0)+' — المجموع الشهري وحده يخفي هذه التركيبة.</p>';
     var byMonth={};
     rows.forEach(function(r){var m=String(r.flight_date).slice(0,7);byMonth[m]=(byMonth[m]||0)+(r.total_recorded_operations||0);});
     var months=Object.keys(byMonth).sort().map(function(m){return{month:m,total:byMonth[m]};});
-    barChart($('#hist2024-chart'),months,function(r){return r.total;},function(r){return r.month+': '+r.total+' عملية مجمّعة';});
+    barChart($('#hist2024-chart'),months,function(r){return r.total;},
+      function(r){return r.month+': '+r.total+' عملية مجمّعة'+(r.month==='2024-10'?' (شهر جزئي حتى 2024-10-15)':'');},
+      {classFn:function(r){return r.month==='2024-10'?'bar-partial':'';}});
   }).catch(function(e){$('#hist2024-chart').innerHTML='';showLoadError($('#hist2024-summary'),'سجلات 2024',function(){return loadHist2024(dir);});throw e;});
 }
 $$('[data-hist]').forEach(function(b){
@@ -479,7 +485,8 @@ function loadMethod(){
   var healthP=getJson('/api/ingestion/health').then(function(d){
     var asOf=d.data_as_of||{};
     $('#ingestion-summary').innerHTML='<p>الحالة العامة: <b>'+escapeHtml({OPERATIONAL:'يعمل',STALE:'بيانات قديمة',DEGRADED:'متعثر جزئياً'}[d.overall_status]||'انظر التفاصيل')+'</b>'
-      +' · أحدث تاريخ رحلة: <span dir="ltr">'+escapeHtml(asOf.latest_flight_date||'—')+'</span>'
+      +' · أحدث رصد: <span dir="ltr">'+escapeHtml(asOf.latest_observed_date||'—')+'</span>'
+      +' · أبعد جدول منشور: <span dir="ltr">'+escapeHtml(asOf.furthest_scheduled_date||'—')+'</span>'
       +' · آخر جلب ناجح: <span dir="ltr">'+escapeHtml(String(asOf.last_successful_retrieval||'—').slice(0,16).replace('T',' '))+'</span></p>';
     var src=(d.sources_health||[]).filter(function(s){return s.last_successful_retrieval;});
     $('#sources-list').innerHTML=src.length?src.map(function(s){
@@ -521,7 +528,8 @@ function loadDedup(){
   $('#dedup-summary').innerHTML='جارٍ التحميل…';
   return getJson('/api/deduplication?limit=100').then(function(d){
     state.loaded.dedup=true;
-    $('#dedup-summary').innerHTML='<p class="note">سُجّلت '+fmt(d.total_comparisons_logged)+' مقارنة مطابقة بين المصادر. الحالات الغامضة تبقى منفصلة ولا تُدمج قسراً — التكرار المحتمل معلن، لا مخفي. وتطابق سجلين من مزودين لا يُحسب تأكيداً مزدوجاً ما لم يثبت استقلال تغذيتيهما.</p>';
+    var ov=d.overlap_audit||{};
+    $('#dedup-summary').innerHTML='<p class="note">ازدواج معلن لا مخفي: '+fmt(ov.scheduled_observed_same_leg_pairs||0)+' زوج مجدول+مرصود للرحلة نفسها، و'+fmt((ov.duplicate_scheduled_keys||[]).length)+' مفاتيح مجدولة مكررة'+((ov.duplicate_scheduled_keys||[]).length?' ('+ov.duplicate_scheduled_keys.map(function(x){return escapeHtml(x.flight_number)+' في '+escapeHtml(x.flight_date);}).join('، ')+')':'')+' — الأعداد الرئيسية مفصولة بطبيعة السجل فلا يُحسب أيٌّ منها رحلة إضافية في مجموع واحد.</p><p class="note">سُجّلت '+fmt(d.total_comparisons_logged)+' مقارنة مطابقة بين المصادر. الحالات الغامضة تبقى منفصلة ولا تُدمج قسراً — التكرار المحتمل معلن، لا مخفي. وتطابق سجلين من مزودين لا يُحسب تأكيداً مزدوجاً ما لم يثبت استقلال تغذيتيهما.</p>';
   }).catch(function(e){showLoadError($('#dedup-summary'),'مقارنات مطابقة المصادر',loadDedup);throw e;})
     .then(function(){state.loading.dedup=false;},function(e){state.loading.dedup=false;throw e;});
 }
@@ -534,7 +542,7 @@ function loadFids(dir){
   return getJson(url).then(function(d){
     var s=d.summary||{};
     $('#fids-summary').innerHTML='<p class="note">جداول شاشات عرض مؤرشفة: '+fmt(s.total_archived_fids_records)+' سجل مجدول معروض على '+fmt(s.calendar_days_covered)+' يوماً'
-      +(dir?' ('+(dir==='arrival'?'وصول':'مغادرة')+')':'')+' — معلومات مجدولة مؤرشفة، ليست حركات مرصودة فعلياً.</p>';
+      +(dir?' ('+(dir==='arrival'?'وصول':'مغادرة')+')':'')+' — معلومات مجدولة مؤرشفة، ليست حركات مرصودة تجارياً.</p>';
   }).catch(function(e){showLoadError($('#fids-summary'),'جداول الشاشات المؤرشفة',function(){return loadFids(dir);});throw e;});
 }
 $$('[data-fids]').forEach(function(b){
