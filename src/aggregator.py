@@ -1182,10 +1182,22 @@ def persist_all_to_database_and_exports(
         "marketing_codeshare_records": len(
             [e for e in dam_events
              if e.get("record_nature") == "marketing_codeshare"]),
-        # Physical-movement records only; "verified" in the old
-        # frozen file counted far more than this population.
-        "total_verified_damascus_flights": len(dam_physical),
+        # Observed vs scheduled, separated: the old frozen file's
+        # "total_verified_damascus_flights" sounded like a verified
+        # total while most records are scheduled timetable listings,
+        # so the name is gone and the nature split is explicit.
         "damascus_physical_movement_records": len(dam_physical),
+        "damascus_scheduled_service_records": len(
+            [e for e in dam_events
+             if e.get("record_nature") == "scheduled_service"]),
+        "damascus_unverified_movement_records": len(
+            [e for e in dam_events
+             if e.get("record_nature") == "unverified_movement"]),
+        "damascus_events_by_record_nature": {
+            nature: len([e for e in dam_events
+                         if e.get("record_nature") == nature])
+            for nature in ("physical_movement", "scheduled_service",
+                           "unverified_movement", "marketing_codeshare")},
         "earliest_damascus_flight_date": dam_dates[0] if dam_dates else None,
         "latest_damascus_flight_date": dam_dates[-1] if dam_dates else None,
         "historical_2024_records_count": len(hist_records),

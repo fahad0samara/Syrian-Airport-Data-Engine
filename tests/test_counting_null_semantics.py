@@ -1,7 +1,8 @@
 """Counting defects from the 2026-12-23 live-data audit.
 
 - Schedule-only days showed unique_operating/resolved = 0 (absence as zero).
-- total_verified_flights equalled the whole DAM record count.
+- total_verified_flights equalled the whole DAM record count
+  (name since removed as misleading; observed count is explicit).
 - Daily completed_movements/unique_aircraft_count were 0 unobserved.
 """
 from fastapi.testclient import TestClient
@@ -41,10 +42,14 @@ def test_observed_day_counts_stay_numeric():
     assert day["resolved_commercial_movement_count"] > 0
 
 
-def test_total_verified_is_physical_only():
+def test_observed_count_is_physical_only_and_honestly_named():
     stats = client.get("/api/movements/stats").json()
-    assert stats["total_verified_flights"] == stats["dam_physical_movement_count"]
-    assert stats["dam_total_record_count"] > stats["total_verified_flights"]
+    assert "total_verified_flights" not in stats
+    assert stats["dam_physical_movement_count"] > 0
+    assert stats["dam_total_record_count"] > \
+        stats["dam_physical_movement_count"]
+    assert stats["observed_physical_movement_count"] >= \
+        stats["dam_physical_movement_count"]
 
 
 def test_daily_unobserved_nulls():

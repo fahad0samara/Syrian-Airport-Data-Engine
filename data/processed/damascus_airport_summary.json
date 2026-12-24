@@ -7,8 +7,15 @@
   "total_damascus_records": 1563,
   "operating_records_excluding_marketing_codeshares": 1529,
   "marketing_codeshare_records": 34,
-  "total_verified_damascus_flights": 98,
   "damascus_physical_movement_records": 98,
+  "damascus_scheduled_service_records": 1428,
+  "damascus_unverified_movement_records": 3,
+  "damascus_events_by_record_nature": {
+    "physical_movement": 98,
+    "scheduled_service": 1428,
+    "unverified_movement": 3,
+    "marketing_codeshare": 34
+  },
   "earliest_damascus_flight_date": "2026-09-30",
   "latest_damascus_flight_date": "2026-10-31",
   "historical_2024_records_count": 578,

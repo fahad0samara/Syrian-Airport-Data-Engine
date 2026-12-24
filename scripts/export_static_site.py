@@ -42,7 +42,7 @@ FIDS_DEFAULT = "start_date=2026-07-05&end_date=2026-09-09"
 def export_urls() -> list[str]:
     urls = [
         "/api/movements/stats",
-        "/api/movements/verified?limit=1",
+        "/api/movements/observed?limit=1",
         "/api/movements/scheduled?limit=1",
         "/api/movements/unverified?limit=1",
         "/api/historical-coverage/timeline",
@@ -56,7 +56,8 @@ def export_urls() -> list[str]:
         "/api/historical-archive/snapshots",
         "/api/historical-archive/comparisons",
     ]
-    urls += [f"/api/movements/comparison?airport_id={a}" for a in AIRPORTS]
+    urls += [f"/api/movements/comparison?airport_id={a}"
+             for a in ["all"] + AIRPORTS]
     urls += [f"/api/movements/daily?airport_id={a}"
              for a in ["all", "DAM", "ALP", "DEZ", "LTK", "KAC"]]
     urls += [f"/api/geo/{kind}" + (f"?record_nature={n}" if n else "")

@@ -184,7 +184,12 @@ def test_tracked_summaries_are_derived_not_frozen():
             == syrian["total_canonical_events"])
     # The old frozen file claimed 394 verified flights to 2026-10-12.
     assert dam["latest_damascus_flight_date"] >= "2026-10-31"
-    assert dam["total_verified_damascus_flights"] == \
+    assert "total_verified_damascus_flights" not in dam
+    assert sum(dam["damascus_events_by_record_nature"].values()) == \
+        dam["total_damascus_records"]
+    assert dam["damascus_events_by_record_nature"]["physical_movement"] == \
+        dam["damascus_physical_movement_records"]
+    assert dam["damascus_scheduled_service_records"] > \
         dam["damascus_physical_movement_records"]
     assert dam["total_damascus_records"] == \
         dam["operating_records_excluding_marketing_codeshares"] \

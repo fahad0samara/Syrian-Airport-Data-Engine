@@ -278,3 +278,9 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .coverage-bar i{margin-inline-start:auto}
 #hero-flight-list{mask-image:linear-gradient(180deg,#000 96%,transparent)}
 @media(max-width:900px){.nature-chips{flex-wrap:wrap}.hero-flights-head select{flex:1}}
+
+.hero-split-note{flex-basis:100%;margin:0}
+.stat-num.c-obs{color:var(--green)}.stat-num.c-sched{color:var(--blue)}
+.bar.stacked{display:flex;flex-direction:column;background:none;overflow:hidden}
+.bar-seg{display:block;width:100%}
+.seg-obs{background:var(--green)}.seg-sched{background:var(--blue)}.seg-unv{background:var(--grey)}

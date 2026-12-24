@@ -590,11 +590,34 @@ def get_daily_movements(
                 + (r.get("active_count") or 0)):
             r["completed_movements"] = None
             r["unique_aircraft_count"] = None
+        # Legacy state snapshots labelled days "complete_verified" /
+        # "observed" / "incomplete" from mere record presence. Presence
+        # of records proves nothing about coverage completeness, and a
+        # mostly-scheduled day is not "verified": restate the label as
+        # what the data actually shows (which directions are present),
+        # matching the aggregator, until the next publish rewrites it.
+        if r.get("coverage_status") in (
+                "complete_verified", "observed", "incomplete"):
+            if (r.get("arrival_count") or 0) > 0 and \
+                    (r.get("departure_count") or 0) > 0:
+                r["coverage_status"] = "both_directions_present"
+            elif (r.get("arrival_count") or 0) > 0 or \
+                    (r.get("departure_count") or 0) > 0:
+                r["coverage_status"] = "single_direction_only"
+            else:
+                r["coverage_status"] = "no_records_present"
 
     return {
         "airport_id": airport_id or "all",
         "total_days": len(rows),
         "count": len(rows),
+        "counting_note": (
+            "total_movements mixes scheduled timetable records with "
+            "commercially observed movements; read scheduled_count and "
+            "completed_movements separately. A scheduled record does "
+            "not prove the flight operated, and coverage_status only "
+            "states which directions are present -- no day is "
+            "'complete' or 'verified' from record presence alone."),
         "daily_movements": rows,
         "data": rows
     }
@@ -653,10 +676,11 @@ def get_historical_2024(
         "data": rows
     }
 
-@app.get("/api/movements/verified")
+@app.get("/api/movements/observed")
+@app.get("/api/movements/verified", deprecated=True)
 @app.get("/api/movements/operational")
 @app.get("/api/movements/commercially-reported")
-def get_verified_movements(
+def get_observed_movements(
     airport_id: Optional[str] = Query(None, description="Filter by airport ID (DAM, ALP, DEZ, etc.) or omit for all"),
     date: Optional[str] = Query(None, description="Filter by YYYY-MM-DD"),
     start_date: Optional[str] = Query(None, description="Start date YYYY-MM-DD"),
@@ -670,6 +694,10 @@ def get_verified_movements(
     with actual departure/arrival timestamps cross-matched from commercial feeds).
     Marketing codeshares and unverified schedule-only records are excluded.
     Direct on-field runway sensor telemetry remains pending.
+
+    Canonical path is /api/movements/observed: these records are
+    commercially observed, not independently "verified" -- the old
+    /api/movements/verified alias is deprecated for that reason.
     """
     query = "SELECT * FROM flight_events WHERE record_nature = 'physical_movement'"
     params = []
@@ -708,6 +736,8 @@ def get_verified_movements(
 
     return {
         "record_nature": "physical_movement",
+        "canonical_endpoint": "/api/movements/observed",
+        "deprecated_aliases": ["/api/movements/verified"],
         "event_classification": "commercially_reported_operational_event",
         "description": "Commercially reported operational events with actual departure/arrival status timestamps (excluding marketing codeshares and unverified schedule-only records). Direct on-ground runway sensor telemetry is pending.",
         "airport_filter": airport_id or "all_syrian_airports",
@@ -821,6 +851,9 @@ def get_movements_comparison(
             "scheduled_record_count": r["scheduled_record_count"],
             "scheduled_service_count": r["scheduled_record_count"],
             "commercial_operational_event_count": r["commercial_operational_event_count"],
+            "observed_physical_movement_count": r["commercial_operational_event_count"],
+            "unverified_movement_count": r["unverified_count"],
+            "marketing_codeshare_count": r["codeshare_record_count"],
             "codeshare_record_count": r["codeshare_record_count"],
             "matched_codeshare_record_count": matched_cs,
             "unmatched_codeshare_record_count": unmatched_cs_rows,
@@ -1019,8 +1052,17 @@ def get_stats():
         SELECT airport_id, COUNT(*) as cnt,
                SUM(CASE WHEN record_nature != 'marketing_codeshare'
                         THEN 1 ELSE 0 END) as operating_cnt,
+               SUM(CASE WHEN record_nature = 'physical_movement'
+                        THEN 1 ELSE 0 END)
+                   as observed_physical_movement_count,
+               SUM(CASE WHEN record_nature = 'scheduled_service'
+                        THEN 1 ELSE 0 END) as scheduled_service_count,
+               SUM(CASE WHEN record_nature = 'unverified_movement'
+                        THEN 1 ELSE 0 END) as unverified_movement_count,
                SUM(CASE WHEN record_nature = 'marketing_codeshare'
                         THEN 1 ELSE 0 END) as codeshare_cnt,
+               SUM(CASE WHEN record_nature = 'marketing_codeshare'
+                        THEN 1 ELSE 0 END) as marketing_codeshare_count,
                MIN(flight_date) as min_date, MAX(flight_date) as max_date,
                COUNT(DISTINCT flight_date) as dates_count,
                COUNT(DISTINCT CASE WHEN record_nature != 'marketing_codeshare'
@@ -1078,21 +1120,62 @@ def get_stats():
         """)
         top_conn = [dict(r) for r in cursor.fetchall()]
 
+        # Observed vs scheduled, separated at the top level: the
+        # headline total mixes both, so every consumer gets the split
+        # without having to re-derive it (partner review 2026-12-24:
+        # ~240 observed of 2,258 records, the rest mostly scheduled).
+        cursor.execute("""
+        SELECT record_nature, COUNT(*) as cnt
+        FROM flight_events
+        GROUP BY record_nature
+        """)
+        nature_stats = {r[0]: r[1] for r in cursor.fetchall()}
+
+    total_records = sum(nature_stats.values())
+    marketing_count = nature_stats.get("marketing_codeshare", 0)
     return {
         "engine_version": "2.0-all-syrian-airports",
         "iata": "DAM",
         "airport_events_breakdown": apt_stats,
-        "total_verified_flights": dam_physical_count,
+        "total_record_count": total_records,
+        "operating_record_count": total_records - marketing_count,
+        "record_nature_breakdown": {
+            "physical_movement": nature_stats.get("physical_movement", 0),
+            "scheduled_service": nature_stats.get("scheduled_service", 0),
+            "unverified_movement": nature_stats.get("unverified_movement", 0),
+            "marketing_codeshare": marketing_count,
+        },
+        "observed_physical_movement_count":
+            nature_stats.get("physical_movement", 0),
+        "scheduled_service_count": nature_stats.get("scheduled_service", 0),
+        "unverified_movement_count":
+            nature_stats.get("unverified_movement", 0),
+        "marketing_codeshare_count": marketing_count,
         "dam_total_record_count": dam_count,
         "dam_physical_movement_count": dam_physical_count,
         "flight_statuses": status_stats,
         "flight_statuses_operating": status_stats_operating,
         "marketing_codeshare_brands": marketing_brands,
-        "counting_note": "airport_events_breakdown.cnt counts every stored record; operating_cnt, flight_statuses_operating, total_unique_airlines and top_connected_airports exclude marketing codeshare listings.",
+        "counting_note": (
+            "total_record_count mixes scheduled timetable records with "
+            "commercially observed movements -- always read it with "
+            "record_nature_breakdown: observed_physical_movement_count "
+            "(record_nature='physical_movement', reported actual time) "
+            "vs scheduled_service_count (published timetable, does not "
+            "prove the flight operated) vs unverified_movement_count; "
+            "marketing codeshare listings are not extra flights and are "
+            "excluded from operating_record_count. There is no complete "
+            "official denominator, so no execution/cancellation rate "
+            "can be derived from these counts. "
+            "airport_events_breakdown.cnt counts every stored record; "
+            "operating_cnt, flight_statuses_operating, "
+            "total_unique_airlines and top_connected_airports exclude "
+            "marketing codeshare listings."),
         "total_unique_aircraft": unique_aircraft,
         "unique_aircraft_tracked": unique_aircraft,
         "distinct_reported_aircraft_registrations": unique_aircraft,
         "deprecated_metrics": {
+            "total_verified_flights": "Removed: it counted only DAM physical_movement records while sounding like a verified all-airport total. Use observed_physical_movement_count (all airports) or dam_physical_movement_count (DAM only).",
             "total_unique_aircraft": "Deprecated: equates commercial tail codes with verified airframes. Use 'distinct_reported_aircraft_registrations' instead.",
             "unique_aircraft_tracked": "Deprecated: implies continuous radar sensor tracking. Use 'distinct_reported_aircraft_registrations' instead."
         },

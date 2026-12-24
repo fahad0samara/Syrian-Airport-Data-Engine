@@ -128,16 +128,28 @@ $('#hero-airport').addEventListener('change',renderHeroFlights);
 
 function loadHomeStats(){
   return getJson('/api/movements/stats').then(function(d){
-    var total=(d.airport_events_breakdown||[]).reduce(function(s,a){return s+(a.operating_cnt!=null?a.operating_cnt:a.cnt);},0);
-    var codeshareTotal=(d.airport_events_breakdown||[]).reduce(function(s,a){return s+(a.codeshare_cnt||0);},0);
+    /* Observed and scheduled are never merged into one headline:
+       most captured records are published timetable listings, only a
+       minority are commercially observed movements. Show the split. */
+    var byNature=d.record_nature_breakdown||{};
+    var observed=d.observed_physical_movement_count!=null?d.observed_physical_movement_count:(byNature.physical_movement||0);
+    var scheduled=d.scheduled_service_count!=null?d.scheduled_service_count:(byNature.scheduled_service||0);
+    var unverified=d.unverified_movement_count!=null?d.unverified_movement_count:(byNature.unverified_movement||0);
+    var codeshareTotal=d.marketing_codeshare_count!=null?d.marketing_codeshare_count:(byNature.marketing_codeshare||0);
+    var totalRecords=d.total_record_count!=null?d.total_record_count:(observed+scheduled+unverified+codeshareTotal);
     var dates=(d.airport_events_breakdown||[]).map(function(a){return a.max_date;}).sort();
     $('#hero-stats').innerHTML=
-       '<div class="stat"><span class="stat-num orange">'+fmt(total)+'</span><span class="stat-label">سجل رحلة تشغيلي'+(codeshareTotal?' (+'+fmt(codeshareTotal)+' قائمة مشاركة تسويقية لا تُعد رحلات إضافية)':'')+'</span></div>'
-      +'<div class="stat"><span class="stat-num">'+fmt(d.total_unique_airlines)+'</span><span class="stat-label">شركة طيران</span></div>'
-      +'<div class="stat"><span class="stat-num date" dir="ltr">'+escapeHtml(dates[dates.length-1]||'—')+'</span><span class="stat-label">أحدث تاريخ رحلة</span></div>';
+       '<div class="stat"><span class="stat-num c-obs">'+fmt(observed)+'</span><span class="stat-label">حركة مرصودة فعلياً (وقت فعلي مُبلَّغ تجارياً)</span></div>'
+      +'<div class="stat"><span class="stat-num c-sched">'+fmt(scheduled)+'</span><span class="stat-label">سجل مجدول منشور (لا يثبت أن الرحلة طارت)</span></div>'
+      +'<div class="stat"><span class="stat-num">'+fmt(unverified)+'</span><span class="stat-label">حركة غير مؤكدة</span></div>'
+      +'<div class="stat"><span class="stat-num date" dir="ltr">'+escapeHtml(dates[dates.length-1]||'—')+'</span><span class="stat-label">أحدث تاريخ رحلة</span></div>'
+      +'<p class="note hero-split-note">إجمالي السجلات الملتقطة '+fmt(totalRecords)+' سجلاً'+(codeshareTotal?'، منها '+fmt(codeshareTotal)+' قائمة مشاركة تسويقية لا تُعد رحلات إضافية':'')+' — الإجمالي خليط مجدول ومرصود، فلا يُقرأ عددَ رحلات منفذة، ولا نسبة تنفيذ تُستنتج منه (لا مقام رسمياً كاملاً). '+fmt(d.total_unique_airlines)+' شركة طيران مشغّلة في السجلات.</p>';
     $('#home-coverage').innerHTML=(d.airport_events_breakdown||[]).slice().sort(function(a,b){return b.cnt-a.cnt;}).map(function(a){
       var mx=Math.max.apply(null,(d.airport_events_breakdown||[]).map(function(x){return x.operating_cnt!=null?x.operating_cnt:x.cnt;}).concat([1]));
-      return '<div class="src-row"><span>'+escapeHtml(AIRPORT_AR[a.airport_id]||a.airport_id)+' <span dir="ltr">'+escapeHtml(a.airport_id)+'</span></span><span>'+fmt(a.operating_cnt!=null?a.operating_cnt:a.cnt)+' سجل تشغيلي'+(a.codeshare_cnt?' + '+fmt(a.codeshare_cnt)+' تسويقي':'')+' · '+fmt(a.operating_dates_count!=null?a.operating_dates_count:a.dates_count)+' يوم</span></div><div class="coverage-bar"><i style="width:'+Math.round(100*(a.operating_cnt!=null?a.operating_cnt:a.cnt)/mx)+'%"></i></div>';
+      var split=(a.observed_physical_movement_count!=null)
+        ?('<span class="c-obs">'+fmt(a.observed_physical_movement_count)+' مرصودة</span> · <span class="c-sched">'+fmt(a.scheduled_service_count)+' مجدولة</span>'+(a.unverified_movement_count?' · '+fmt(a.unverified_movement_count)+' غير مؤكدة':'')+(a.codeshare_cnt?' · +'+fmt(a.codeshare_cnt)+' تسويقي':''))
+        :(fmt(a.operating_cnt!=null?a.operating_cnt:a.cnt)+' سجل تشغيلي'+(a.codeshare_cnt?' + '+fmt(a.codeshare_cnt)+' تسويقي':''));
+      return '<div class="src-row"><span>'+escapeHtml(AIRPORT_AR[a.airport_id]||a.airport_id)+' <span dir="ltr">'+escapeHtml(a.airport_id)+'</span></span><span>'+split+' · '+fmt(a.operating_dates_count!=null?a.operating_dates_count:a.dates_count)+' يوم</span></div><div class="coverage-bar"><i style="width:'+Math.round(100*(a.operating_cnt!=null?a.operating_cnt:a.cnt)/mx)+'%"></i></div>';
     }).join('')+'<p class="note">مطارات بلا سجلات في النافذة لا تظهر هنا — غيابها فجوة تغطية، لا صفر.</p>';
   }).catch(function(e){
     showLoadError($('#hero-stats'),'ملخص الحركة',loadHomeStats);
@@ -389,12 +401,32 @@ function barChart(el,rows,valueFn,labelFn){
 function loadDaily(){
   var apt=$('#daily-airport').value;
   $('#daily-chart').innerHTML='<div class="empty">جارٍ التحميل…</div>';
-  return getJson('/api/movements/daily?airport_id='+encodeURIComponent(apt)).then(function(d){
-    var rows=(d.daily_movements||[]).slice().sort(function(a,b){return String(a.flight_date).localeCompare(String(b.flight_date));});
-    barChart($('#daily-chart'),rows,function(r){return r.total_movements||0;},
-      function(r){return r.flight_date+': '+r.total_movements+' سجل ملتقط (مجدول ومرصود معاً)';});
+  /* Stacked by record nature from the comparison endpoint: a single
+     mixed total bar hid that most days are scheduled listings with
+     few or no observed movements. Codeshare listings are excluded
+     (not extra flights); unverified shown in grey. */
+  return getJson('/api/movements/comparison?airport_id='+encodeURIComponent(apt)).then(function(d){
+    var byDate={};
+    (d.comparison||[]).forEach(function(r){
+      var day=byDate[r.flight_date]||(byDate[r.flight_date]={flight_date:r.flight_date,observed:0,scheduled:0,unverified:0});
+      day.observed+=r.observed_physical_movement_count!=null?r.observed_physical_movement_count:(r.commercial_operational_event_count||0);
+      day.scheduled+=r.scheduled_service_count||0;
+      day.unverified+=r.unverified_movement_count!=null?r.unverified_movement_count:(r.unverified_count||0);
+    });
+    var rows=Object.keys(byDate).sort().map(function(k){return byDate[k];});
+    var max=Math.max.apply(null,rows.map(function(r){return r.observed+r.scheduled+r.unverified;}).concat([1]));
+    $('#daily-chart').innerHTML=rows.length
+      ?('<div class="chart-axis"><span>'+fmt(max)+'</span><span>0</span></div><div class="chart-bars">'
+        +rows.map(function(r){
+          var total=r.observed+r.scheduled+r.unverified;
+          var seg=function(v,cls){return v?'<i class="bar-seg '+cls+'" style="height:'+(100*v/total)+'%"></i>':'';};
+          return '<div class="bar stacked" style="height:'+Math.max(3,100*total/max)+'%" title="'+escapeHtml(r.flight_date+': '+fmt(r.observed)+' مرصودة فعلياً · '+fmt(r.scheduled)+' مجدولة'+(r.unverified?' · '+fmt(r.unverified)+' غير مؤكدة':''))+'">'
+            +seg(r.unverified,'seg-unv')+seg(r.scheduled,'seg-sched')+seg(r.observed,'seg-obs')+'</div>';
+        }).join('')
+        +'</div><div class="chart-x"><span dir="ltr">'+escapeHtml(rows[0].flight_date)+'</span><span dir="ltr">'+escapeHtml(rows[rows.length-1].flight_date)+'</span></div>')
+      :'<div class="empty">لا بيانات في هذه الفترة — فجوة معلنة.</div>';
     $('#daily-note').textContent=rows.length
-      ?(fmt(rows.length)+' يوماً بسجلات، من '+rows[0].flight_date+' إلى '+rows[rows.length-1].flight_date+'. كل عمود مجموع سجلات ذلك اليوم من المصادر المتاحة فيه، بمزيج قد يختلف من يوم لآخر (منها أيام بلا التقاط AviationStack، الذي يُلتقط 24 يوماً في الشهر لدمشق وحلب صباحاً)؛ فتفاوت الأعمدة قد يعكس تفاوت التغطية لا تفاوت الحركة. الأيام الغائبة من الرسم فجوات تغطية، لا أصفار.')
+      ?(fmt(rows.length)+' يوماً بسجلات، من '+rows[0].flight_date+' إلى '+rows[rows.length-1].flight_date+'. كل عمود مقسوم: أخضر مرصود فعلياً، أزرق مجدول منشور، رمادي غير مؤكد — قوائم المشاركة التسويقية مستبعدة لأنها ليست رحلات إضافية. المزيج يختلف من يوم لآخر (منها أيام بلا التقاط AviationStack، الذي يُلتقط 24 يوماً في الشهر لدمشق وحلب صباحاً)؛ فتفاوت الأعمدة قد يعكس تفاوت التغطية لا تفاوت الحركة، وغياب الأخضر في يوم لا يعني أن رحلاته لم تطر. الأيام الغائبة من الرسم فجوات تغطية، لا أصفار.')
       :'لا أيام مسجلة لهذا المطار بعد.';
   }).catch(function(e){$('#daily-note').textContent='';showLoadError($('#daily-chart'),'السجلات اليومية الملتقطة',loadDaily);throw e;});
 }
