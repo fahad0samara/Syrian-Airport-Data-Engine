@@ -61,7 +61,8 @@ def test_api_stats():
     assert res.status_code == 200
     data = res.json()
     assert data["iata"] == "DAM"
-    assert data["total_verified_flights"] > 0
+    assert data["observed_physical_movement_count"] > 0
+    assert "total_verified_flights" not in data
     assert "unique_aircraft_tracked" in data
     assert "airport_events_breakdown" in data
 
