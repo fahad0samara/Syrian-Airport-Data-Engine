@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 
 from src.config import RAW_DATA_DIR, DB_PATH
-from src.database import ensure_column_migrations, get_connection
+from src.database import (
+    ensure_column_migrations, ensure_source_registry_rows, get_connection,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -153,6 +155,9 @@ class BaseSourceAdapter:
             # audit row is lost on any path that ingests before
             # init_db()/publish runs the migration.
             ensure_column_migrations(conn)
+            # Seed GACA registry rows first, else the freshness UPDATE
+            # below is a silent no-op for the live FR24 line.
+            ensure_source_registry_rows(conn)
             cur = conn.cursor()
             run_id = f"run_{self.source_id}_{airport_id or 'ALL'}_{ts_str}_{uuid.uuid4().hex[:6]}"
             cur.execute("""

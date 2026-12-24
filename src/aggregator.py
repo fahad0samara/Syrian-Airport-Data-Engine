@@ -13,7 +13,9 @@ from src.config import (
     SYRIAN_AIRPORTS_REGISTRY,
 )
 from src.airline_names import count_unique_airlines, normalize_airline_name
-from src.database import get_connection, ensure_column_migrations
+from src.database import (
+    get_connection, ensure_column_migrations, ensure_source_registry_rows,
+)
 from src.normalizer import get_timestamp_priority, determine_evidence_source, evaluate_cross_source_match
 
 def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -772,6 +774,9 @@ def persist_all_to_database_and_exports(
         # references (estimated_*_time); add them idempotently first
         # instead of failing the whole publish. Data is preserved.
         ensure_column_migrations(conn)
+        # GACA rows must exist or their freshness/health is invisible;
+        # INSERT OR IGNORE preserves any recorded freshness.
+        ensure_source_registry_rows(conn)
         cursor = conn.cursor()
 
         # Load existing flight events for monotonic reconciliation
