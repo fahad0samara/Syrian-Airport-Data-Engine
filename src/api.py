@@ -23,6 +23,7 @@ from src.config import (
     AIRPORT_NAME,
     SYRIAN_AIRPORTS_REGISTRY,
 )
+from src.airline_names import count_unique_airlines
 from src.database import get_connection
 from src.freshness import assess_source, derive_overall_status
 from src.time_utils import normalize_timestamp_to_utc  # noqa: F401  (re-exported)
@@ -590,6 +591,9 @@ def get_daily_movements(
                 + (r.get("active_count") or 0)):
             r["completed_movements"] = None
             r["unique_aircraft_count"] = None
+        # total_movements mixes scheduled and observed records; the
+        # honest name travels beside it.
+        r["captured_record_count"] = r.get("total_movements")
         # Legacy state snapshots labelled days "complete_verified" /
         # "observed" / "incomplete" from mere record presence. Presence
         # of records proves nothing about coverage completeness, and a
@@ -659,7 +663,18 @@ def get_historical_2024(
         cursor.execute(query, params)
         rows = [dict(r) for r in cursor.fetchall()]
 
+    status_composition = {}
+    for col in ("active", "cancelled", "diverted", "landed",
+                "scheduled", "unknown"):
+        status_composition[col] = sum(r.get(col) or 0 for r in rows)
     return {
+        "status_composition": status_composition,
+        "partial_final_month": {
+            "month": "2024-10", "through": "2024-10-15",
+            "note": "October 2024 is partial (1-15 Oct only) and must "
+                    "not be compared with complete months."},
+        "record_unit_note": "total counts daily rows: 289 days x 2 "
+                            "directions = 578 rows, not 578 days.",
         "dataset_name": "Syria Economic Monitor 2024 Gateway Operations Time Series",
         "scope": "DAM_ALP_LTK",
         "included_airports": ["DAM", "ALP", "LTK"],
@@ -832,6 +847,18 @@ def get_movements_comparison(
         cursor.execute(codeshare_query, cs_params)
         cs_map = {(r["flight_date"], r["airport_id"]): (r["matched"] or 0, r["ambiguous_candidates"] or 0, r["unmatched_rows"] or 0) for r in cursor.fetchall()}
 
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        comp_query = ("SELECT flight_status, COUNT(*) FROM flight_events "
+                      "WHERE record_nature = 'scheduled_service'")
+        comp_params = []
+        if airport_id and airport_id.lower() != "all":
+            comp_query += " AND airport_id = ?"
+            comp_params.append(airport_id.upper())
+        comp_query += " GROUP BY flight_status"
+        cursor.execute(comp_query, comp_params)
+        scheduled_status_composition = dict(cursor.fetchall())
+
     rows = []
     for r in raw_rows:
         key = (r["flight_date"], r["airport_id"])
@@ -868,6 +895,7 @@ def get_movements_comparison(
             # resolved distinct movement count, never COUNT(*) over
             # scheduled+codeshare+unverified rows of the same leg.
             # The raw row count stays available as total_records.
+            "observed_unique_movement_count": resolved,
             "unique_event_count": resolved,
             "codeshare_matched_to_operating_flight": matched_cs,
             "codeshare_ambiguous_or_unmatched": ambig_candidates,
@@ -883,6 +911,7 @@ def get_movements_comparison(
     return {
         "airport_id": airport_id or "all",
         "total_days": len(rows),
+        "scheduled_status_composition": scheduled_status_composition,
         "comparison": rows,
         "warning": "Commercially reported events represent airline operational status updates, not physical runway radar sensor contacts. Marketing codeshares represent partner listings for existing operating aircraft and are not added to operational flight totals.",
         "field_definitions": {
@@ -900,7 +929,8 @@ def get_movements_comparison(
             "confirmed_unique_movement_count": "Deprecated alias for 'resolved_commercial_movement_count'. Retained for backward compatibility; 'confirmed' refers to commercial identity resolution across listings, NOT ground radar or runway sensor contacts.",
             "ambiguous_movement_identity_count": "Count of candidate movements (such as unmatched marketing codeshares) whose operational identity cannot be confidently resolved on that date.",
             "unique_flight_movement_count": "Count of distinct operational movement legs (airport, date, direction, operating flight). Does not represent certified ground radar sensor contacts.",
-            "unique_event_count": "Alias of resolved_commercial_movement_count: distinct resolved operational movement legs. NOT the raw record count (see total_records); codeshare/scheduled/unverified rows do not raise it."
+            "observed_unique_movement_count": "Distinct resolved commercially reported movement legs; null on a day with no observation (unknown, not zero).",
+            "unique_event_count": "Deprecated alias of observed_unique_movement_count (resolved commercially reported movement legs only). NOT the raw record count (see total_records); codeshare/scheduled/unverified rows do not raise it."
         },
         "deduplication_rules": [
             "Operating Flight Services: unique_operating_flight_count counts distinct service callsigns (operating flight numbers are commercial designations, NOT physical aircraft registrations or distinct flight legs).",
@@ -1061,6 +1091,18 @@ def get_stats():
                         THEN 1 ELSE 0 END) as unverified_movement_count,
                SUM(CASE WHEN record_nature = 'marketing_codeshare'
                         THEN 1 ELSE 0 END) as codeshare_cnt,
+               SUM(CASE WHEN record_nature = 'physical_movement'
+                        THEN 1 ELSE 0 END) as observed_cnt,
+               SUM(CASE WHEN record_nature = 'scheduled_service'
+                        THEN 1 ELSE 0 END) as scheduled_cnt,
+               SUM(CASE WHEN record_nature = 'unverified_movement'
+                        THEN 1 ELSE 0 END) as unverified_cnt,
+               COUNT(DISTINCT CASE WHEN record_nature = 'physical_movement'
+                                   THEN flight_date END) as observed_dates_count,
+               MAX(CASE WHEN record_nature = 'physical_movement'
+                        THEN flight_date END) as latest_observed_date,
+               MAX(CASE WHEN record_nature = 'scheduled_service'
+                        THEN flight_date END) as furthest_scheduled_date,
                SUM(CASE WHEN record_nature = 'marketing_codeshare'
                         THEN 1 ELSE 0 END) as marketing_codeshare_count,
                MIN(flight_date) as min_date, MAX(flight_date) as max_date,
@@ -1094,10 +1136,32 @@ def get_stats():
         cursor.execute("SELECT COUNT(DISTINCT NULLIF(aircraft_registration, '')) FROM flight_events WHERE record_nature != 'marketing_codeshare';")
         unique_aircraft = cursor.fetchone()[0]
 
-        cursor.execute("SELECT COUNT(DISTINCT NULLIF(airline_name, '')) FROM flight_events WHERE record_nature != 'marketing_codeshare';")
-        unique_airlines = cursor.fetchone()[0]
-        cursor.execute("SELECT COUNT(DISTINCT NULLIF(airline_name, '')) FROM flight_events WHERE record_nature = 'marketing_codeshare';")
-        marketing_brands = cursor.fetchone()[0]
+        # Airline names are normalised before counting: raw provider
+        # strings (AJet/Ajet, Syrian Air/SyrianAir, 'empty', 'UN')
+        # inflated the distinct count by roughly half.
+        cursor.execute("SELECT airline_name FROM flight_events WHERE record_nature != 'marketing_codeshare';")
+        unique_airlines = count_unique_airlines(
+            r[0] for r in cursor.fetchall())
+        cursor.execute("SELECT airline_name FROM flight_events WHERE record_nature = 'marketing_codeshare';")
+        marketing_brands = count_unique_airlines(
+            r[0] for r in cursor.fetchall())
+        # Headline nature split + scheduled-status composition: the
+        # scheduled bucket is not pure (it contains active/cancelled/
+        # diverted/unknown statuses) and must be declared beside it.
+        cursor.execute("""
+        SELECT record_nature, COUNT(*) as cnt,
+               COUNT(DISTINCT flight_date) as dates_count,
+               MAX(flight_date) as max_date
+        FROM flight_events GROUP BY record_nature
+        """)
+        nature_stats = {r["record_nature"]: dict(r)
+                        for r in cursor.fetchall()}
+        cursor.execute("""
+        SELECT flight_status, COUNT(*) as cnt FROM flight_events
+        WHERE record_nature = 'scheduled_service'
+        GROUP BY flight_status
+        """)
+        scheduled_status = dict(cursor.fetchall())
 
         cursor.execute("SELECT COUNT(*) FROM flight_events WHERE airport_id = 'DAM';")
         dam_count = cursor.fetchone()[0]
@@ -1120,38 +1184,49 @@ def get_stats():
         """)
         top_conn = [dict(r) for r in cursor.fetchall()]
 
-        # Observed vs scheduled, separated at the top level: the
-        # headline total mixes both, so every consumer gets the split
-        # without having to re-derive it (partner review 2026-12-24:
-        # ~240 observed of 2,258 records, the rest mostly scheduled).
-        cursor.execute("""
-        SELECT record_nature, COUNT(*) as cnt
-        FROM flight_events
-        GROUP BY record_nature
-        """)
-        nature_stats = {r[0]: r[1] for r in cursor.fetchall()}
-
-    total_records = sum(nature_stats.values())
-    marketing_count = nature_stats.get("marketing_codeshare", 0)
+    total_records = sum(v["cnt"] for v in nature_stats.values())
+    marketing_count = nature_stats.get(
+        "marketing_codeshare", {}).get("cnt", 0)
     return {
         "engine_version": "2.0-all-syrian-airports",
         "iata": "DAM",
         "airport_events_breakdown": apt_stats,
+        # Observed / scheduled / unverified are three separate
+        # headline counts, never one combined total: a scheduled
+        # record does not prove the flight flew.
+        "observed_commercially_reported_count": nature_stats.get(
+            "physical_movement", {}).get("cnt", 0),
+        "scheduled_record_count": nature_stats.get(
+            "scheduled_service", {}).get("cnt", 0),
+        "unverified_record_count": nature_stats.get(
+            "unverified_movement", {}).get("cnt", 0),
+        "marketing_codeshare_record_count": nature_stats.get(
+            "marketing_codeshare", {}).get("cnt", 0),
+        "observed_dates_count": nature_stats.get(
+            "physical_movement", {}).get("dates_count", 0),
+        "latest_observed_date": nature_stats.get(
+            "physical_movement", {}).get("max_date"),
+        "furthest_scheduled_date": nature_stats.get(
+            "scheduled_service", {}).get("max_date"),
+        "scheduled_status_composition": scheduled_status,
+        "airports_with_records": sorted(
+            r["airport_id"] for r in apt_stats if r["cnt"]),
         "total_record_count": total_records,
         "operating_record_count": total_records - marketing_count,
         "record_nature_breakdown": {
-            "physical_movement": nature_stats.get("physical_movement", 0),
-            "scheduled_service": nature_stats.get("scheduled_service", 0),
-            "unverified_movement": nature_stats.get("unverified_movement", 0),
+            "physical_movement": nature_stats.get("physical_movement", {}).get("cnt", 0),
+            "scheduled_service": nature_stats.get("scheduled_service", {}).get("cnt", 0),
+            "unverified_movement": nature_stats.get("unverified_movement", {}).get("cnt", 0),
             "marketing_codeshare": marketing_count,
         },
         "observed_physical_movement_count":
-            nature_stats.get("physical_movement", 0),
-        "scheduled_service_count": nature_stats.get("scheduled_service", 0),
+            nature_stats.get("physical_movement", {}).get("cnt", 0),
+        "scheduled_service_count": nature_stats.get("scheduled_service", {}).get("cnt", 0),
         "unverified_movement_count":
-            nature_stats.get("unverified_movement", 0),
+            nature_stats.get("unverified_movement", {}).get("cnt", 0),
         "marketing_codeshare_count": marketing_count,
         "dam_total_record_count": dam_count,
+        "dam_commercially_reported_movement_count": dam_physical_count,
         "dam_physical_movement_count": dam_physical_count,
         "flight_statuses": status_stats,
         "flight_statuses_operating": status_stats_operating,
@@ -1176,6 +1251,7 @@ def get_stats():
         "distinct_reported_aircraft_registrations": unique_aircraft,
         "deprecated_metrics": {
             "total_verified_flights": "Removed: it counted only DAM physical_movement records while sounding like a verified all-airport total. Use observed_physical_movement_count (all airports) or dam_physical_movement_count (DAM only).",
+            "dam_physical_movement_count": "Deprecated name: 'physical' overstates a commercially reported actual time. Use 'dam_commercially_reported_movement_count'.",
             "total_unique_aircraft": "Deprecated: equates commercial tail codes with verified airframes. Use 'distinct_reported_aircraft_registrations' instead.",
             "unique_aircraft_tracked": "Deprecated: implies continuous radar sensor tracking. Use 'distinct_reported_aircraft_registrations' instead."
         },
@@ -1220,7 +1296,40 @@ def get_deduplication(
         cursor.execute(query, params)
         rows = [dict(r) for r in cursor.fetchall()]
 
+    # Declared overlap audit: scheduled+observed rows for the same
+    # leg and duplicated scheduled keys are counted and shown, never
+    # silently merged or double-counted in headline figures (the
+    # headline split keeps the natures separate).
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+        SELECT COUNT(*) FROM (
+          SELECT flight_date, airport_id, movement_type,
+                 UPPER(REPLACE(flight_number, ' ', '')) AS fn
+          FROM flight_events
+          WHERE record_nature IN ('scheduled_service',
+                                  'physical_movement')
+          GROUP BY 1, 2, 3, 4
+          HAVING COUNT(DISTINCT record_nature) = 2)
+        """)
+        sched_obs_pairs = cursor.fetchone()[0]
+        cursor.execute("""
+        SELECT flight_date, airport_id, movement_type, flight_number,
+               COUNT(*) AS n
+        FROM flight_events
+        WHERE record_nature = 'scheduled_service'
+        GROUP BY 1, 2, 3, 4 HAVING n > 1
+        """)
+        dup_scheduled = [dict(r) for r in cursor.fetchall()]
     return {
+        "overlap_audit": {
+            "scheduled_observed_same_leg_pairs": sched_obs_pairs,
+            "duplicate_scheduled_keys": dup_scheduled,
+            "note": "Same-leg scheduled+observed pairs and duplicated "
+                    "scheduled keys are declared here; headline "
+                    "counts keep observed/scheduled/unverified "
+                    "separate so neither is double-counted as a "
+                    "flight total."},
         "total_records": total,
         "total_comparisons_logged": total,
         "limit": limit,
@@ -1270,6 +1379,10 @@ def get_ingestion_health():
         # can see how current the dataset itself is.
         cursor.execute("SELECT max(flight_date) AS latest_flight_date FROM flight_events")
         latest_flight_date = cursor.fetchone()["latest_flight_date"]
+        cursor.execute("SELECT max(flight_date) FROM flight_events WHERE record_nature = 'physical_movement'")
+        latest_observed_date = cursor.fetchone()[0]
+        cursor.execute("SELECT max(flight_date) FROM flight_events WHERE record_nature = 'scheduled_service'")
+        furthest_scheduled_date = cursor.fetchone()[0]
 
     # Freshness is computed from the age of each source's last successful
     # retrieval (see src/freshness.py); the stored freshness_indicator
@@ -1286,6 +1399,8 @@ def get_ingestion_health():
         "generated_at": now.isoformat(),
         "data_as_of": {
             "latest_flight_date": latest_flight_date,
+            "latest_observed_date": latest_observed_date,
+            "furthest_scheduled_date": furthest_scheduled_date,
             "last_successful_retrieval": max(last_successes) if last_successes else None,
         },
         "summary": status_summary,

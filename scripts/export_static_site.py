@@ -179,7 +179,7 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
     # UI assets are part of the published version: a JS/CSS-only fix
     # must change the version stamp instead of hiding behind it.
     for asset in ("index.html", "static-mode.js", "redesign.css",
-                  "redesign.js", "air_traffic_monitor.html"):
+                  "redesign.js"):
         asset_path = ROOT / "static" / asset
         if asset_path.exists():
             digest.update(asset.encode())

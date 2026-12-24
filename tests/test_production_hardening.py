@@ -95,8 +95,11 @@ def test_cors_no_wildcard_and_no_credentials():
     assert res.headers.get("access-control-allow-credentials") != "true"
 
 
-def test_escape_html_defined_and_used_in_both_dashboards():
-    for name in ("index.html", "air_traffic_monitor.html"):
+def test_escape_html_defined_and_used_in_dashboard():
+    # The legacy air_traffic_monitor.html was deleted (misleading
+    # titles/claims); it must not come back.
+    assert not (STATIC_DIR / "air_traffic_monitor.html").exists()
+    for name in ("index.html",):
         html = (STATIC_DIR / name).read_text(encoding="utf-8")
         if name == "index.html":
             html += (STATIC_DIR / "redesign.js").read_text(encoding="utf-8")

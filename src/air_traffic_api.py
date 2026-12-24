@@ -41,15 +41,6 @@ REQUIRED_COLUMNS = [
     "observed_or_derived"
 ]
 
-@router.get("/monitor", response_class=HTMLResponse)
-@router.get("/air-traffic", response_class=HTMLResponse)
-def get_air_traffic_monitor_page():
-    """Serves the standalone Syrian Air Traffic Monitor page."""
-    file_path = STATIC_DIR / "air_traffic_monitor.html"
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail="Air Traffic Monitor page not found.")
-    return HTMLResponse(content=file_path.read_text(encoding="utf-8"))
-
 logger = logging.getLogger(__name__)
 
 # Cache for the primary CSV, keyed by (path, mtime_ns, size) so a refreshed

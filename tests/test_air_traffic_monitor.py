@@ -33,14 +33,10 @@ from src.air_traffic_api import load_primary_flight_events, apply_filters, compu
 client = TestClient(app)
 
 def test_01_page_routes_and_main_dashboard_preserved():
-    """Verify monitor page routes and confirm main / and /data dashboard is preserved."""
-    res_monitor = client.get("/monitor")
-    assert res_monitor.status_code == 200
-    assert "مرصد الحركة الجوية السورية" in res_monitor.text
-    assert "Syrian Air Traffic Monitor" in res_monitor.text
-
-    res_air = client.get("/air-traffic")
-    assert res_air.status_code == 200
+    """Legacy monitor page deleted (misleading titles); main
+    dashboard preserved, API endpoints below still served."""
+    assert client.get("/monitor").status_code == 404
+    assert client.get("/air-traffic").status_code == 404
 
     res_root = client.get("/")
     assert res_root.status_code == 200

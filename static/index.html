@@ -33,7 +33,8 @@
       <div class="hero-map" id="hero-map" aria-label="خريطة مسارات الطيران من سوريا وإليها"><div class="empty">جارٍ تحميل خريطة المسارات… إن بقيت فارغة فبيانات الخريطة لم تُحمَّل، لا أن لا مسارات.</div></div>
       <div class="hero-panel">
         <h1>إلى أين تصل سوريا جواً؟</h1>
-        <p class="hero-lead">نتتبّع ما تلتقطه المصادر المتاحة من رحلات مدنية من المطارات السورية وإليها، ونفرّق دائماً بين ما كان <b class="c-sched">مجدولاً</b> وما <b class="c-obs">رُصد تجارياً بوقت فعلي مُبلَّغ</b>. لا أرقام بلا مصدر، وما لم يُلتقط يبقى فجوة معلنة، لا صفراً.</p>
+        <p class="hero-lead">نعرض ما تلتقطه المصادر المتاحة فقط، لا كل رحلة مدنية: السجلات الحالية من ثلاثة مطارات (دمشق وحلب ودير الزور)، والمرصود منها محدود الأيام، وبقية المطارات فجوة تغطية لا صفر. ونفرّق دائماً بين ما كان <b class="c-sched">مجدولاً</b> وما <b class="c-obs">رُصد تجارياً بوقت فعلي مُبلَّغ</b> — الرقم الرئيسي مفصول ثلاثة أعداد، لا مجموعاً واحداً.</p>
+        <p class="note" id="hero-scope"></p>
         <p class="note" id="data-as-of">البيانات حتى: <!--DATA_AS_OF-->تاريخ حداثة البيانات يُعلن عند تحميل اللقطة<!--/DATA_AS_OF--></p>
         <div class="hero-stats" id="hero-stats"><div class="stat"><span class="stat-num">…</span><span class="stat-label">جارٍ التحميل</span></div></div>
         <div class="hero-actions">
@@ -44,7 +45,7 @@
           <span class="chips-label">الخريطة تعرض:</span>
           <button class="chip active" aria-pressed="true" data-nature="">الكل</button>
           <button class="chip" aria-pressed="false" data-nature="scheduled_service">مجدولة</button>
-          <button class="chip" aria-pressed="false" data-nature="physical_movement">مرصودة فعلياً</button>
+          <button class="chip" aria-pressed="false" data-nature="physical_movement">مرصودة تجارياً</button>
           <button class="chip" aria-pressed="false" data-nature="marketing_codeshare">مشاركة تسويقية</button>
           <button class="chip" aria-pressed="false" data-nature="unverified_movement">حركة غير مؤكدة</button>
         </div>
@@ -72,7 +73,7 @@
         <h2>كيف تقرأ الأرقام؟</h2>
         <ul class="rules">
           <li><b class="c-sched">مجدولة</b> — رحلة منشورة في جدول، لا تعني أنها طارت.</li>
-          <li><b class="c-obs">مرصودة فعلياً</b> — سجل بوقت فعلي مُبلَّغ من مزود تتبع تجاري (Flightradar24)، لا تأكيداً بمستشعر مدرج أرضي.</li>
+          <li><b class="c-obs">مرصودة تجارياً</b> — سجل بوقت فعلي مُبلَّغ من مزود تتبع تجاري (Flightradar24)، لا تأكيداً بمستشعر مدرج أرضي.</li>
           <li><b>غياب البيانات ليس صفراً</b> — مطار بلا سجلات يعني «لا نعرف»، لا «لا رحلات».</li>
         </ul>
         <button class="btn-ghost" data-goto="method">المنهجية والمصادر بالتفصيل</button>
@@ -87,7 +88,7 @@
 
   <section class="view" id="view-flights">
     <h1 class="view-title">الرحلات</h1>
-    <p class="view-lead">ابحث وصفِّ — النتائج تتحدث فوراً أثناء الكتابة. كل بطاقة تقول صراحة إن كانت الرحلة مجدولة أم مرصودة فعلياً.</p>
+    <p class="view-lead">ابحث وصفِّ — النتائج تتحدث فوراً أثناء الكتابة. كل بطاقة تقول صراحة إن كانت الرحلة مجدولة أم مرصودة تجارياً.</p>
     <div class="filters" role="search">
       <label class="f-search">بحث
         <input type="search" id="flight-search" placeholder="رقم رحلة، شركة، مدينة، كود مطار…">
@@ -107,7 +108,7 @@
         <select id="flight-nature">
           <option value="">الكل</option>
           <option value="scheduled_service">مجدولة</option>
-          <option value="physical_movement">مرصودة فعلياً</option>
+          <option value="physical_movement">مرصودة تجارياً</option>
           <option value="marketing_codeshare">مشاركة تسويقية</option>
           <option value="unverified_movement">حركة غير مؤكدة</option>
         </select>
@@ -137,7 +138,7 @@
       <div id="route-map" aria-label="خريطة المسارات"></div>
       <div class="map-legend">
         <span><i class="sw sched"></i>مجدولة</span>
-        <span><i class="sw obs"></i>مرصودة فعلياً</span>
+        <span><i class="sw obs"></i>مرصودة تجارياً</span>
         <span><i class="sw code"></i>مشاركة تسويقية (متقطع)</span>
         <span><i class="sw unv"></i>غير مؤكدة (منقّط)</span>
       </div>
@@ -157,7 +158,7 @@
     <article class="card">
       <div class="card-head">
         <h2>سجلات يومية ملتقطة — مرصود ومجدول منفصلان</h2>
-        <div class="map-legend"><span><i class="sw obs"></i>مرصودة فعلياً</span><span><i class="sw sched"></i>مجدولة منشورة</span><span><i class="sw unv"></i>غير مؤكدة</span></div>
+        <div class="map-legend"><span><i class="sw obs"></i>مرصودة تجارياً</span><span><i class="sw sched"></i>مجدولة منشورة</span><span><i class="sw unv"></i>غير مؤكدة</span></div>
         <select id="daily-airport" aria-label="المطار">
           <option value="all">كل المطارات</option>
           <option value="DAM">دمشق DAM</option>
@@ -183,9 +184,9 @@
           <option value="PMS">تدمر PMS</option>
         </select>
       </div>
-      <p class="note">المشاركة التسويقية إدراج شريك لرحلة يشغّلها غيره — لا تُحسب رحلة إضافية. هذه الأعداد وصفية ولا تُقسم على بعضها: «مجدولة» تعدّ إدراجات جداول منشورة، و«مرصودة» تعدّ أرجلاً التقطها مصدر تجاري بوقت فعلي مُبلَّغ، وتغطية المصدرين تختلف يوماً بيوم. لا مقام رسمياً كاملاً، فلا نسبة تنفيذ ولا نسبة إلغاء تُستنتج من هذا الجدول؛ وغياب رحلة عن عمود المرصود لا يعني أنها لم تطر.</p>
+      <p class="note" id="comparison-note">المشاركة التسويقية إدراج شريك لرحلة يشغّلها غيره — لا تُحسب رحلة إضافية. هذه الأعداد وصفية ولا تُقسم على بعضها: «مجدولة» تعدّ إدراجات جداول منشورة، و«مرصودة» تعدّ أرجلاً التقطها مصدر تجاري بوقت فعلي مُبلَّغ، وتغطية المصدرين تختلف يوماً بيوم. لا مقام رسمياً كاملاً، فلا نسبة تنفيذ ولا نسبة إلغاء تُستنتج من هذا الجدول؛ وغياب رحلة عن عمود المرصود لا يعني أنها لم تطر.</p>
       <div class="table-wrap"><table>
-        <thead><tr><th>التاريخ</th><th>أرجل مرصودة محلولة الهوية</th><th>مجدولة</th><th>مرصودة فعلياً</th><th>مشاركة تسويقية</th></tr></thead>
+        <thead><tr><th>التاريخ</th><th>حركات مرصودة فريدة (محلولة الهوية)</th><th>مجدولة</th><th>مرصودة تجارياً</th><th>مشاركة تسويقية</th></tr></thead>
         <tbody id="comparison-table-body"></tbody>
       </table></div>
     </article>
@@ -206,7 +207,7 @@
           <button class="seg-btn" data-hist="departure">مغادرة</button>
         </div>
       </div>
-      <p class="note">تجميع إقليمي (دمشق وحلب واللاذقية) من مصدر أرشيفي — لا يُدمج مع سلسلة دمشق اليومية ولا يُقرأ كحركة مطار واحد.</p>
+      <p class="note">تجميع إقليمي (دمشق وحلب واللاذقية) من مصدر أرشيفي — لا يُدمج مع سلسلة دمشق اليومية ولا يُقرأ كحركة مطار واحد. عمود تشرين الأول 2024 مخطَّط لأنه جزئي (حتى 2024-10-15) ولا يُقارن بشهر كامل، وتركيبة الحالات معلنة بجانب المجموع.</p>
       <div id="hist2024-summary"></div>
       <div id="hist2024-chart" class="daily-chart"></div>
     </article>
@@ -224,7 +225,7 @@
       <h2>قواعد القراءة الصادقة</h2>
       <ul class="rules">
         <li>بوابة هيئة الطيران المدني السورية تعيد نشر بيانات تجارية — ليست مصدراً رسمياً مستقلاً، ولا تُحسب شاهداً ثانياً مع مصدرها.</li>
-        <li>لا حركة «مرصودة فعلياً» بلا وقت فعلي مُبلَّغ تجارياً؛ المجدول وحده لا يثبت أن الرحلة طارت، ولا مستشعر مدرج يؤكدها.</li>
+        <li>لا حركة «مرصودة تجارياً» بلا وقت فعلي مُبلَّغ تجارياً؛ المجدول وحده لا يثبت أن الرحلة طارت، ولا مستشعر مدرج يؤكدها.</li>
         <li>إيقاع الالتقاط: بوابة هيئة الطيران تُجلب يومياً. أما AviationStack فيُلتقط في 24 يوماً موزعة على الشهر (دمشق وحلب فقط، التقاط صباحي) التزاماً بالحصة المجانية؛ فهو عيّنة أيام لا سلسلة يومية، وأيام غيابه فجوات التقاط مخططة لا صفر حركة، ولا تُستوفى من أيام مجاورة.</li>
         <li>AviationStack مصدر تجاري ثانٍ لقناة النشر، لا شاهد مستقل مثبت: لم يثبت أن تغذيته مستقلة الأصل عن Flightradar24، فقد يشترك المزودون في تغذية أصلية واحدة. لذلك لا يُحسب تطابق السجلين تأكيداً مزدوجاً، ولا يُصنَّف سجل AviationStack وحده حركة مرصودة.</li>
         <li>لا نسبة تنفيذ ولا أرقام ركاب أو شحن — لا يوجد مقام رسمي كامل بعد.</li>
@@ -235,7 +236,7 @@
         <summary>محاذير قراءة الأرقام التاريخية — افتح قبل الاستشهاد بها</summary>
         <ul class="rules">
           <li>سلسلة 2024 تجميع ثلاثي المطارات (دمشق وحلب واللاذقية) — لا تُقرأ كحركة دمشق وحدها، ولا توجد حركات دمشق تاريخية مرصودة موثقة لعام 2024.</li>
-          <li>جداول شاشات العرض المؤرشفة سجلات مجدولة معروضة، ليست حركات مرصودة فعلياً.</li>
+          <li>جداول شاشات العرض المؤرشفة سجلات مجدولة معروضة، ليست حركات مرصودة تجارياً.</li>
           <li>عيّنة الرصد الجوي الإقليمية محدودة النطاق والفترة — لا تعمَّم على حركة المطارات.</li>
           <li>«لا بيانات دمشق موثقة» تعني فجوة بيانات فقط — لا تعني أبداً صفر رحلات ولا إغلاق مطار.</li>
         </ul>

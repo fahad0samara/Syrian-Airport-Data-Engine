@@ -173,7 +173,7 @@ def test_08_dashboard_displays_prominent_warnings():
     assert "تجميع ثلاثي المطارات" in html
 
     # Warning 2: Archived FIDS contains scheduled records, not verified physical movements
-    assert "سجلات مجدولة معروضة، ليست حركات مرصودة فعلياً" in html
+    assert "سجلات مجدولة معروضة، ليست حركات مرصودة تجارياً" in html
 
     # Warning 3: October 2026 ADS-B sample is regional and limited
     assert "عيّنة الرصد الجوي الإقليمية محدودة" in html
