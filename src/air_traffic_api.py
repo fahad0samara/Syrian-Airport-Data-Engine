@@ -5,7 +5,8 @@ Provides analytical endpoints, independent coverage dimensions, monthly aggregat
 and multi-format exports (CSV/XLSX) based strictly on data/processed/all_syrian_flight_events.csv.
 
 Primary Data Source:
-    data/processed/all_syrian_flight_events.csv (1,830 verified event records).
+    data/processed/all_syrian_flight_events.csv (record count varies
+    with the accumulating state; never a frozen baseline number).
     Does NOT query SQLite for monitor metrics.
     Does NOT implement SQL fallback.
 """
@@ -229,7 +230,11 @@ def compute_observation_coverage(df: pd.DataFrame) -> Dict[str, Any]:
         "status": status,
         "status_ar": status_ar,
         "observed_movements": obs_val,
-        "observed_movements_label": "ADS-B Observed Movements — Commercial Tracking Data (October 9–10 sample only)",
+        "observed_movements_label": (
+            "Commercially Reported Movements — actual times reported "
+            f"by commercial tracking feeds ({dates[0]} to {dates[-1]})"
+            if dates else
+            "Commercially Reported Movements — no observed records in period"),
         "observed_arrivals": arr_count if obs_val is not None else None,
         "observed_departures": dep_count if obs_val is not None else None,
         "observed_dates_count": dates_count,
@@ -246,7 +251,7 @@ def compute_observation_coverage(df: pd.DataFrame) -> Dict[str, Any]:
 @router.get("/api/air-traffic/kpis")
 def get_air_traffic_kpis(
     airport_id: Optional[str] = Query(None, description="Airport filter (DAM, ALP, DEZ, etc.)"),
-    month: Optional[str] = Query(None, description="Month filter YYYY-MM (defaults to latest month: 2026-10)"),
+    month: Optional[str] = Query(None, description="Month filter YYYY-MM (defaults to the latest month present in the data)"),
     start_date: Optional[str] = Query(None, description="Start date YYYY-MM-DD"),
     end_date: Optional[str] = Query(None, description="End date YYYY-MM-DD"),
     airline: Optional[str] = Query(None, description="Airline filter"),
@@ -257,7 +262,9 @@ def get_air_traffic_kpis(
     """
     df = load_primary_flight_events()
 
-    effective_month = month or "2026-10"
+    months_present = sorted(
+        {d[:7] for d in df["flight_date"] if len(str(d)) >= 7})
+    effective_month = month or (months_present[-1] if months_present else None)
     filtered = apply_filters(
         df=df,
         airport_id=airport_id,
@@ -282,7 +289,11 @@ def get_air_traffic_kpis(
             "month": effective_month if not (start_date or end_date) else None,
             "start_date": filtered["flight_date"].min() if len(filtered) > 0 else None,
             "end_date": filtered["flight_date"].max() if len(filtered) > 0 else None,
-            "label": "October 2026 (Latest Available Month)" if effective_month == "2026-10" and not start_date else f"{filtered['flight_date'].min()} to {filtered['flight_date'].max()}"
+            "label": (f"{effective_month} (latest month in data)"
+                      if effective_month and not start_date
+                      and months_present and effective_month == months_present[-1]
+                      else f"{filtered['flight_date'].min()} to {filtered['flight_date'].max()}"
+                      if len(filtered) else "no records in period")
         },
         "airport_scope": scope_label,
         "kpis": {
@@ -292,10 +303,11 @@ def get_air_traffic_kpis(
             "actual_movements": obs_cov["observed_movements"],
             "actual_movements_label": obs_cov["observed_movements_label"],
             "actual_movements_status": obs_cov["status"],
-            "active_airlines": int(filtered["airline_name"].replace("", pd.NA).dropna().nunique()),
+            "active_airlines": int(filtered[filtered["record_nature"] != "marketing_codeshare"]["airline_name"].replace("", pd.NA).dropna().nunique()),
+            "marketing_codeshare_brands": int(filtered[filtered["record_nature"] == "marketing_codeshare"]["airline_name"].replace("", pd.NA).dropna().nunique()),
             "active_destinations": int(filtered["connected_airport_iata"].replace("", pd.NA).dropna().nunique()),
             "airports_covered": airports_covered,
-            "registered_airports_total": 7,
+            "registered_airports_total": len(SYRIAN_AIRPORTS_REGISTRY),
             "marketing_codeshares": codeshare_count,
             "unverified_movements": unverified_count,
             "passengers": None,  # Strictly null: no speculative capacity guessing
@@ -304,12 +316,12 @@ def get_air_traffic_kpis(
         "schedule_coverage": sched_cov,
         "observation_coverage": obs_cov,
         "definitions": {
-            "scheduled_flights": "Commercial timetable service slots published by official airport display boards across the entire selected period (record_nature = 'scheduled_service'). Includes scheduled, active, cancelled, diverted, and unknown status slots.",
-            "actual_movements": "ADS-B Observed Movements — Commercial Tracking Data (October 9–10 sample only). Physical movements (wheels-off/wheels-down) with Mode-S transponder telemetry (record_nature = 'physical_movement'). Marketing codeshares (20 in landed/departed sample) and unverified movements (3 records) excluded.",
-            "active_airlines": "Distinct airline brands represented across the selected flight dataset. Physical aircraft operations in the Oct 9-10 ADS-B sample represent 17 distinct carriers.",
+            "scheduled_flights": "Published timetable slots in the selected period (record_nature = 'scheduled_service'), from airport boards and commercial feeds including GACA-republished Flightradar24 data. Includes scheduled, active, cancelled, diverted, and unknown status slots.",
+            "actual_movements": "Commercially reported movements: physical_movement records with an actual time reported by a commercial tracking feed. Not runway-sensor confirmation. Marketing codeshares and unverified movements are excluded and counted separately.",
+            "active_airlines": "Distinct operating airline brands in the selected period, excluding marketing codeshare brands (reported separately).",
             "active_destinations": "Distinct destination/origin aerodromes connected to Syrian airports during the selected period.",
             "airports_covered": "Number of Syrian aerodromes with active flight records during the selected period out of 7 registered aerodromes.",
-            "marketing_codeshares": "Marketing codeshare listings matching physical aircraft transponders 1:1; preserved for transparency but excluded from physical movement counts to avoid double-counting.",
+            "marketing_codeshares": "Marketing codeshare partner listings for legs operated by another carrier; preserved for transparency but excluded from movement and airline counts to avoid double-counting.",
             "unverified_movements": "Movements appearing on airport monitors lacking corroborating ADS-B Mode-S trajectory records.",
             "coverage_separation": "Schedule Coverage measures published timetable availability; Actual Observation Coverage measures telemetry reception availability. A lack of observed records outside observed dates indicates Monitoring Coverage Unknown, not zero flights."
         }
@@ -387,8 +399,8 @@ def get_air_traffic_monthly_summary(
             "scheduled_destinations": sched_cov["active_scheduled_destinations"],
             "schedule_coverage_status": sched_cov["status"],
             "actual_movements": obs_cov["observed_movements"],
-            "actual_movements_label": "ADS-B Observed Movements — Commercial Tracking Data (October 9–10 sample only)",
-            "actual_movements_note": "ADS-B Observed Movements — Commercial Tracking Data (October 9–10 sample only)" if obs_cov["observed_movements"] is not None else "Telemetry unobserved; timetable display only.",
+            "actual_movements_label": obs_cov["observed_movements_label"],
+            "actual_movements_note": obs_cov["observed_movements_label"] if obs_cov["observed_movements"] is not None else "No commercially reported movement in this month; timetable records only (absence is not zero movement).",
             "observed_arrivals": obs_cov["observed_arrivals"],
             "observed_departures": obs_cov["observed_departures"],
             "observed_airlines": obs_cov["active_observed_airlines"],
@@ -491,7 +503,7 @@ def export_air_traffic_events(
     for _, r in filtered.iterrows():
         rn = r["record_nature"]
         nature_label = {
-            "physical_movement": "ADS-B Observed Movement — Commercial Tracking Data (October 9–10 sample only)",
+            "physical_movement": "Commercially Reported Movement (actual time from commercial tracking feed)",
             "scheduled_service": "Scheduled Service",
             "marketing_codeshare": "Marketing Codeshare",
             "unverified_movement": "Unverified Movement"
@@ -576,7 +588,7 @@ def export_air_traffic_monthly(
             "Scheduled Airlines": r["scheduled_airlines"],
             "Scheduled Destinations": r["scheduled_destinations"],
             "Schedule Coverage Status": r["schedule_coverage_status"],
-            "ADS-B Observed Movements — Commercial Tracking Data (October 9–10 sample only)": r["actual_movements"] if r["actual_movements"] is not None else "",
+            "Commercially Reported Movements": r["actual_movements"] if r["actual_movements"] is not None else "",
             "Observed Arrivals": r["observed_arrivals"] if r["observed_arrivals"] is not None else "",
             "Observed Departures": r["observed_departures"] if r["observed_departures"] is not None else "",
             "Observed Airlines": r["observed_airlines"] if r["observed_airlines"] is not None else "",

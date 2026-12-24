@@ -110,9 +110,32 @@
     banner.setAttribute('role', 'note');
     banner.style.cssText = 'background:#141a22;border:1px solid #5a451c;color:#f0d9a8;' +
       'padding:10px 16px;margin:12px;border-radius:8px;font-size:14px;text-align:center';
-    var asOf = meta.data_as_of || meta.exported_at || '';
-    banner.textContent = 'نسخة ثابتة من لقطة دورية — البيانات حتى ' + asOf +
-      '. ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة، وملفات الوصف والجغرافيا متاحة للتنزيل من قسم البيانات، أما التصدير عند الطلب ووثائق /docs فغير متاحة هنا.';
+    // Data age in plain Arabic; unknown age and stale captures are
+    // warnings, not fine print. Export time is never data freshness.
+    var asOf = meta.data_as_of || '';
+    var ageText = '';
+    var stale = false;
+    if (asOf) {
+      var ageMs = Date.now() - Date.parse(asOf);
+      if (isFinite(ageMs) && ageMs >= 0) {
+        var hours = Math.floor(ageMs / 3600000);
+        ageText = hours < 1 ? 'قبل أقل من ساعة'
+          : hours < 48 ? 'قبل ' + hours + ' ساعة'
+          : 'قبل ' + Math.floor(hours / 24) + ' يوم';
+        stale = ageMs > 14 * 3600000; // twice-daily captures + margin
+      }
+    }
+    if (!asOf) {
+      banner.textContent = 'تحذير: تاريخ حداثة البيانات غير معروف في هذه اللقطة — لا تُعامل كبيانات حديثة. ' +
+        'نسخة ثابتة ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة.';
+      banner.style.borderColor = '#8a3b2e';
+    } else {
+      banner.textContent = (stale ? 'تحذير: البيانات قديمة — آخر التقاط ' : 'نسخة ثابتة من لقطة دورية — البيانات حتى ') +
+        asOf + (ageText ? ' (' + ageText + ')' : '') +
+        (stale ? '، أي تجاوز موعد الالتقاط الدوري المتوقع؛ الأرقام لا تمثل اليوم.' : '.') +
+        ' ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة، وملفات الوصف والجغرافيا متاحة للتنزيل من قسم البيانات، أما التصدير عند الطلب ووثائق /docs فغير متاحة هنا.';
+      if (stale) banner.style.borderColor = '#8a3b2e';
+    }
     document.body.insertBefore(banner, document.body.firstChild);
     ['fids-start-date', 'fids-end-date', 'fids-airline'].forEach(function (id) {
       var el = document.getElementById(id);

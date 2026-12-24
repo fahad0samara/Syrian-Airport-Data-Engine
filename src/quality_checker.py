@@ -44,14 +44,14 @@ def run_quality_audit(
     all_daily_movements: List[Dict[str, Any]] = None,
     persist: bool = True
 ) -> Dict[str, Any]:
-    """Run the nine data-quality checks over the supplied populations.
+    """Run the ten data-quality checks over the supplied populations.
 
     Every check examines a named population (flight events, daily
     movements, the historical 2024 series, the Damascus daily table).
     When that population is empty the check is not_evaluable and counts
-    as not passed, so an empty database scores 0/9 -- never a vacuous
-    8/9 -- and a single event without historical/daily records cannot
-    score 9/9. Details text is conditional on the outcome: a failing
+    as not passed, so an empty database scores 0/10 -- never a vacuous
+    pass -- and a single event without historical/daily records cannot
+    score 10/10. Details text is conditional on the outcome: a failing
     or unevaluable check never claims verification.
     """
     events = list(events or [])
@@ -158,6 +158,13 @@ def run_quality_audit(
                           "estimated_cargo"}
         forbidden_found = Counter(
             k for e in events for k in forbidden_keys if k in e)
+        # Daily aggregates carry passengers/cargo columns that must
+        # stay null; a non-null value there is a speculative estimate
+        # even though no event row carries the forbidden keys.
+        for row in list(dam_daily_movements) + list(all_daily_movements or []):
+            for key in ("passengers", "cargo"):
+                if row.get(key) is not None:
+                    forbidden_found[key] += 1
         if forbidden_found:
             checks.append(_check(
                 "no_speculative_passenger_or_cargo_estimates", "failed",
@@ -214,6 +221,10 @@ def run_quality_audit(
         for e in routable:
             conn = (e.get("connected_airport_iata") or "").strip().upper()
             rtype = e.get("route_type")
+            if conn == str(e.get("airport_id") or "").strip().upper():
+                # Self-pair (DAM->DAM) is not a domestic route.
+                misclassified_routes.append(e.get("event_id"))
+                continue
             if conn in SYRIAN_AIRPORT_IATAS and rtype != "domestic":
                 misclassified_routes.append(e.get("event_id"))
             elif conn not in SYRIAN_AIRPORT_IATAS and rtype != "international":
@@ -285,12 +296,18 @@ def run_quality_audit(
     invalid_ts = 0
     for e in events:
         for f in ("scheduled_dep_time", "actual_dep_time",
-                  "scheduled_arr_time", "actual_arr_time"):
+                  "scheduled_arr_time", "actual_arr_time",
+                  "estimated_dep_time", "estimated_arr_time"):
             v = e.get(f)
             if v:
                 examined_ts += 1
                 try:
-                    datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+                    parsed = datetime.fromisoformat(
+                        str(v).replace("Z", "+00:00"))
+                    if parsed.tzinfo is None:
+                        # ISO-shaped but timezone-naive: calling it
+                        # UTC-compliant would invent an offset.
+                        invalid_ts += 1
                 except ValueError:
                     invalid_ts += 1
     if examined_ts == 0:
@@ -301,7 +318,7 @@ def run_quality_audit(
         checks.append(_check(
             "timestamp_iso8601_utc_compliance", "failed", invalid_ts,
             f"FAILED: {invalid_ts} of {examined_ts} examined timestamps "
-            f"do not parse as ISO 8601.",
+            f"do not parse as timezone-aware ISO 8601 UTC.",
         ))
     else:
         checks.append(_check(
@@ -396,12 +413,17 @@ def run_quality_audit(
                             or "departure_count" in d]
         counts_note = ""
         if rows_with_counts:
+            # Daily arrival/departure counts are operating counts:
+            # marketing listings are excluded by the aggregator, so
+            # reconcile against operating DAM events only.
             arrivals_by_date = Counter(
                 e.get("flight_date") for e in dam_events
-                if e.get("movement_type") == "arrival")
+                if e.get("movement_type") == "arrival"
+                and e.get("record_nature") != "marketing_codeshare")
             departures_by_date = Counter(
                 e.get("flight_date") for e in dam_events
-                if e.get("movement_type") == "departure")
+                if e.get("movement_type") == "departure"
+                and e.get("record_nature") != "marketing_codeshare")
             mismatches = []
             for d in dam_daily_movements:
                 date = d.get("flight_date")
@@ -447,13 +469,52 @@ def run_quality_audit(
                 + counts_note,
             ))
 
+    # 10. Codeshare integrity
+    # Marketing listings must name a different operating leg; a
+    # self-referential or operating-unknown listing cannot be
+    # resolved and must stay visible. Absence of marketing rows in
+    # a non-empty population is a genuine pass (examined, none bad);
+    # an empty population is not evaluable.
+    if not events:
+        checks.append(_not_evaluable(
+            "codeshare_integrity", "flight events"))
+    else:
+        def _norm_num(v):
+            return str(v or "").replace(" ", "").upper()
+        bad_codeshares = []
+        marketing_rows = [e for e in events
+                          if e.get("record_nature") == "marketing_codeshare"]
+        for e in marketing_rows:
+            op = _norm_num(e.get("operating_flight_number"))
+            own = _norm_num(e.get("flight_number"))
+            if not op or op == own:
+                bad_codeshares.append(e.get("event_id") or own)
+        if bad_codeshares:
+            checks.append(_check(
+                "codeshare_integrity", "failed", len(bad_codeshares),
+                f"FAILED: {len(bad_codeshares)} of {len(marketing_rows)} "
+                f"marketing codeshare records have a missing or "
+                f"self-referential operating flight number: "
+                f"{_sample(bad_codeshares)}. They cannot be resolved "
+                f"to an operating leg and must not be counted as one.",
+            ))
+        else:
+            checks.append(_check(
+                "codeshare_integrity", "passed", 0.0,
+                f"All {len(marketing_rows)} marketing codeshare "
+                f"records name a distinct operating flight number; "
+                f"none is self-referential or operating-unknown.",
+            ))
+
     overall_passed = all(c["passed"] == 1 for c in checks)
     audit_report = {
         "audit_timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "overall_status": "PASSED" if overall_passed else "FAILED",
         "total_checks": len(checks),
         "passed_checks": sum(c["passed"] for c in checks),
-        "failed_checks": sum(1 for c in checks if c["passed"] == 0),
+        # Genuine failures only; not_evaluable is reported
+        # separately and must not be read as a failed check.
+        "failed_checks": sum(1 for c in checks if c["status"] == "failed"),
         "not_evaluable_checks": sum(
             1 for c in checks if c["status"] == "not_evaluable"),
         "checks": checks,

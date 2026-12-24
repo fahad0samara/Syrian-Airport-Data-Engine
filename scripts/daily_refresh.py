@@ -79,15 +79,30 @@ def run_daily_refresh():
             hist_records=hist_records,
             audit_log=audit_log
         )
-        logging.info(f"Updated: {summary['total_canonical_events']} total flights across airports.")
+        logging.info(f"Updated: {summary['total_canonical_events']} stored records "
+                     f"({summary.get('operating_events_excluding_marketing_codeshares')} operating, "
+                     f"{summary.get('marketing_codeshare_records')} marketing codeshare listings) across airports.")
 
-        # 6. Quality audit
+        # 6. Quality audit over the PERSISTED population. Auditing
+        # only the incoming canonical events (pre-reconcile) scored
+        # a subset while the site displays the accumulated state,
+        # so real failures in retained records stayed invisible.
         logging.info("Step 6: Running quality assurance checks...")
+        from src.database import get_connection
+        with get_connection() as conn:
+            db_events = [dict(r) for r in conn.execute(
+                "SELECT * FROM flight_events")]
+            db_dam_daily = [dict(r) for r in conn.execute(
+                "SELECT * FROM damascus_daily_movements")]
+            db_all_daily = [dict(r) for r in conn.execute(
+                "SELECT * FROM daily_airport_movements")]
+            db_hist = [dict(r) for r in conn.execute(
+                "SELECT * FROM historical_daily_movements_2024")]
         quality = run_quality_audit(
-            events=events,
-            dam_daily_movements=dam_daily_movements,
-            hist_records=hist_records,
-            all_daily_movements=all_daily_movements,
+            events=db_events,
+            dam_daily_movements=db_dam_daily,
+            hist_records=db_hist,
+            all_daily_movements=db_all_daily,
             persist=True
         )
         logging.info(f"Quality Audit: {quality['overall_status']} ({quality['passed_checks']}/{quality['total_checks']} checks passed).")

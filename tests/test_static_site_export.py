@@ -70,11 +70,14 @@ def test_export_site_allowlist_and_banner_meta(tmp_path):
     # exported totals match the exported flight list, not the frozen
     # October baseline reports.
     coverage = json.loads((out / "api/coverage.json").read_text())
-    assert sum(r["total_observed_records"] for r in coverage) == \
-        flights["total_matching"]
+    # Coverage counts operating records; marketing listings are
+    # reported separately and together they equal the flight list.
+    assert sum(r["total_observed_records"] + r["marketing_codeshare_records"]
+               for r in coverage) == flights["total_matching"]
     quality = json.loads((out / "api/quality.json").read_text())
-    assert quality["total_checks"] == 9
-    assert quality["passed_checks"] + quality["failed_checks"] == 9
+    assert quality["total_checks"] == 10
+    assert (quality["passed_checks"] + quality["failed_checks"]
+            + quality["not_evaluable_checks"]) == 10
     assert quality["audit_timestamp"] > "2026-10-11"
     assert all(r["generated_at"] > "2026-10-11" for r in coverage)
     # No absolute href/src may survive the export: on a project Pages

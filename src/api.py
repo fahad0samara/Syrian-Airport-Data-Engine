@@ -735,9 +735,10 @@ def get_movements_comparison(
                SUM(CASE WHEN record_nature = 'marketing_codeshare' THEN 1 ELSE 0 END) as codeshare_record_count,
                SUM(CASE WHEN record_nature = 'unverified_movement' THEN 1 ELSE 0 END) as unverified_count,
                COUNT(DISTINCT CASE WHEN record_nature = 'physical_movement' THEN COALESCE(NULLIF(operating_flight_number, ''), flight_number) END) as unique_operating_flight_count,
-               COUNT(DISTINCT CASE WHEN record_nature = 'physical_movement' THEN 
-                   airport_id || '_' || flight_date || '_' || movement_type || '_' || COALESCE(NULLIF(operating_flight_number, ''), flight_number)
-               END) as resolved_commercial_movement_count,
+               -- Each canonical physical row is one resolved leg.
+               -- COUNT(DISTINCT flight_number) collapsed morning and
+               -- evening rotations of the same service into one leg.
+               SUM(CASE WHEN record_nature = 'physical_movement' THEN 1 ELSE 0 END) as resolved_commercial_movement_count,
                COUNT(*) as total_record_count
         FROM flight_events
         WHERE 1=1
@@ -758,20 +759,27 @@ def get_movements_comparison(
         SELECT 
             c.flight_date, c.airport_id,
             SUM(CASE WHEN p.flight_number IS NOT NULL THEN 1 ELSE 0 END) as matched,
-            COUNT(DISTINCT CASE WHEN p.flight_number IS NULL THEN 
-                c.airport_id || '_' || c.flight_date || '_' || c.movement_type || '_' || COALESCE(NULLIF(c.operating_flight_number, ''), c.flight_number)
+            COUNT(DISTINCT CASE WHEN p.flight_number IS NULL THEN
+                c.airport_id || '_' || c.flight_date || '_' || c.movement_type || '_'
+                || COALESCE(NULLIF(c.operating_flight_number, ''), c.flight_number)
+                || '_' || COALESCE(substr(COALESCE(c.scheduled_dep_time, c.scheduled_arr_time), 1, 13), '')
             END) as ambiguous_candidates,
             SUM(CASE WHEN p.flight_number IS NULL THEN 1 ELSE 0 END) as unmatched_rows
         FROM flight_events c
         LEFT JOIN (
-            SELECT DISTINCT flight_date, airport_id, movement_type, flight_number
+            SELECT DISTINCT flight_date, airport_id, movement_type, flight_number,
+                   connected_airport_iata
             FROM flight_events
             WHERE record_nature = 'physical_movement'
-        ) p 
+        ) p
           ON c.flight_date = p.flight_date
          AND c.airport_id = p.airport_id
          AND c.movement_type = p.movement_type
-         AND c.operating_flight_number = p.flight_number
+         AND REPLACE(UPPER(COALESCE(c.operating_flight_number, '')), ' ', '')
+             = REPLACE(UPPER(p.flight_number), ' ', '')
+         AND (c.connected_airport_iata IS NULL OR c.connected_airport_iata = ''
+              OR p.connected_airport_iata IS NULL OR p.connected_airport_iata = ''
+              OR UPPER(c.connected_airport_iata) = UPPER(p.connected_airport_iata))
         WHERE c.record_nature = 'marketing_codeshare'
     """
     cs_params = []
@@ -1004,30 +1012,50 @@ def get_stats():
     with get_connection() as conn:
         cursor = conn.cursor()
 
-        # Airport events counts
+        # Airport events counts. cnt is every stored record;
+        # operating_cnt excludes marketing codeshare listings so
+        # headline totals never count a partner listing as a flight.
         cursor.execute("""
         SELECT airport_id, COUNT(*) as cnt,
+               SUM(CASE WHEN record_nature != 'marketing_codeshare'
+                        THEN 1 ELSE 0 END) as operating_cnt,
+               SUM(CASE WHEN record_nature = 'marketing_codeshare'
+                        THEN 1 ELSE 0 END) as codeshare_cnt,
                MIN(flight_date) as min_date, MAX(flight_date) as max_date,
-               COUNT(DISTINCT flight_date) as dates_count
+               COUNT(DISTINCT flight_date) as dates_count,
+               COUNT(DISTINCT CASE WHEN record_nature != 'marketing_codeshare'
+                                   THEN flight_date END) as operating_dates_count
         FROM flight_events
         GROUP BY airport_id
         """)
         apt_stats = [dict(r) for r in cursor.fetchall()]
 
-        # Status counts
+        # Status counts: all records, plus operating-only (a landed
+        # marketing listing is not a landed movement).
         cursor.execute("""
         SELECT flight_status, COUNT(*) as cnt
         FROM flight_events
         GROUP BY flight_status
         """)
         status_stats = dict(cursor.fetchall())
+        cursor.execute("""
+        SELECT flight_status, COUNT(*) as cnt
+        FROM flight_events
+        WHERE record_nature != 'marketing_codeshare'
+        GROUP BY flight_status
+        """)
+        status_stats_operating = dict(cursor.fetchall())
 
-        # Total unique aircraft and airlines
-        cursor.execute("SELECT COUNT(DISTINCT NULLIF(aircraft_registration, '')) FROM flight_events;")
+        # Total unique aircraft and airlines (operating records;
+        # marketing brands are reported separately, not as airlines
+        # operating the leg).
+        cursor.execute("SELECT COUNT(DISTINCT NULLIF(aircraft_registration, '')) FROM flight_events WHERE record_nature != 'marketing_codeshare';")
         unique_aircraft = cursor.fetchone()[0]
 
-        cursor.execute("SELECT COUNT(DISTINCT NULLIF(airline_name, '')) FROM flight_events;")
+        cursor.execute("SELECT COUNT(DISTINCT NULLIF(airline_name, '')) FROM flight_events WHERE record_nature != 'marketing_codeshare';")
         unique_airlines = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(DISTINCT NULLIF(airline_name, '')) FROM flight_events WHERE record_nature = 'marketing_codeshare';")
+        marketing_brands = cursor.fetchone()[0]
 
         cursor.execute("SELECT COUNT(*) FROM flight_events WHERE airport_id = 'DAM';")
         dam_count = cursor.fetchone()[0]
@@ -1039,11 +1067,12 @@ def get_stats():
         cursor.execute("SELECT COUNT(*) FROM historical_daily_movements_2024;")
         hist_2024_rows = cursor.fetchone()[0]
 
-        # Top connected airports
+        # Top connected airports, operating records only.
         cursor.execute("""
         SELECT connected_airport_iata, COUNT(*) as cnt
         FROM flight_events
         WHERE connected_airport_iata IS NOT NULL AND connected_airport_iata != ''
+          AND record_nature != 'marketing_codeshare'
         GROUP BY connected_airport_iata
         ORDER BY cnt DESC LIMIT 5;
         """)
@@ -1057,6 +1086,9 @@ def get_stats():
         "dam_total_record_count": dam_count,
         "dam_physical_movement_count": dam_physical_count,
         "flight_statuses": status_stats,
+        "flight_statuses_operating": status_stats_operating,
+        "marketing_codeshare_brands": marketing_brands,
+        "counting_note": "airport_events_breakdown.cnt counts every stored record; operating_cnt, flight_statuses_operating, total_unique_airlines and top_connected_airports exclude marketing codeshare listings.",
         "total_unique_aircraft": unique_aircraft,
         "unique_aircraft_tracked": unique_aircraft,
         "distinct_reported_aircraft_registrations": unique_aircraft,
@@ -1252,33 +1284,51 @@ def get_coverage():
     with get_connection() as conn:
         rows = conn.execute(
             """
-            SELECT airport_id,
-                   COUNT(*) AS total,
-                   COUNT(DISTINCT flight_date) AS dates_count,
-                   MIN(flight_date) AS earliest,
-                   MAX(flight_date) AS latest,
-                   GROUP_CONCAT(DISTINCT source) AS sources
+            SELECT airport_id, source, record_nature, flight_date
             FROM flight_events
-            GROUP BY airport_id
-            ORDER BY total DESC
             """
         ).fetchall()
+    # Operating records only for coverage counts/dates: a marketing
+    # listing alone does not make a date "observed". Source strings
+    # are composite tokens (a+b); split them so the same provider
+    # is not listed as several distinct sources.
+    by_airport = {}
+    for row in rows:
+        bucket = by_airport.setdefault(row["airport_id"], {
+            "total": 0, "codeshare": 0, "dates": set(),
+            "earliest": None, "latest": None, "sources": set(),
+        })
+        for token in str(row["source"] or "").split("+"):
+            if token.strip():
+                bucket["sources"].add(token.strip())
+        if row["record_nature"] == "marketing_codeshare":
+            bucket["codeshare"] += 1
+            continue
+        bucket["total"] += 1
+        if row["flight_date"]:
+            bucket["dates"].add(row["flight_date"])
+            bucket["earliest"] = min(bucket["earliest"] or row["flight_date"],
+                                     row["flight_date"])
+            bucket["latest"] = max(bucket["latest"] or row["flight_date"],
+                                   row["flight_date"])
     return [
         {
-            "source": row["sources"],
-            "scope": f"{_AIRPORT_AR.get(row['airport_id'], row['airport_id'])}"
-                     f" ({row['airport_id']})",
-            "airport_id": row["airport_id"],
-            "earliest_observed_date": row["earliest"],
-            "latest_observed_date": row["latest"],
-            "observed_dates_count": row["dates_count"],
-            "total_observed_records": row["total"],
-            "records_per_date": round(row["total"] / row["dates_count"], 1)
-            if row["dates_count"] else None,
+            "source": ",".join(sorted(bucket["sources"])),
+            "scope": f"{_AIRPORT_AR.get(airport_id, airport_id)}"
+                     f" ({airport_id})",
+            "airport_id": airport_id,
+            "earliest_observed_date": bucket["earliest"],
+            "latest_observed_date": bucket["latest"],
+            "observed_dates_count": len(bucket["dates"]),
+            "total_observed_records": bucket["total"],
+            "marketing_codeshare_records": bucket["codeshare"],
+            "records_per_date": round(bucket["total"] / len(bucket["dates"]), 1)
+            if bucket["dates"] else None,
             "generated_at": generated_at,
-            "derived_from": "flight_events (operational database)",
+            "derived_from": "flight_events operating records (operational database)",
         }
-        for row in rows
+        for airport_id, bucket in sorted(
+            by_airport.items(), key=lambda kv: -kv[1]["total"])
     ]
 
 
@@ -1312,9 +1362,11 @@ def get_quality():
 @app.get("/api/historical-coverage/timeline")
 def get_historical_coverage_timeline():
     """
-    Returns month-by-month verified historical coverage status for the 34-month audit window (2024-01 to 2026-10).
-    Each month includes geographic scope, dataset category, evidence level, source period, record count,
-    and explicit warnings for non-DAM-specific or missing periods.
+    Month-by-month coverage: the frozen 34-month audit window
+    (2024-01 to 2026-10) plus a dynamic extension derived from the
+    operational DB for every later month, so November/December
+    captures do not vanish from the timeline. Extension months are
+    labelled as operational records, never as audited history.
     """
     timeline_csv = REPORTS_DIR / "v2_18_1_coverage_correction.csv"
     timeline = []
@@ -1369,8 +1421,73 @@ def get_historical_coverage_timeline():
                     "contains_dam_observation": has_dam_obs
                 })
 
+    # Dynamic extension past the frozen audit window.
+    audit_end = max((t["source_period"] for t in timeline), default="2026-10")
+    try:
+        with get_connection() as conn:
+            ext_rows = conn.execute(
+                """
+                SELECT substr(flight_date, 1, 7) AS ym, record_nature,
+                       COUNT(*) AS cnt
+                FROM flight_events
+                WHERE airport_id = 'DAM'
+                  AND substr(flight_date, 1, 7) > ?
+                GROUP BY ym, record_nature
+                ORDER BY ym
+                """, (audit_end,)).fetchall()
+    except Exception:
+        ext_rows = []
+    ext_by_month = {}
+    for r in ext_rows:
+        bucket = ext_by_month.setdefault(r["ym"], {})
+        bucket[r["record_nature"]] = r["cnt"]
+    # Every month between audit end and the latest data month is
+    # listed, including empty ones as explicit gaps.
+    if ext_by_month:
+        y, m = int(audit_end[:4]), int(audit_end[5:7])
+        latest = max(ext_by_month)
+        while True:
+            m += 1
+            if m > 12:
+                y, m = y + 1, 1
+            ym = f"{y:04d}-{m:02d}"
+            if ym > latest:
+                break
+            counts = ext_by_month.get(ym, {})
+            operating = sum(v for k, v in counts.items()
+                            if k != "marketing_codeshare")
+            timeline.append({
+                "source_period": ym,
+                "geographic_scope": "Damascus International Airport (DAM)",
+                "dataset_category": (
+                    "dam_operational_records" if operating
+                    else "no_verified_dam_data"),
+                "evidence_level": "operational_database_records",
+                "record_count": operating,
+                "marketing_codeshare_records": counts.get(
+                    "marketing_codeshare", 0),
+                "records_by_record_nature": counts,
+                "explicit_warning": (
+                    "Post-audit operational records derived from the "
+                    "live database (scheduled and commercially "
+                    "reported records kept separate in "
+                    "records_by_record_nature); not part of the "
+                    "34-month historical audit and not a complete "
+                    "movement total."
+                    if operating else
+                    "No DAM operating records preserved for this "
+                    "month; a coverage gap, never zero flights."),
+                "is_dam_specific": True,
+                "contains_dam_observation": bool(
+                    counts.get("physical_movement")),
+            })
+    last_period = timeline[-1]["source_period"] if timeline else audit_end
     return {
-        "audit_window": "2024-01 through 2026-10 (34 months)",
+        "audit_window": (
+            f"2024-01 through {audit_end} (34-month audit) "
+            f"plus operational extension to {last_period}"
+            if last_period > audit_end else
+            f"2024-01 through {audit_end} (34-month audit)"),
         "total_months": len(timeline),
         "timeline": timeline,
         "disclaimer": "Do not display regional aggregates, archived schedules, and live regional ADS-B samples as one continuous DAM movement series. Data gaps represent unrecovered platform coverage, never zero flights or airport closure."
@@ -1626,17 +1743,20 @@ def export_dataset(
     if not file_path.exists():
         raise HTTPException(status_code=404, detail=f"Export file '{filename}' not found. Run backfill script first.")
 
-    meta = EXPORT_METADATA.get(target_key, {})
+    # Same live stamps as the sidecar: the static catalog froze
+    # generation time/period at the October baseline and claimed an
+    # official-portal provenance the GACA finding contradicts.
+    meta = _dynamic_export_meta(target_key)
     headers = {
         "X-Dataset-Name": meta.get("dataset_name", target_key),
         "X-Dataset-Scope": meta.get("geographic_scope", meta.get("scope", "Unspecified")),
         "X-Dataset-Category": meta.get("dataset_category", meta.get("category", "unknown")),
         "X-Evidence-Level": meta.get("evidence_level", "unknown"),
         "X-Source-Provenance": meta.get("source_provenance", meta.get("provenance", "Unknown")),
-        "X-Source-Observation-Period": meta.get("source_observation_period", "Unknown"),
-        "X-Generation-Timestamp": meta.get("generation_timestamp", "2026-10-11T17:45:00Z"),
+        "X-Source-Observation-Period": meta.get("source_observation_period") or "Unknown",
+        "X-Generation-Timestamp": meta.get("generation_timestamp", ""),
         "X-Known-Limitations": meta.get("known_limitations", "None"),
-        "X-Generated-At": meta.get("generation_timestamp", "2026-10-11T17:45:00Z")  # backward compatibility
+        "X-Generated-At": meta.get("generation_timestamp", "")  # backward compatibility
     }
 
     if not include_metadata:

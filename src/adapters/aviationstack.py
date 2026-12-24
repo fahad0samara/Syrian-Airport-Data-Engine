@@ -72,6 +72,19 @@ def load_quota_ledger(path: Path) -> Dict[str, Any]:
         for s in stops
     ):
         raise QuotaLedgerError(f"malformed quota ledger {path}")
+    # The consecutive-stop streak counter (see
+    # consecutive_provider_quota_stop_days) is trusted state too:
+    # a malformed counter must fail closed, never silently reset
+    # the escalation signal to zero.
+    streak = data.get("provider_quota_stop_streak")
+    if streak is not None and (
+        not isinstance(streak, dict)
+        or not isinstance(streak.get("count"), int)
+        or isinstance(streak.get("count"), bool)
+        or streak.get("count", 0) < 0
+        or not isinstance(streak.get("last_capture_date"), str)
+    ):
+        raise QuotaLedgerError(f"malformed quota ledger {path}")
     return data
 
 
@@ -104,16 +117,79 @@ def provider_quota_stop_for(ledger: Dict[str, Any],
     return None
 
 
+# Capture days are at most 2 calendar days apart (24 evenly spread
+# days/month, incl. day 1 and the last day, so the month boundary
+# is a 1-day gap). Two provider-quota stops at most 2 days apart
+# therefore hit consecutive capture days with no successful probe
+# in between; a wider gap means at least one capture day passed
+# without a stop (or a run was missed), so the streak resets.
+MAX_CONSECUTIVE_STOP_GAP_DAYS = 2
+ESCALATION_STOP_STREAK = 2
+
+
+def consecutive_provider_quota_stop_days(
+        stop_dates, capture_date: str) -> Tuple[int, List[str]]:
+    """(count, dates) of the provider-quota stop streak ending on
+    capture_date, oldest first. capture_date must itself be a stop
+    date (callers recording today's stop pass it in); otherwise the
+    streak ending that day is (0, [])."""
+    try:
+        end = date.fromisoformat(capture_date)
+    except ValueError:
+        return 0, []
+    days = set()
+    for raw in stop_dates:
+        try:
+            days.add(date.fromisoformat(raw))
+        except (TypeError, ValueError):
+            continue
+    if end not in days:
+        return 0, []
+    streak = [end]
+    cursor = end
+    while True:
+        previous = [d for d in days
+                    if d < cursor
+                    and (cursor - d).days <= MAX_CONSECUTIVE_STOP_GAP_DAYS]
+        if not previous:
+            break
+        cursor = max(previous)
+        streak.append(cursor)
+    streak.reverse()
+    return len(streak), [d.isoformat() for d in streak]
+
+
+def _stop_escalation_suffix(count: int, dates: List[str]) -> str:
+    """Explicit escalation text once stops repeat on consecutive
+    capture days: without it a transient-looking 429 repeated for
+    days stays a green SKIPPED and the source is lost silently.
+    No automatic issue is created (no such pattern exists in this
+    repo); the warning rides the run result / decision reason,
+    which is what the ingestion summary and log surface."""
+    if count < ESCALATION_STOP_STREAK:
+        return ""
+    return (f"; ESCALATION: provider quota/rate limit has now "
+            f"stopped AviationStack on {count} consecutive capture "
+            f"days ({', '.join(dates)}); the run stays green "
+            f"(SKIPPED) while this source is lost -- owner "
+            f"attention needed (check AviationStack quota/key/plan)")
+
+
 # AviationStack quota/rate-limit error identification. Deliberately
-# narrow: a bare "limit" must not match e.g. invalid_limit (a bad
-# request parameter we should see as FAILED), and an invalid key /
-# restricted function stays FAILED -- only quota exhaustion is a
+# narrow: only exhaustion language matches. A bare "quota" (e.g. a
+# plan/function rejection mentioning a quota feature), a bare
+# "monthly/request limit" (e.g. an invalid limit parameter), or a
+# bare "limit" must stay FAILED -- only quota exhaustion is a
 # reported SKIPPED, because only it is an expected free-tier state
 # rather than a defect. Known provider code: 104 usage_limit_reached.
 _QUOTA_ERROR_RE = re.compile(
-    r"usage[ _-]?limit|rate[ _-]?limit|quota|too many requests"
+    r"usage[ _-]?limit"
+    r"|rate[ _-]?limit[ _-]?(?:reached|exceeded)"
+    r"|quota\b[^.]{0,24}\b(?:reached|exceeded|exhausted)\b"
+    r"|exceed\w*\b[^.]{0,24}\bquota\b"
+    r"|(?:monthly|request|api) limit (?:reached|exceeded)"
     r"|limit (?:reached|exceeded)"
-    r"|(?:monthly|request) limit",
+    r"|too many requests",
     re.IGNORECASE,
 )
 
@@ -126,13 +202,17 @@ def is_provider_quota_error(api_error: Any) -> bool:
         if code in ("104", "429", "usage_limit_reached",
                     "rate_limit_reached", "quota_exceeded"):
             return True
-        if api_error.get("status") == 429:
-            return True
+        # The status may arrive as a string ("429"), not only int.
+        for field in ("status", "status_code", "http_status"):
+            value = api_error.get(field)
+            if isinstance(value, bool):
+                continue
+            if value == 429 or str(value).strip() == "429":
+                return True
         text = f"{code} {api_error.get('message', '')}"
     else:
         text = str(api_error)
     return bool(_QUOTA_ERROR_RE.search(text))
-
 
 class AviationStackAdapter(BaseSourceAdapter):
     """
@@ -273,11 +353,20 @@ class AviationStackAdapter(BaseSourceAdapter):
                 "quota_requests_used": used, "quota_budget": cap}
         stop = provider_quota_stop_for(ledger, capture_date)
         if stop is not None:
+            streak_count, streak_dates = \
+                consecutive_provider_quota_stop_days(
+                    [st["capture_date"]
+                     for st in ledger.get("provider_quota_stops", [])],
+                    capture_date)
+            suffix = _stop_escalation_suffix(streak_count, streak_dates)
+            if suffix and "ESCALATION:" not in stop["reason"]:
+                stop = {**stop, "reason": stop["reason"] + suffix}
             # The provider itself refused for quota/rate-limit
             # reasons today. Forced captures do not override this:
             # forcing re-queries a quota the provider just said is
             # exhausted. Tomorrow probes again (day-scoped stop).
             return {**base, "capture": False,
+                    "provider_quota_stop_streak": streak_count,
                     "reason": f"quota: provider quota/rate limit already "
                               f"reported on {capture_date} "
                               f"({stop['reason']}); skipping the remaining "
@@ -347,6 +436,14 @@ class AviationStackAdapter(BaseSourceAdapter):
             stop = provider_quota_stop_for(ledger, capture_date.isoformat())
             stop_reason = stop["reason"] if stop is not None else None
         if stop_reason is not None:
+            streak_count, streak_dates = \
+                consecutive_provider_quota_stop_days(
+                    [st["capture_date"]
+                     for st in ledger.get("provider_quota_stops", [])],
+                    capture_date.isoformat())
+            suffix = _stop_escalation_suffix(streak_count, streak_dates)
+            if suffix and "ESCALATION:" not in stop_reason:
+                stop_reason = stop_reason + suffix
             return False, (f"quota: provider quota/rate limit already "
                            f"reported on {capture_date.isoformat()} "
                            f"({stop_reason}); skipping the remaining "
@@ -387,15 +484,27 @@ class AviationStackAdapter(BaseSourceAdapter):
         without a request. Persisted in the quota ledger (survives
         re-runs) and mirrored in-process (covers this run even if
         persistence fails, which is then stated in the reason --
-        never silently dropped). Returns the explicit SKIPPED
-        reason for the refused direction."""
-        reason = (f"quota: provider quota/rate limit for {airport_id} "
-                  f"{direction} on {capture_date.isoformat()} "
-                  f"(HTTP {http_status}: {detail}); skipping the "
-                  "remaining AviationStack units today without querying")
-        self._provider_quota_stops[capture_date.isoformat()] = reason
+        never silently dropped). The ledger also stores the
+        consecutive-capture-day stop streak; at >= 2 the returned
+        reason carries an explicit ESCALATION warning, so repeated
+        stops cannot stay a silent green SKIPPED. Returns the
+        explicit SKIPPED reason for the refused direction."""
+        base_reason = (f"quota: provider quota/rate limit for {airport_id} "
+                       f"{direction} on {capture_date.isoformat()} "
+                       f"(HTTP {http_status}: {detail}); skipping the "
+                       "remaining AviationStack units today without querying")
+        reason = base_reason
         try:
             ledger = load_quota_ledger(self.ledger_path)
+            existing_dates = [st["capture_date"] for st in
+                              ledger.get("provider_quota_stops", [])]
+            streak_count, streak_dates = \
+                consecutive_provider_quota_stop_days(
+                    existing_dates + [capture_date.isoformat()],
+                    capture_date.isoformat())
+            reason = base_reason + _stop_escalation_suffix(
+                streak_count, streak_dates)
+            self._provider_quota_stops[capture_date.isoformat()] = reason
             if provider_quota_stop_for(ledger, capture_date.isoformat()) is None:
                 ledger.setdefault("provider_quota_stops", []).append({
                     "capture_date": capture_date.isoformat(),
@@ -403,9 +512,15 @@ class AviationStackAdapter(BaseSourceAdapter):
                     "airport_id": airport_id,
                     "direction": direction,
                     "http_status": http_status,
+                    "consecutive_stop_days": streak_count,
                     "reason": reason,
                     "observed_at": datetime.now(timezone.utc).isoformat(),
                 })
+                ledger["provider_quota_stop_streak"] = {
+                    "count": streak_count,
+                    "last_capture_date": capture_date.isoformat(),
+                    "dates": streak_dates,
+                }
                 save_quota_ledger(self.ledger_path, ledger)
         except (QuotaLedgerError, OSError) as exc:
             reason += (f"; WARNING: could not persist the provider-quota "
@@ -617,19 +732,28 @@ class AviationStackAdapter(BaseSourceAdapter):
                                 filename = (f"aviationstack_{code_lower}_"
                                             f"{direction}_raw.json")
                                 previous = RAW_DATA_DIR / filename
+                                empty_warning = (
+                                    f"EMPTY response for {code_upper} "
+                                    f"{direction}; previous raw payload "
+                                    f"{'preserved' if previous.is_file() else 'absent, none created'} "
+                                    f"({filename} not overwritten)")
+                                # Persist the EMPTY reason in
+                                # ingestion_runs.error_message (where
+                                # consumers read it), not only in
+                                # the returned dict; include any
+                                # truncation warning alongside it.
                                 self.record_empty(
                                     code_upper,
                                     direction=direction,
                                     http_status=status_code,
                                     duration_seconds=round(
                                         time.time() - start_t, 2),
+                                    error_message=(
+                                        f"{warning}; {empty_warning}"
+                                        if warning else empty_warning),
                                 )
                                 dir_result["status"] = "EMPTY"
-                                dir_result["warning"] = (
-                                    f"EMPTY response for {code_upper} "
-                                    f"{direction}; previous raw payload "
-                                    f"{'preserved' if previous.is_file() else 'absent, none created'} "
-                                    f"({filename} not overwritten)")
+                                dir_result["warning"] = empty_warning
                             if warning:
                                 dir_result["truncated"] = True
                                 if dir_result["warning"]:
@@ -675,10 +799,27 @@ class AviationStackAdapter(BaseSourceAdapter):
         for d in directions:
             for text in (d.get("warning"),
                          d["error"] if d["status"] == "SKIPPED" else None):
-                if text and text not in warnings and text not in errors:
+                # Keep the text in "warnings" even when it also
+                # rides "error" (all-SKIPPED aggregate): consumers
+                # reading warnings must see e.g. the quota-stop
+                # ESCALATION, not only consumers reading error.
+                if text and text not in warnings:
                     warnings.append(text)
         if warnings and aggregate != "SKIPPED":
             errors = errors + warnings
+        # Current consecutive-capture-day stop streak (0 when today
+        # had no provider-quota stop), read back from the ledger so
+        # the run result states it explicitly beside any ESCALATION
+        # warning in "warnings"/"error".
+        stop_streak = 0
+        try:
+            stop_streak, _ = consecutive_provider_quota_stop_days(
+                [st["capture_date"] for st in
+                 load_quota_ledger(self.ledger_path).get(
+                     "provider_quota_stops", [])],
+                capture_date.isoformat())
+        except QuotaLedgerError:
+            stop_streak = 0
         return {
             "status": aggregate,
             "airport_id": code_upper,
@@ -689,6 +830,7 @@ class AviationStackAdapter(BaseSourceAdapter):
             "capture_date": capture_date.isoformat(),
             "capture_mode": capture_mode,
             "quota_requests_used": quota_used,
+            "provider_quota_stop_streak": stop_streak,
             "warnings": warnings,
             "truncated": any(d.get("truncated") for d in directions),
             "error": "; ".join(errors) if errors else None,

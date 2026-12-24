@@ -225,6 +225,12 @@ def normalize_official_portal_flights(raw_data: List[Dict[str, Any]], airport_id
         if is_gaca:
             source_label = f"gaca_fr24_{airport_id.lower()}"
             quality_flags = "republished_fr24"
+            # The GACA/FR24 record is the operating leg; its codeshares
+            # list names marketing partners for the same leg. Keep that
+            # visible as a flag instead of dropping it (raw_json is
+            # stripped by the API) or minting duplicate marketing rows.
+            if item.get("codeshares"):
+                quality_flags += ";has_marketing_codeshare_listing"
             if flight_status == "unknown":
                 quality_flags += ";unknown_status_code"
             if item.get("divertedTo"):
@@ -337,9 +343,22 @@ def normalize_aviationstack(raw_data: List[Dict[str, Any]], movement_type: str, 
             flight_date = item.get("flight_date") or ""
 
         codeshared = flight.get("codeshared")
+        codeshare_flags = ""
+        op_fnum = None
+        if isinstance(codeshared, dict) and codeshared:
+            op_fnum = codeshared.get("flight_iata") or codeshared.get("flight_number")
+            op_norm = str(op_fnum).replace(" ", "").upper() if op_fnum else None
+            if op_norm and op_norm == flight_number.replace(" ", "").upper():
+                # Self-referential codeshared block: the provider is
+                # naming this same leg, not a marketing partner.
+                # Classifying it marketing would erase an operating
+                # record from every operating count.
+                codeshared = None
+                codeshare_flags = ";codeshare_self_reference_ignored"
+            elif not op_norm:
+                codeshare_flags = ";codeshare_operating_unknown"
         if codeshared:
             record_nature = "marketing_codeshare"
-            op_fnum = codeshared.get("flight_iata") or codeshared.get("flight_number")
             operating_flight_number = str(op_fnum).replace(" ", "").upper() if op_fnum else None
             operating_carrier = codeshared.get("airline_name")
         elif flight_status in ("landed", "departed"):
@@ -393,7 +412,7 @@ def normalize_aviationstack(raw_data: List[Dict[str, Any]], movement_type: str, 
             "operating_flight_number": operating_flight_number,
             "operating_carrier": operating_carrier,
             "observed_or_derived": "observed",
-            "quality_flags": "aviationstack_feed_damascus_tz_corrected",
+            "quality_flags": "aviationstack_feed_damascus_tz_corrected" + codeshare_flags,
             "normalization_version": "2.1",
             "raw_json": json.dumps(item, ensure_ascii=False),
         })
@@ -868,6 +887,37 @@ def deduplicate_with_audit(
 
                 match_res = evaluate_cross_source_match(lead, cand, max_window_minutes, ambiguous_window_minutes)
 
+                # Complete-linkage diameter: matching the lead alone
+                # lets a chain (10:00, 10:50, 11:40) collapse into
+                # one leg spanning 100 minutes. A candidate may join
+                # only if it is merge-compatible with EVERY member
+                # already in the cluster; otherwise it is flagged
+                # ambiguous and kept separate (audited, not silent).
+                if match_res["can_merge"] and any(
+                    not evaluate_cross_source_match(
+                        member, cand, max_window_minutes,
+                        ambiguous_window_minutes)["can_merge"]
+                    for member in cluster.get("members", [lead])
+                ):
+                    stats["flagged_ambiguous_count"] += 1
+                    audit_log.append({
+                        "canonical_event_id": lead["event_id"],
+                        "airport_id": lead["airport_id"],
+                        "flight_number": lead["flight_number"],
+                        "movement_type": lead["movement_type"],
+                        "flight_date": lead["flight_date"],
+                        "source_a": lead["source"],
+                        "source_a_record_id": lead["source_record_id"],
+                        "source_a_raw_time": lead_raw_time,
+                        "source_b": cand["source"],
+                        "source_b_record_id": cand["source_record_id"],
+                        "source_b_raw_time": cand_raw_time,
+                        "time_difference_minutes": match_res["time_diff_minutes"],
+                        "matching_rule": "COMPLETE_LINKAGE_DIAMETER",
+                        "resolution_status": "FLAGGED_AMBIGUOUS_KEPT_SEPARATE",
+                    })
+                    continue
+
                 if match_res["can_merge"]:
                     # Verified merge
                     stats["merged_verified_count"] += 1
@@ -889,11 +939,20 @@ def deduplicate_with_audit(
                         "resolution_status": "MERGED_VERIFIED",
                     })
 
-                    # Merge static metadata fields
+                    # Merge static metadata fields. A marketing
+                    # listing must never donate its brand identity to
+                    # the operating leg (Emirates EK2179 filling a
+                    # flydubai FZ1115 record's airline fields).
+                    cand_is_marketing = (
+                        cand.get("record_nature") == "marketing_codeshare"
+                        and lead.get("record_nature") != "marketing_codeshare")
                     for field in ("aircraft_registration", "aircraft_model", "aircraft_icao24",
                                   "airline_name", "airline_iata", "airline_icao",
                                   "connected_airport_iata", "connected_airport_icao",
                                   "connected_airport_name", "connected_country", "connected_city"):
+                        if cand_is_marketing and field in (
+                                "airline_name", "airline_iata", "airline_icao"):
+                            continue
                         if not lead.get(field) and cand.get(field):
                             lead[field] = cand[field]
                         elif cand.get(field) and "flightradar24" in cand.get("source", "").lower() and field in ("aircraft_registration", "aircraft_icao24", "aircraft_model"):
@@ -902,24 +961,24 @@ def deduplicate_with_audit(
                     # Merge actual arrival timestamps using source evidence priority
                     lead_arr_prio = get_timestamp_priority(lead.get("source"), bool(lead.get("actual_arr_time")))
                     cand_arr_prio = get_timestamp_priority(cand.get("source"), bool(cand.get("actual_arr_time")))
-                    if cand.get("actual_arr_time") and (cand_arr_prio > lead_arr_prio or not lead.get("actual_arr_time")):
+                    if not cand_is_marketing and cand.get("actual_arr_time") and (cand_arr_prio > lead_arr_prio or not lead.get("actual_arr_time")):
                         lead["actual_arr_time"] = cand["actual_arr_time"]
                         lead["raw_actual_arr_time"] = cand.get("raw_actual_arr_time")
 
                     # Merge actual departure timestamps using source evidence priority
                     lead_dep_prio = get_timestamp_priority(lead.get("source"), bool(lead.get("actual_dep_time")))
                     cand_dep_prio = get_timestamp_priority(cand.get("source"), bool(cand.get("actual_dep_time")))
-                    if cand.get("actual_dep_time") and (cand_dep_prio > lead_dep_prio or not lead.get("actual_dep_time")):
+                    if not cand_is_marketing and cand.get("actual_dep_time") and (cand_dep_prio > lead_dep_prio or not lead.get("actual_dep_time")):
                         lead["actual_dep_time"] = cand["actual_dep_time"]
                         lead["raw_actual_dep_time"] = cand.get("raw_actual_dep_time")
 
                     # Merge estimated arrival timestamps
-                    if not lead.get("estimated_arr_time") and cand.get("estimated_arr_time"):
+                    if not cand_is_marketing and not lead.get("estimated_arr_time") and cand.get("estimated_arr_time"):
                         lead["estimated_arr_time"] = cand["estimated_arr_time"]
                         lead["raw_estimated_arr_time"] = cand.get("raw_estimated_arr_time")
 
                     # Merge estimated departure timestamps
-                    if not lead.get("estimated_dep_time") and cand.get("estimated_dep_time"):
+                    if not cand_is_marketing and not lead.get("estimated_dep_time") and cand.get("estimated_dep_time"):
                         lead["estimated_dep_time"] = cand["estimated_dep_time"]
                         lead["raw_estimated_dep_time"] = cand.get("raw_estimated_dep_time")
 
@@ -1013,6 +1072,7 @@ def deduplicate_with_audit(
                     if not lead.get("operating_carrier") and cand.get("operating_carrier"):
                         lead["operating_carrier"] = cand["operating_carrier"]
 
+                    cluster.setdefault("members", [lead]).append(cand)
                     placed = True
                     break
                 elif match_res["match_status"] == "CONFLICT_CONNECTED_AIRPORT":
@@ -1072,7 +1132,7 @@ def deduplicate_with_audit(
                     })
 
             if not placed:
-                merged_clusters.append({"lead": cand})
+                merged_clusters.append({"lead": cand, "members": [cand]})
 
         for cluster in merged_clusters:
             canonical_events.append(cluster["lead"])

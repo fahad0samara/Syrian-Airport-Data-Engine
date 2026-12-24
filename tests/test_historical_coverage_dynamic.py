@@ -90,7 +90,11 @@ def test_december_physical_movement_is_not_future_schedule(tmp_path):
     assert "AviationStack" not in sources
 
     assert cell(conn, "DAM", "2026-12-25")[0] == "future_schedule"
-    assert cell(conn, "ALP", "2026-12-21")[0] == "commercial_schedule_only"
+    # Codeshare-only day: a partner listing alone is not schedule
+    # coverage, so it stays an explicit gap with the listing named.
+    alp = cell(conn, "ALP", "2026-12-21")
+    assert alp[0] == "unverified_data_gap"
+    assert "marketing codeshare" in alp[2]
 
     # Nothing on/before the retrieval date is a future schedule.
     invalid = conn.execute(

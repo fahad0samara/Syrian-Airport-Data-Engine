@@ -292,11 +292,15 @@ class BaseSourceAdapter:
         direction: Optional[str] = None,
         http_status: int = 200,
         duration_seconds: float = 0.0,
-        records_total_after_merge: Optional[int] = None
+        records_total_after_merge: Optional[int] = None,
+        error_message: Optional[str] = None
     ):
         """Log a reachable-but-empty fetch (flow 0) without persisting
         a payload or refreshing freshness. records_total_after_merge
-        may carry the untouched rolling stock for context."""
+        may carry the untouched rolling stock for context.
+        error_message carries the EMPTY reason/warning into
+        ingestion_runs, where consumers read it; default None keeps
+        existing callers unchanged."""
         _validate_direction(direction)
         now_utc = datetime.now(timezone.utc)
         try:
@@ -308,7 +312,7 @@ class BaseSourceAdapter:
                 records_total_after_merge=records_total_after_merge,
                 payload_hash=None,
                 http_status=http_status,
-                error_message=None,
+                error_message=error_message,
                 duration_seconds=duration_seconds,
                 iso_ts=now_utc.isoformat(),
                 ts_str=now_utc.strftime("%Y%m%d_%H%M%S"),

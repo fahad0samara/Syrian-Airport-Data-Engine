@@ -127,7 +127,9 @@ def build_historical_coverage_matrix(
                 codeshare_count = ev_counts.get("marketing_codeshare", 0)
                 sched_count = (ev_counts.get("scheduled_service", 0)
                                + ev_counts.get("unverified_movement", 0))
-                comm_count = codeshare_count + sched_count
+                # Commercial operating records only: a marketing
+                # listing alone is not schedule coverage.
+                comm_count = sched_count
                 all_sources = "; ".join(sorted(bucket["all_sources"]))
                 phys_sources = "; ".join(
                     sorted(bucket["sources"].get("physical_movement", set())))
@@ -140,7 +142,7 @@ def build_historical_coverage_matrix(
                 if d_obj > retrieved_on:
                     # Future relative to this build: anything recorded
                     # is a published slot, never an observed movement.
-                    if (phys_count + comm_count) > 0:
+                    if (phys_count + comm_count + codeshare_count) > 0:
                         classification = "future_schedule"
                         sources_checked = all_sources
                         evidence = (
@@ -167,14 +169,28 @@ def build_historical_coverage_matrix(
                     evidence = (
                         f"{phys_count} physical movements recorded "
                         f"(record_nature=physical_movement) from: {phys_sources}.")
-                    notes = f"{comm_count} accompanying commercial codeshares/schedules recorded."
+                    notes = (f"{comm_count} accompanying scheduled/unverified "
+                             f"records and {codeshare_count} marketing "
+                             f"codeshare listings recorded.")
                 elif comm_count > 0:
                     classification = "commercial_schedule_only"
                     sources_checked = all_sources
                     evidence = (
-                        f"{comm_count} scheduled / commercial flight records "
-                        f"from: {all_sources}; no physical movement recorded.")
+                        f"{comm_count} scheduled / unverified flight records "
+                        f"from: {all_sources}; no physical movement recorded."
+                        + (f" Plus {codeshare_count} marketing codeshare "
+                           f"listings, not counted as schedule coverage."
+                           if codeshare_count else ""))
                     notes = "Individual flight records preserved without a recorded physical movement."
+                elif codeshare_count > 0:
+                    classification = "unverified_data_gap"
+                    sources_checked = all_sources
+                    evidence = (
+                        f"Only {codeshare_count} marketing codeshare "
+                        f"listing(s) preserved from: {all_sources}; no "
+                        f"operating record, so no schedule or movement "
+                        f"coverage is claimed.")
+                    notes = "A partner listing alone does not prove the operating leg was captured."
                 elif d_str in sem_by_date:
                     # 2024 Syria Economic Monitor series
                     # (DAM_ALP_LTK gateways aggregate)
@@ -206,8 +222,9 @@ def build_historical_coverage_matrix(
                     "airport_id": aid,
                     "flight_date": d_str,
                     "coverage_classification": classification,
-                    "verified_movements_count": phys_count,
+                    "verified_movements_count": phys_count if d_obj <= retrieved_on else 0,
                     "commercial_records_count": comm_count,
+                    "marketing_codeshare_count": codeshare_count,
                     "sources_checked": sources_checked,
                     "evidence_basis": evidence,
                     "notes": notes or ""
@@ -236,6 +253,7 @@ def build_historical_coverage_matrix(
         fieldnames = [
             "airport_id", "flight_date", "coverage_classification",
             "verified_movements_count", "commercial_records_count",
+            "marketing_codeshare_count",
             "sources_checked", "evidence_basis", "notes"
         ]
         writer = csv.DictWriter(f, fieldnames=fieldnames)
