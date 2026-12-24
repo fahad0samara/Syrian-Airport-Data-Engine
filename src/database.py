@@ -72,6 +72,118 @@ def ensure_column_migrations(conn: sqlite3.Connection) -> list:
     return added
 
 
+# Operational GACA (FR24-republished) source rows. These must exist in
+# source_registry before any freshness UPDATE runs, or the update is a
+# silent no-op and the live FR24 line is invisible to health reporting.
+# init_db() seeds them with INSERT OR REPLACE (resetting freshness), so
+# the daily path must NOT call init_db; it calls
+# ensure_source_registry_rows() instead (INSERT OR IGNORE).
+_GACA_SOURCE_ROWS = (
+    (
+        "gaca_fr24_dam",
+        "GACA portal (FR24-republished) — Damascus",
+        "republished_commercial_feed",
+        "airport_specific",
+        "DAM",
+        "Daily todays_flights window from 2026-12-23",
+        "scheduled_and_operational",
+        "https://gaca.gov.sy/ar/airports/dam",
+        "individual_flights",
+        "GACA public page; upstream Flightradar24 (record_origin=fr24) — republication terms unverified",
+        "available",
+        "Series break 2026-12-23: replaces retired damairport.gov.sy board; NOT an independent official source",
+        None,
+        None,
+        "Public web page (No auth required)",
+        "Embedded Next.js payload, one local day; meta.stale respected; no physical_movement from this source alone",
+        "never_succeeded",
+        "republished_fr24",
+        "Arrivals/departures with scheduled/estimated/actual times; actual only when confirmed"
+    ),
+    (
+        "gaca_fr24_alp",
+        "GACA portal (FR24-republished) — Aleppo",
+        "republished_commercial_feed",
+        "airport_specific",
+        "ALP",
+        "Daily todays_flights window from 2026-12-23",
+        "scheduled_and_operational",
+        "https://gaca.gov.sy/ar/airports/alp",
+        "individual_flights",
+        "GACA public page; upstream Flightradar24 (record_origin=fr24) — republication terms unverified",
+        "available",
+        "Series break 2026-12-23: replaces retired alpairport.gov.sy board; NOT an independent official source",
+        None,
+        None,
+        "Public web page (No auth required)",
+        "Embedded Next.js payload, one local day; meta.stale respected; no physical_movement from this source alone",
+        "never_succeeded",
+        "republished_fr24",
+        "Arrivals/departures with scheduled/estimated/actual times; actual only when confirmed"
+    ),
+    (
+        "gaca_fr24_dez",
+        "GACA portal (FR24-republished) — Deir ez-Zor",
+        "republished_commercial_feed",
+        "airport_specific",
+        "DEZ",
+        "Daily todays_flights window from 2026-12-23",
+        "scheduled_and_operational",
+        "https://gaca.gov.sy/ar/airports/dez",
+        "individual_flights",
+        "GACA public page; upstream Flightradar24 (record_origin=fr24) — republication terms unverified",
+        "available",
+        "Series break 2026-12-23: replaces retired deirezzorairport.gov.sy board; NOT an independent official source",
+        None,
+        None,
+        "Public web page (No auth required)",
+        "Embedded Next.js payload, one local day; meta.stale respected; no physical_movement from this source alone",
+        "never_succeeded",
+        "republished_fr24",
+        "Arrivals/departures with scheduled/estimated/actual times; actual only when confirmed"
+    ),
+)
+
+_SOURCE_REGISTRY_COLUMNS = (
+    "source_id, provider_name, source_type, scope, supported_airports, "
+    "date_ranges_covered, data_nature, source_url, data_type, licensing, "
+    "access_status, verification_status, last_successful_retrieval, "
+    "last_available_event_timestamp, authentication_restrictions, "
+    "known_limitations, freshness_indicator, reliability_indicator, notes"
+)
+
+
+def ensure_source_registry_rows(conn: sqlite3.Connection) -> list:
+    """Idempotently seed operational GACA rows without touching state.
+
+    INSERT OR IGNORE: a missing row is created (freshness
+    ``never_succeeded`` until a real fetch updates it), an existing row
+    keeps its last_successful_retrieval/freshness exactly as-is.
+    Safe on every ingestion/publish run; a missing source_registry
+    table is skipped (init_db creates it). Returns inserted source_ids.
+    """
+    cursor = conn.cursor()
+    existing = {c[1] for c in cursor.execute("PRAGMA table_info(source_registry);")}
+    # Missing table, or a legacy pre-source_type schema (init_db drops
+    # and recreates those): seeding would fail, and must never break
+    # the ingestion run that called us just to log its result.
+    required = {c.strip() for c in _SOURCE_REGISTRY_COLUMNS.split(",")}
+    if not required.issubset(existing):
+        return []
+    inserted = []
+    for row in _GACA_SOURCE_ROWS:
+        cursor.execute(
+            f"INSERT OR IGNORE INTO source_registry "
+            f"({_SOURCE_REGISTRY_COLUMNS}) VALUES ({', '.join('?' * len(row))})",
+            row,
+        )
+        if cursor.rowcount:
+            inserted.append(row[0])
+    if inserted:
+        conn.commit()
+    return inserted
+
+
 def init_db(drop_existing: bool = False):
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with get_connection() as conn:
@@ -706,70 +818,7 @@ def init_db(drop_existing: bool = False):
                 "unreachable_without_creds",
                 "Commercial enterprise subscription required"
             ),
-            (
-                "gaca_fr24_dam",
-                "GACA portal (FR24-republished) — Damascus",
-                "republished_commercial_feed",
-                "airport_specific",
-                "DAM",
-                "Daily todays_flights window from 2026-12-23",
-                "scheduled_and_operational",
-                "https://gaca.gov.sy/ar/airports/dam",
-                "individual_flights",
-                "GACA public page; upstream Flightradar24 (record_origin=fr24) — republication terms unverified",
-                "available",
-                "Series break 2026-12-23: replaces retired damairport.gov.sy board; NOT an independent official source",
-                None,
-                None,
-                "Public web page (No auth required)",
-                "Embedded Next.js payload, one local day; meta.stale respected; no physical_movement from this source alone",
-                "never_succeeded",
-                "republished_fr24",
-                "Arrivals/departures with scheduled/estimated/actual times; actual only when confirmed"
-            ),
-            (
-                "gaca_fr24_alp",
-                "GACA portal (FR24-republished) — Aleppo",
-                "republished_commercial_feed",
-                "airport_specific",
-                "ALP",
-                "Daily todays_flights window from 2026-12-23",
-                "scheduled_and_operational",
-                "https://gaca.gov.sy/ar/airports/alp",
-                "individual_flights",
-                "GACA public page; upstream Flightradar24 (record_origin=fr24) — republication terms unverified",
-                "available",
-                "Series break 2026-12-23: replaces retired alpairport.gov.sy board; NOT an independent official source",
-                None,
-                None,
-                "Public web page (No auth required)",
-                "Embedded Next.js payload, one local day; meta.stale respected; no physical_movement from this source alone",
-                "never_succeeded",
-                "republished_fr24",
-                "Arrivals/departures with scheduled/estimated/actual times; actual only when confirmed"
-            ),
-            (
-                "gaca_fr24_dez",
-                "GACA portal (FR24-republished) — Deir ez-Zor",
-                "republished_commercial_feed",
-                "airport_specific",
-                "DEZ",
-                "Daily todays_flights window from 2026-12-23",
-                "scheduled_and_operational",
-                "https://gaca.gov.sy/ar/airports/dez",
-                "individual_flights",
-                "GACA public page; upstream Flightradar24 (record_origin=fr24) — republication terms unverified",
-                "available",
-                "Series break 2026-12-23: replaces retired deirezzorairport.gov.sy board; NOT an independent official source",
-                None,
-                None,
-                "Public web page (No auth required)",
-                "Embedded Next.js payload, one local day; meta.stale respected; no physical_movement from this source alone",
-                "never_succeeded",
-                "republished_fr24",
-                "Arrivals/departures with scheduled/estimated/actual times; actual only when confirmed"
-            )
-        ]
+        ] + list(_GACA_SOURCE_ROWS)
 
         for s in sources_meta:
             cursor.execute("""

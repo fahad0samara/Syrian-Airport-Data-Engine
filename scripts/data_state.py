@@ -38,15 +38,44 @@ SCHEMA_VERSION = 1
 # Files that make up the accumulating operational state, relative to the
 # repo/work root.  Globs are expanded at snapshot time; the manifest then
 # pins the exact file list.  This is the minimum for continuity: the
-# operational DB, processed exports, and the rolling raw JSON files the
-# normalizer rebuilds events from.  Raw snapshots and reports are
-# deliberately excluded (daily artifact + monthly archive instead) to
-# keep the data branch small.
+# operational DB and processed exports, plus non-licensed rolling raw
+# JSON.  Licensed raw payloads (see LICENSED_RAW_PATTERNS) are excluded:
+# this state is pushed to the public data/daily branch and packed into
+# monthly-archive Releases, so snapshotting them would re-publish exactly
+# what PR #45 removed from master, on every capture.  Continuity does
+# not need them: captured events already live in the operational DB
+# (monotonic reconcile + shrink guard), and each run re-fetches the
+# rolling raw files fresh.  Raw snapshots and reports are likewise
+# excluded (daily artifact instead) to keep the data branch small.
 STATE_GLOBS = (
     "data/damascus_airport.db",
     "data/processed/*",
     "data/raw/*.json",
 )
+
+# Raw payloads that must never enter the public state snapshot:
+# Flightradar24 / AviationStack / GACA-FR24-republished payloads, and
+# the legacy "*_official_flights_raw" boards (GACA/FR24-derived; the
+# tracked baseline copies in master are a separate, already-known
+# exposure -- the state must not renew it with fresh captures).
+# Matched against the file name, case-insensitively.
+LICENSED_RAW_PATTERNS = (
+    "*flightradar24*_raw.json",
+    "*aviationstack*_raw.json",
+    "*gaca_fr24*_raw.json",
+    "*_official_flights_raw.json",
+)
+
+
+def is_licensed_raw(rel_path: str) -> bool:
+    """True if a state-relative path is a licensed raw payload."""
+    import fnmatch
+
+    parts = rel_path.split("/")
+    if len(parts) != 3 or parts[0] != "data" or parts[1] != "raw":
+        return False
+    name = parts[2].lower()
+    return any(fnmatch.fnmatch(name, pat) for pat in LICENSED_RAW_PATTERNS)
 DB_REL = "data/damascus_airport.db"
 EXCLUDE_SUFFIXES = ("-journal", "-wal", "-shm", ".tmp")
 
@@ -104,8 +133,12 @@ def collect_state_files(work_dir: Path) -> list[Path]:
     files: list[Path] = []
     for pattern in STATE_GLOBS:
         for path in sorted(work_dir.glob(pattern)):
-            if path.is_file() and not path.name.endswith(EXCLUDE_SUFFIXES):
-                files.append(path.relative_to(work_dir))
+            if not path.is_file() or path.name.endswith(EXCLUDE_SUFFIXES):
+                continue
+            rel = path.relative_to(work_dir)
+            if is_licensed_raw(rel.as_posix()):
+                continue
+            files.append(rel)
     if Path(DB_REL) not in files:
         raise StateError(f"operational DB missing from work tree: {DB_REL}")
     return files
@@ -198,7 +231,13 @@ def check_no_shrink(existing: dict, counts: dict, new_file_paths: set,
                 "refusing snapshot (pass --allow-shrink if intentional)"
             )
     prev_paths = {entry["path"] for entry in existing.get("files", [])}
-    missing = sorted(prev_paths - new_file_paths)
+    # Licensed raw files present in a pre-exclusion manifest are
+    # expected to disappear from the next snapshot -- that removal is
+    # the point of LICENSED_RAW_PATTERNS, not data loss.  Every other
+    # disappearance still refuses.
+    missing = sorted(
+        p for p in prev_paths - new_file_paths if not is_licensed_raw(p)
+    )
     if missing:
         raise StateError(
             f"state files would disappear (shrink): {missing}; "

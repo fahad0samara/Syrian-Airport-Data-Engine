@@ -15,8 +15,8 @@ from src.adapters.base import BaseSourceAdapter
 logger = logging.getLogger(__name__)
 
 # Persistent quota ledger. It lives under data/processed/ on purpose:
-# scripts/data_state.py snapshots data/processed/* (and data/raw/*.json
-# plus the DB) into the accumulating data/daily state and restores it
+# scripts/data_state.py snapshots data/processed/* (and non-licensed
+# data/raw/*.json plus the DB; licensed raw payloads are excluded) into the accumulating data/daily state and restores it
 # before the next run, so the ledger survives across CI runners. A
 # ledger anywhere else (repo root, reports/) would be lost between
 # runs and a re-run would burn quota again. It must not live in

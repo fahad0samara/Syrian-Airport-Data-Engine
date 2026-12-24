@@ -11,7 +11,13 @@ SLA policy
 ----------
 Live sources are polled by the daily refresh, so they are expected to
 succeed at least once per day.  Their SLA is 26 hours: one daily cycle
-plus a two-hour grace period for a late or retried run.  Static or
+plus a two-hour grace period for a late or retried run.  The one
+exception is ``aviationstack_live``: its free-tier quota plan captures
+on only 24 evenly spread days per month (mornings only), so planned
+gaps reach two days in 28-31-day months.  Its per-source SLA is
+therefore 50 hours (two-day planned gap + 2h grace, same logic);
+a 26h SLA would report it stale and degrade overall status on
+~4-7 days every month for a deliberate quota skip.  Static or
 archival sources (geospatial reference data, regulatory publications,
 historical research aggregates) do not change on a daily cadence, carry
 no SLA, and are reported as ``archival`` regardless of age.  Sources
@@ -25,6 +31,15 @@ from typing import Any, Dict, Iterable, Mapping, Optional
 
 # Daily polling cadence + 2h grace for a late/retried run.
 DAILY_SOURCE_SLA_HOURS = 26.0
+
+# Per-source SLA overrides (hours), keyed by source_id, for sources
+# whose planned capture cadence is not daily. AviationStack captures
+# 24 evenly spread mornings/month (quota plan in
+# src/adapters/aviationstack.py), so the longest planned gap is two
+# days; 50h = that gap + the same 2h grace as the daily SLA.
+SOURCE_ID_SLA_HOURS: Dict[str, float] = {
+    "aviationstack_live": 50.0,
+}
 
 # source_type -> SLA in hours (None = static/archival, no SLA applies).
 SOURCE_TYPE_SLA_HOURS: Dict[str, Optional[float]] = {
@@ -69,16 +84,22 @@ def parse_timestamp(value: Any) -> Optional[datetime]:
 
 
 def sla_hours_for_source(
-    source_type: Optional[str], access_status: Optional[str] = None
+    source_type: Optional[str],
+    access_status: Optional[str] = None,
+    source_id: Optional[str] = None,
 ) -> Optional[float]:
     """Return the freshness SLA for a source, or None if none applies.
 
-    Blocked sources never carry an SLA.  An unknown but available source
-    type defaults to the daily SLA so a newly added live source cannot
-    silently present as fresh forever.
+    Blocked sources never carry an SLA.  A per-source override
+    (``SOURCE_ID_SLA_HOURS``, e.g. AviationStack's quota-planned
+    non-daily cadence) wins over the type SLA.  An unknown but
+    available source type defaults to the daily SLA so a newly added
+    live source cannot silently present as fresh forever.
     """
     if access_status and access_status.startswith("blocked"):
         return None
+    if source_id in SOURCE_ID_SLA_HOURS:
+        return SOURCE_ID_SLA_HOURS[source_id]
     if source_type in SOURCE_TYPE_SLA_HOURS:
         return SOURCE_TYPE_SLA_HOURS[source_type]
     return DAILY_SOURCE_SLA_HOURS
@@ -116,7 +137,9 @@ def assess_source(
     compatibility; consumers should prefer ``computed_freshness``.
     """
     access_status = source.get("access_status")
-    sla_hours = sla_hours_for_source(source.get("source_type"), access_status)
+    sla_hours = sla_hours_for_source(
+        source.get("source_type"), access_status, source.get("source_id")
+    )
     last_success = parse_timestamp(source.get("last_successful_retrieval"))
 
     if access_status and access_status.startswith("blocked"):

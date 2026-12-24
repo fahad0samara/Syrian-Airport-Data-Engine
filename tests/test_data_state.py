@@ -273,7 +273,10 @@ def test_snapshot_refuses_disappearing_state_file(tmp_path):
         run_id="1", code_sha="x", generated_at=T0,
     )
     smaller = make_work_tree(tmp_path / "work2")
-    (smaller / "data" / "raw" / "flightradar24_dam_arrivals_raw.json").unlink()
+    # A non-licensed state file: licensed raw payloads are excluded
+    # from snapshots entirely (see test_hourly_1227_combined.py), so
+    # their disappearance is the intended transition, not shrink.
+    (smaller / "data" / "processed" / "events.csv").unlink()
     with pytest.raises(data_state.StateError, match="would disappear"):
         data_state.snapshot(
             state, smaller, run_id="2", code_sha="x",
@@ -284,4 +287,4 @@ def test_snapshot_refuses_disappearing_state_file(tmp_path):
         generated_at=T0 + timedelta(days=1), allow_shrink=True,
     )
     paths = {f["path"] for f in manifest["files"]}
-    assert "data/raw/flightradar24_dam_arrivals_raw.json" not in paths
+    assert "data/processed/events.csv" not in paths
