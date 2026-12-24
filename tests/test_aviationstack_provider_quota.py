@@ -275,3 +275,148 @@ def test_malformed_provider_quota_stops_fail_closed(tmp_path):
     res = adapter.fetch_airport_flights("DAM", now=MORNING)
     assert res["status"] == "SKIPPED"
     assert urls == []
+
+
+def test_quota_classifier_bare_quota_plan_rejection_is_not_quota():
+    # A plan/function rejection that merely mentions quota (or a
+    # limit) is a defect to surface as FAILED, not exhaustion.
+    for message in (
+        "quota analytics is not available on your current plan",
+        "function_access_restricted: quota feature requires upgrade",
+        "your plan does not include monthly limit configuration",
+        "invalid request limit parameter",
+        "quota",
+    ):
+        assert not is_provider_quota_error(
+            {"code": 105, "message": message}), message
+    # Exhaustion language still matches.
+    for message in (
+        "Your monthly usage limit has been reached.",
+        "quota exceeded",
+        "You have exceeded your quota for this month",
+        "monthly limit reached",
+        "rate limit exceeded",
+        "Too many requests",
+    ):
+        assert is_provider_quota_error(
+            {"code": 0, "message": message}), message
+
+
+def test_quota_classifier_status_429_as_string():
+    assert is_provider_quota_error({"status": "429"})
+    assert is_provider_quota_error({"status": 429})
+    assert is_provider_quota_error({"status_code": "429"})
+    assert is_provider_quota_error({"code": "429", "message": "x"})
+    assert not is_provider_quota_error(
+        {"status": "403", "message": "quota feature not in your plan"})
+
+
+def test_plan_rejection_mentioning_quota_stays_failed(tmp_path):
+    urls = []
+    adapter = make_adapter(tmp_path, [
+        (200, {"error": {"code": 105,
+                         "message": "quota analytics is not available "
+                                    "on your current plan"}}, None),
+        ok(1),
+    ], urls)
+    res = adapter.fetch_airport_flights("DAM", now=MORNING)
+    assert len(urls) == 2  # arrivals still attempted
+    assert [d["status"] for d in res["directions"]] == ["FAILED", "SUCCESS"]
+    ledger = load_quota_ledger(tmp_path / "ledger.json")
+    assert not ledger.get("provider_quota_stops")
+
+
+def test_status_string_429_error_object_is_skipped_and_stops_day(tmp_path):
+    urls = []
+    adapter = make_adapter(tmp_path, [
+        (200, {"error": {"status": "429", "message": "slow down"}}, None),
+    ], urls)
+    res = adapter.fetch_airport_flights("DAM", now=MORNING)
+    assert len(urls) == 1
+    assert [d["status"] for d in res["directions"]] == ["SKIPPED", "SKIPPED"]
+    assert adapter.failures == []
+
+
+def test_empty_warning_is_persisted_via_record_empty(tmp_path, monkeypatch):
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    (raw_dir / "aviationstack_dam_departures_raw.json").write_text(
+        '{"data": [{"flight": "old"}]}', encoding="utf-8")
+    monkeypatch.setattr(avs_module, "RAW_DATA_DIR", raw_dir)
+    adapter = make_adapter(tmp_path, [ok(0, total=0), ok(0, total=0)])
+    res = adapter.fetch_airport_flights("DAM", now=MORNING)
+    assert res["status"] == "EMPTY"
+    # The reason reaches record_empty (-> ingestion_runs
+    # error_message), identical to the returned warning.
+    assert len(adapter.empties) == 2
+    for (args, kwargs), direction in zip(adapter.empties, res["directions"]):
+        assert kwargs["error_message"] == direction["warning"]
+        assert "EMPTY response" in kwargs["error_message"]
+
+
+def test_base_record_empty_forwards_error_message(tmp_path):
+    adapter = AviationStackAdapter(ledger_path=tmp_path / "ledger.json")
+    recorded = []
+    adapter._record_run = lambda **kwargs: recorded.append(kwargs)
+    adapter.record_empty("DAM", direction="departures",
+                         error_message="EMPTY: previous payload preserved")
+    assert recorded[0]["status"] == "EMPTY"
+    assert recorded[0]["error_message"] == \
+        "EMPTY: previous payload preserved"
+    adapter.record_empty("DAM", direction="arrivals")
+    assert recorded[1]["error_message"] is None  # old callers unchanged
+
+
+def _seed_stop(tmp_path, capture_date):
+    from src.adapters.aviationstack import save_quota_ledger
+    save_quota_ledger(tmp_path / "ledger.json", {
+        "schema_version": 1,
+        "reservations": [],
+        "provider_quota_stops": [{
+            "capture_date": capture_date,
+            "reason": "quota: provider quota/rate limit (seeded)",
+        }],
+    })
+
+
+def test_second_consecutive_capture_day_stop_escalates(tmp_path):
+    # 2026-12-23 and 2026-12-25 are consecutive capture days
+    # (24th is a non-capture day): streak 2, explicit escalation.
+    _seed_stop(tmp_path, "2026-12-23")
+    urls = []
+    adapter = make_adapter(
+        tmp_path, [(429, None, "HTTP 429: Too Many Requests")], urls)
+    res = adapter.fetch_airport_flights("DAM", now=NEXT_CAPTURE)
+
+    assert res["status"] == "SKIPPED"
+    assert res["provider_quota_stop_streak"] == 2
+    assert any("ESCALATION:" in w and "2 consecutive capture days" in w
+               for w in res["warnings"])
+    assert "ESCALATION:" in res["error"]
+    assert adapter.failures == []  # still SKIPPED, never FAILED
+
+    ledger = load_quota_ledger(tmp_path / "ledger.json")
+    assert ledger["provider_quota_stop_streak"]["count"] == 2
+    assert ledger["provider_quota_stop_streak"]["dates"] == [
+        "2026-12-23", "2026-12-25"]
+    assert ledger["provider_quota_stops"][-1]["consecutive_stop_days"] == 2
+
+    # Re-run decision the same day carries the escalation too.
+    decision = AviationStackAdapter.capture_decision(
+        NEXT_CAPTURE, {}, ledger_path=tmp_path / "ledger.json")
+    assert decision["capture"] is False
+    assert decision["provider_quota_stop_streak"] == 2
+    assert "ESCALATION:" in decision["reason"]
+
+
+def test_stop_after_gap_resets_streak_without_escalation(tmp_path):
+    # A stop 5 days earlier means capture days passed without a
+    # stop in between: streak resets to 1, no escalation.
+    _seed_stop(tmp_path, "2026-12-20")
+    adapter = make_adapter(
+        tmp_path, [(429, None, "HTTP 429: Too Many Requests")])
+    res = adapter.fetch_airport_flights("DAM", now=NEXT_CAPTURE)
+    assert res["provider_quota_stop_streak"] == 1
+    assert "ESCALATION:" not in (res["error"] or "")
+    ledger = load_quota_ledger(tmp_path / "ledger.json")
+    assert ledger["provider_quota_stop_streak"]["count"] == 1
