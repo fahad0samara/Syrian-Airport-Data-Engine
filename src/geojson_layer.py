@@ -74,6 +74,7 @@ def _public_props(rec):
 def _aggregate(events, reference):
     """Aggregate events into undirected airport-pair links + unresolved."""
     links, unresolved = {}, Counter()
+    self_pair_count = 0
     airport_events = defaultdict(Counter)
     dates = []
     for ev in events:
@@ -92,6 +93,7 @@ def _aggregate(events, reference):
         if ev.get("flight_date"):
             dates.append(ev["flight_date"])
         if home["airport_key"] == other["airport_key"]:
+            self_pair_count += 1
             continue
         pair = tuple(sorted((home["airport_key"], other["airport_key"])))
         link = links.setdefault(pair, {
@@ -111,6 +113,7 @@ def _aggregate(events, reference):
         "total_events_in_window": len(events),
         "resolved_event_count": len(events) - sum(unresolved.values()),
         "unresolved_event_count": sum(unresolved.values()),
+        "self_pair_event_count": self_pair_count,
     }
     return links, airport_events, unresolved, window, stats
 
@@ -126,7 +129,13 @@ def _metadata(reference, window, unresolved, filters, stats=None):
             "in unresolved_code_pairs). It therefore differs by "
             "definition from the database/export record_count, which "
             "counts each stored record once under its airport_id. "
-            "Route event_count counts each resolved event once. "
+            "Route event_count counts each resolved NON-self-pair "
+            "event once; self-pair events (home == connected) "
+            "count once in that airport's event_count and appear "
+            "in no route, so sum(route event_count) = "
+            "resolved_event_count - self_pair_event_count. "
+            "total_events_in_window is the input event count; "
+            "event_window dates cover resolved events only. "
             "Reconcile with total_events_in_window = "
             "resolved_event_count + unresolved_event_count."),
         **(stats or {}),
@@ -178,6 +187,19 @@ def build_routes_geojson(events, reference=None, record_nature=None,
     reference = reference or load_reference()
     if record_nature:
         events = [e for e in events if e.get("record_nature") == record_nature]
+    if airport_id:
+        # Scope metadata totals/window to the filtered view;
+        # aggregating all events first made totals irreconcilable
+        # with the filtered features.
+        ref = reference or load_reference()
+        key = airport_id.upper()
+        def _touches(e):
+            home = ref.get(e.get("airport_id"))
+            other = ref.resolve(e.get("connected_airport_iata"),
+                                e.get("connected_airport_icao"))
+            return key in ((home or {}).get("airport_key"),
+                           (other or {}).get("airport_key"))
+        events = [e for e in events if _touches(e)]
     links, _, unresolved, window, stats = _aggregate(events, reference)
     features = []
     for (a_key, b_key), link in sorted(links.items()):
