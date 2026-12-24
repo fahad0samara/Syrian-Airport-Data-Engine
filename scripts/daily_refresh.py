@@ -32,10 +32,14 @@ def run_daily_refresh():
     # whatever the successful sources delivered. The failure count is
     # reported at the end so the exit code reflects partial failure.
     sources_failed = 0
+    sources_succeeded = 0
+    sources_empty = 0
     try:
         ingest_summary = run_ingestion_pipeline()
         failed = ingest_summary.get('sources_failed', 0)
         sources_failed += failed
+        sources_succeeded += ingest_summary.get('sources_succeeded', 0)
+        sources_empty += ingest_summary.get('sources_empty', 0)
         logging.info(f"Ingestion pipeline: {ingest_summary['sources_succeeded']} succeeded, {ingest_summary.get('sources_empty', 0)} empty, {failed} failed, {ingest_summary.get('sources_skipped', 0)} skipped, {ingest_summary['total_records_fetched']} records fetched.")
         for run in ingest_summary.get('runs', []):
             if run.get('status') == 'FAILED':
@@ -48,6 +52,8 @@ def run_daily_refresh():
         fetch_summary = fetch_all() or {}
         failed = fetch_summary.get('sources_failed', 0)
         sources_failed += failed
+        sources_succeeded += fetch_summary.get('sources_succeeded', 0)
+        sources_empty += fetch_summary.get('sources_empty', 0)
         logging.info(f"fetch_all: {fetch_summary.get('sources_succeeded', 0)} succeeded, {fetch_summary.get('sources_empty', 0)} empty, {failed} failed, {fetch_summary.get('sources_skipped', 0)} skipped.")
         for failure in fetch_summary.get('failures', []):
             logging.error(f"fetch_all source failed: {failure['source']} [{failure.get('error_category', 'error')}]: {failure['error']}")
@@ -118,13 +124,22 @@ def run_daily_refresh():
 
     except Exception:
         logging.exception("Daily refresh publish steps failed.")
-        _write_status(publish_completed=False, sources_failed=sources_failed)
+        _write_status(publish_completed=False, sources_failed=sources_failed,
+                      sources_succeeded=sources_succeeded, sources_empty=sources_empty)
         return False
 
     # Publish completed: the operational state is consistent even if a
     # source failed, so the data-branch snapshot may proceed.  The exit
     # code still reports the partial failure for alerting.
-    _write_status(publish_completed=True, sources_failed=sources_failed)
+    _write_status(publish_completed=True, sources_failed=sources_failed,
+                  sources_succeeded=sources_succeeded, sources_empty=sources_empty)
+    if sources_succeeded == 0:
+        # Publishing still proceeds (state/backfill consistency), but
+        # nothing was captured: the manifest's
+        # last_successful_capture_at does not advance, so the site
+        # banner keeps ageing instead of reading fresh.
+        logging.error("No live source succeeded this run; publishing "
+                      "existing data only, freshness does not advance.")
 
     # A partial failure still publishes the successful sources' data,
     # but the run as a whole failed: report it so schedulers and
@@ -137,7 +152,8 @@ def run_daily_refresh():
     return True
 
 
-def _write_status(*, publish_completed: bool, sources_failed: int) -> None:
+def _write_status(*, publish_completed: bool, sources_failed: int,
+                  sources_succeeded: int = 0, sources_empty: int = 0) -> None:
     """Machine-readable outcome for the workflow's state-snapshot step.
 
     Path from DAILY_REFRESH_STATUS_FILE; unset (local runs) is a no-op.
@@ -151,6 +167,8 @@ def _write_status(*, publish_completed: bool, sources_failed: int) -> None:
                 {
                     "publish_completed": publish_completed,
                     "sources_failed": sources_failed,
+                    "sources_succeeded": sources_succeeded,
+                    "sources_empty": sources_empty,
                 }
             )
             + "\n",
