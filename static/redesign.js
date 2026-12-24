@@ -9,7 +9,7 @@ var NATURE={scheduled_service:'مجدولة',physical_movement:'مرصودة ف�
 var STATUS={scheduled:'مجدولة',landed:'هبطت',departed:'أقلعت',active:'جارية',cancelled:'ملغاة',diverted:'حوّلت مسارها',unknown:'غير معروفة',arrived:'وصلت'};
 var AIRPORT_AR={DAM:'دمشق',ALP:'حلب',DEZ:'دير الزور',LTK:'اللاذقية',KAC:'القامشلي',PMS:'تدمر'};
 var SOURCE_AR={damairport_official:'بوابة مطار دمشق (سابقاً)',alpairport_official:'بوابة مطار حلب (سابقاً)',flightradar24:'رصد تجاري',gaca_fr24_dam:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_alp:'بوابة هيئة الطيران — إعادة نشر تجارية',gaca_fr24_dez:'بوابة هيئة الطيران — إعادة نشر تجارية',aviationstack:'بيانات طيران تجارية',aviationstack_live:'بيانات طيران تجارية',official_portal:'بوابة رسمية',deirezzorairport_official:'بوابة مطار دير الزور (سابقاً)',qamishliairport_official:'بوابة مطار القامشلي',adsb_exchange:'رصد جوي تبادلي',flightaware_aeroapi:'رصد تجاري ثانٍ',opensky_network:'شبكة رصد مفتوحة',ourairports:'قاعدة بيانات مطارات مفتوحة',syria_economic_monitor:'مرصد اقتصادي سوري',syrian_eaip:'دليل الطيران السوري الإلكتروني'};
-function sourceAr(s){return SOURCE_AR[s]||'مصدر موثّق في سجل الأدلة';}
+function sourceAr(s){if(!s)return 'مصدر غير مذكور';return String(s).split('+').map(function(p){return SOURCE_AR[p]||'مصدر موثّق في سجل الأدلة';}).join(' + ');}
 function fmt(n){if(n==null||n===''||isNaN(Number(n)))return '—';return Number(n).toLocaleString('en-US');}
 /* أسماء عربية للمدن/الدول المتصلة (من مرجع المطارات المنسّق بالمشروع) ليعمل البحث بالعربية */
 var CITY_AR={ADB:'إزمير',AMM:'عمّان',AMS:'أمستردام',AUH:'أبوظبي',AYT:'أنطاليا',BER:'برلين',BGW:'بغداد',BUH:'بوخارست',CGN:'كولونيا',CPH:'كوبنهاغن',DMM:'الدمام',DOH:'الدوحة',DUS:'دوسلدورف',DXB:'دبي',EBL:'أربيل',ESB:'أنقرة',EVN:'يريفان',IST:'إسطنبول',JED:'جدة',KWI:'مدينة الكويت',MCT:'مسقط',MJI:'طرابلس',OTP:'بوخارست',RUH:'الرياض',SAW:'إسطنبول',SHJ:'الشارقة',SVO:'موسكو',TIP:'طرابلس',VIE:'فيينا'};
@@ -73,8 +73,8 @@ function flightCard(f,compact){
     html+='<span class="fc-detail">المصدر: '+escapeHtml(sourceAr(f.source))
       +(f.record_nature==='marketing_codeshare'&&f.operating_flight_number?' · رحلة المشغّلة: <span dir="ltr">'+escapeHtml(f.operating_flight_number)+'</span>':'')
       +(f.aircraft_registration?' · تسجيل الطائرة: <span dir="ltr">'+escapeHtml(f.aircraft_registration)+'</span>':'')
-      +'<br>'+(f.record_nature==='scheduled_service'?'سجل مجدول — لا يثبت أن الرحلة طارت.':f.record_nature==='physical_movement'?'حركة مؤكدة بوقت فعلي.':'تصنيف محافظ — انظر المنهجية.')
-      +' لقطة يومية، ليست بثاً حياً.</span>';
+      +'<br>'+(f.record_nature==='scheduled_service'?'سجل مجدول — لا يثبت أن الرحلة طارت.':f.record_nature==='physical_movement'?'مرصودة تجارياً — وقت فعلي مُبلَّغ من مزود تتبع تجاري، لا تأكيداً بمستشعر مدرج.':'تصنيف محافظ — انظر المنهجية.')
+      +' لقطة دورية، ليست بثاً حياً.</span>';
   }
   return html+'</button>';
 }
@@ -389,11 +389,11 @@ function loadDaily(){
   return getJson('/api/movements/daily?airport_id='+encodeURIComponent(apt)).then(function(d){
     var rows=(d.daily_movements||[]).slice().sort(function(a,b){return String(a.flight_date).localeCompare(String(b.flight_date));});
     barChart($('#daily-chart'),rows,function(r){return r.total_movements||0;},
-      function(r){return r.flight_date+': '+r.total_movements+' حركة مسجلة';});
+      function(r){return r.flight_date+': '+r.total_movements+' سجل ملتقط (مجدول ومرصود معاً)';});
     $('#daily-note').textContent=rows.length
-      ?(fmt(rows.length)+' يوماً بسجلات، من '+rows[0].flight_date+' إلى '+rows[rows.length-1].flight_date+'. الأيام الغائبة من الرسم فجوات تغطية، لا أصفار.')
+      ?(fmt(rows.length)+' يوماً بسجلات، من '+rows[0].flight_date+' إلى '+rows[rows.length-1].flight_date+'. كل عمود مجموع سجلات ذلك اليوم من المصادر المتاحة فيه، بمزيج قد يختلف من يوم لآخر (منها أيام بلا التقاط AviationStack، الذي يُلتقط 24 يوماً في الشهر لدمشق وحلب صباحاً)؛ فتفاوت الأعمدة قد يعكس تفاوت التغطية لا تفاوت الحركة. الأيام الغائبة من الرسم فجوات تغطية، لا أصفار.')
       :'لا أيام مسجلة لهذا المطار بعد.';
-  }).catch(function(e){$('#daily-note').textContent='';showLoadError($('#daily-chart'),'الحركات اليومية',loadDaily);throw e;});
+  }).catch(function(e){$('#daily-note').textContent='';showLoadError($('#daily-chart'),'السجلات اليومية الملتقطة',loadDaily);throw e;});
 }
 $('#daily-airport').addEventListener('change',function(){loadDaily().catch(function(){});});
 function loadComparison(){
@@ -484,7 +484,7 @@ function loadDedup(){
   $('#dedup-summary').innerHTML='جارٍ التحميل…';
   return getJson('/api/deduplication?limit=100').then(function(d){
     state.loaded.dedup=true;
-    $('#dedup-summary').innerHTML='<p class="note">سُجّلت '+fmt(d.total_comparisons_logged)+' مقارنة مطابقة بين المصادر. الحالات الغامضة تبقى منفصلة ولا تُدمج قسراً — التكرار المحتمل معلن، لا مخفي.</p>';
+    $('#dedup-summary').innerHTML='<p class="note">سُجّلت '+fmt(d.total_comparisons_logged)+' مقارنة مطابقة بين المصادر. الحالات الغامضة تبقى منفصلة ولا تُدمج قسراً — التكرار المحتمل معلن، لا مخفي. وتطابق سجلين من مزودين لا يُحسب تأكيداً مزدوجاً ما لم يثبت استقلال تغذيتيهما.</p>';
   }).catch(function(e){showLoadError($('#dedup-summary'),'مقارنات مطابقة المصادر',loadDedup);throw e;})
     .then(function(){state.loading.dedup=false;},function(e){state.loading.dedup=false;throw e;});
 }

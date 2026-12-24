@@ -262,7 +262,12 @@ class TestDashboardTransparencyElements:
         return html_path.read_text(encoding="utf-8") + Path("static/redesign.js").read_text(encoding="utf-8")
 
     def test_comparison_table_headers_and_disclaimer(self, html_content):
-        assert "رحلات مشغّلة فريدة" in html_content
+        assert "أرجل مرصودة محلولة الهوية" in html_content
+        assert "رحلات مشغّلة فريدة" not in html_content
+        assert "نتتبّع كل رحلة" not in html_content
+        assert "24 يوماً موزعة على الشهر" in html_content
+        assert "استقلاله عن Flightradar24 غير مثبت" in html_content
+        assert "حركة مؤكدة" not in html_content
         assert "مشاركة تسويقية" in html_content
         assert "المشاركة التسويقية إدراج شريك" in html_content
 
