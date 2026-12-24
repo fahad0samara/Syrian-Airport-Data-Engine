@@ -23,18 +23,24 @@
 ## الحل
 
 Workflow مجدول ثانٍ مستقل وخفيف
-(`docs/workflows/ingestion-watchdog.yml`) يفحص **عمر رأس فرع
-`data/daily`** بدل نتيجة أي تشغيل:
+(`docs/workflows/ingestion-watchdog.yml`) يفحص **رأس فرع
+`data/daily`** بدل نتيجة أي تشغيل، بقاعدتين متكاملتين:
 
 - الفحص كل ساعتين عند الدقيقة `:47` UTC (إزاحة عن التقاطي `:17`
   حتى لا يسبق فحصٌ دفعَ الحالة)، ويدوياً بـ `workflow_dispatch`.
-- العتبة **14 ساعة**: الالتقاطان 03:17 و15:17 UTC بينهما 12 ساعة
-  ويدفعان الحالة بعد دقائق، فالرأس السليم لا يتجاوز ~12 ساعة
-  عملياً؛ الـ14 تترك ~ساعتين سماحاً لتأخر جدولة GitHub قبل
-  الإنذار، وتُنذر في المساء/الصباح نفسه بما يكفي لإنقاذ اليوم
-  بتشغيل يدوي. مثال اليوم الحادث: رأس 08:20Z كان سيتجاوز العتبة
-  22:20Z ويلتقطه فحص 22:47Z في الليلة نفسها. ولو فُقد التقاط
-  الصباح وبقي رأس مساء الأمس ~15:40Z، يُنذر فحص 05:47Z.
+- **قاعدة نافذة الالتقاط (الأساسية)**: الالتقاطان مستحقان
+  03:17 و15:17 UTC ويدفعان الحالة بعد دقائق. بعد انقضاء مهلة
+  **ساعة** من بداية النافذة، يجب أن يحمل الرأس دفعاً عند بداية
+  النافذة أو بعدها، وإلا فذلك الالتقاط لم يصل ويُنذر — حتى لو
+  كان الرأس حديثاً. سبب إضافتها حادث 2026-12-24: إنقاذ يدوي
+  صباحي 10:32Z صفّر عمر الرأس، ثم أُسقط التقاط مساء 15:17Z،
+  فعتبة العمر وحدها ما كانت لتنذر قبل ~00:32Z رغم فقدان
+  التقاط كامل. الإنقاذ اليدوي قبل النافذة لا يغطي إسقاطها،
+  والدفع داخل المهلة لا يُنذر كذباً؛ أول فحص بعد المهلة
+  (04:47/16:47Z) يلتقط الفقدان في الصباح/المساء نفسه.
+- **قاعدة العمر (احتياط)**: عتبة **14 ساعة** (فاصل 12 ساعة +
+  ~ساعتين سماحاً لتأخر جدولة GitHub) تبقى شبكة أمان إن تأخرت
+  النوافذ وجدولة المراقب معاً.
 - عند تجاوز العتبة (أو تعذّر قراءة الفرع بعد 3 محاولات): يفتح
   Issue واحداً بوسم `ingestion-watchdog` فيه عمر الرأس وبصمته
   وخطوات التحقق/الإنقاذ. الفحوص اللاحقة أثناء استمرار القدم **لا
@@ -94,10 +100,12 @@ Workflow مجدول ثانٍ مستقل وخفيف
   لن يذكّرك المراقب كل ساعتين (بتصميم، ضد الإزعاج)؛ لكن كل فحص
   قادم ينتهي أحمر في Actions، وقد يصلك بريد فشل مجدول حسب
   إعدادات إشعاراتك.
-- **العتبة موازنة**: أقصر من 14 قد تُنذر كذباً عند تأخر جدولة
-  عادي؛ أطول تؤخر الإنذار وتضيّق نافذة الإنقاذ اليدوي في اليوم
-  نفسه. 14 مبنية على فاصل 12 ساعة + ساعتين سماحاً؛ إن تغيّر
-  موعدا الالتقاط وجب مراجعتها.
+- **المهلة والعتبة موازنة**: مهلة النافذة ساعة؛ تأخر جدولة
+  GitHub أكثر منها يُنذر ولو وصل الالتقاط بعدها (يُغلق الـIssue
+  تلقائياً عند وصوله). عتبة العمر 14 مبنية على فاصل 12 ساعة +
+  ساعتين سماحاً. إن تغيّر موعدا الالتقاط وجب مراجعة القاعدتين
+  معاً (النوافذ مدمجة في دالة `capture_window_status` داخل
+  الـworkflow وتختبرها `tests/test_watchdog_capture_windows.py`).
 - إن عُطّل الـworkflow يدوياً من تبويب Actions أو حُذف فرع
   `data/daily`، فالأول صامت (لا مراقب للمراقب) والثاني يُنذر
   كتعذّر قراءة.
@@ -118,14 +126,24 @@ name: Ingestion watchdog (stale data/daily)
 # (as happened to the 2026-12-23 15:17 UTC evening capture, which
 # never started), nothing alerts and the missed capture is silent.
 #
-# This separate scheduled workflow checks the AGE of the
-# `data/daily` branch head instead of any run's result:
-# - Captures run 03:17 and 15:17 UTC (12h apart) and push state
-#   minutes later, so a healthy head is never much older than ~12h.
-# - Threshold 14h leaves ~2h of slack for GitHub schedule delay
-#   before alerting, and still alerts the same evening/morning, in
-#   time for a manual workflow_dispatch rescue capture.
-# - Checks run every 2h at :47 (offset from the :17 captures).
+# This separate scheduled workflow checks the `data/daily` branch
+# head instead of any run's result, with two complementary rules:
+# - Capture-window rule (primary): captures are due 03:17 and
+#   15:17 UTC and push state minutes later. Once a window's 1h
+#   grace deadline has passed, the head must carry a push at/after
+#   that window's start; otherwise that capture never landed and
+#   we alert -- even if the head is young. (Age alone was blind
+#   here: on 2026-12-24 a manual morning rescue at 10:32 UTC reset
+#   the head age, the 15:17 UTC evening capture was then dropped,
+#   and a 14h age threshold would not have alerted before
+#   ~00:32 UTC despite a whole capture being lost.)
+# - Age rule (backstop): head older than 14h also alerts (12h
+#   capture spacing + ~2h slack), covering e.g. both windows and
+#   this watchdog's own schedule being delayed together.
+# - Checks run every 2h at :47 (offset from the :17 captures), so
+#   a missed window is caught at the first check after its grace
+#   deadline (04:47 / 16:47 UTC), same morning/evening, in time
+#   for a manual workflow_dispatch rescue capture.
 #
 # Alerting: one deduplicated open issue labelled
 # `ingestion-watchdog` (distinct from `ingestion-alert`, which
@@ -223,11 +241,51 @@ jobs:
             head_epoch="$(date -u -d "$head_date" +%s)"
             age_sec=$((now_epoch - head_epoch))
             age_hours="$(awk -v s="$age_sec" 'BEGIN { printf "%.1f", s / 3600 }')"
-            if [ "$age_sec" -gt "$threshold_sec" ]; then
+
+            # BEGIN capture-window-check
+            # capture_window_status NOW_EPOCH HEAD_EPOCH GRACE_SEC
+            # Echoes "<missed 0|1> <window_epoch>": the most recent
+            # capture window (daily 03:17 / 15:17 UTC) whose grace
+            # deadline has passed is "missed" when no state push
+            # landed at/after that window's start. A manual rescue
+            # BEFORE the window therefore cannot mask a dropped
+            # scheduled capture, and a push inside the grace period
+            # never false-alerts. Extracted and unit-tested by
+            # tests/test_watchdog_capture_windows.py; keep the
+            # BEGIN/END markers.
+            capture_window_status() {
+              local now_e="$1" head_e="$2" grace_s="$3"
+              local day_start offset window_e latest=0
+              day_start=$(( now_e - (now_e % 86400) ))
+              for offset in 11820 55020 -74580 -31380; do
+                window_e=$(( day_start + offset ))
+                if [ $(( window_e + grace_s )) -le "$now_e" ] \
+                    && [ "$window_e" -gt "$latest" ]; then
+                  latest=$window_e
+                fi
+              done
+              if [ "$latest" -gt 0 ] && [ "$head_e" -lt "$latest" ]; then
+                echo "1 $latest"
+              else
+                echo "0 $latest"
+              fi
+            }
+            # END capture-window-check
+
+            # 1h grace: captures push minutes after :17; GitHub
+            # schedule delay beyond 1h is itself worth an alert
+            # (the issue auto-closes if the capture then lands).
+            read -r window_missed window_epoch \
+              <<< "$(capture_window_status "$now_epoch" "$head_epoch" 3600)"
+            window_iso="$(date -u -d "@$window_epoch" '+%Y-%m-%d %H:%M UTC')"
+            if [ "$window_missed" -eq 1 ]; then
+              stale=1
+              reason="the $window_iso capture window (+1h grace) passed with no state push at/after it; head predates the window (age ${age_hours}h). That capture probably never started, or started and never pushed state. A manual rescue before the window does not cover it."
+            elif [ "$age_sec" -gt "$threshold_sec" ]; then
               stale=1
               reason="data/daily head is ${age_hours}h old (threshold ${threshold_hours}h). Captures run 03:17 and 15:17 UTC, so a capture probably never started, or started and never pushed state."
             else
-              reason="data/daily head is ${age_hours}h old (threshold ${threshold_hours}h)."
+              reason="data/daily head is ${age_hours}h old (threshold ${threshold_hours}h) and covers the $window_iso capture window."
             fi
           fi
           echo "Head: $head_sha at $head_date; age ${age_hours}h; stale=$stale"
@@ -270,7 +328,7 @@ jobs:
               echo ""
               echo "$reason Head \`$head_sha\` at $head_date."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::data/daily stale (age ${age_hours}h > ${threshold_hours}h). See the ingestion-watchdog issue."
+            echo "::error::data/daily stale: $reason See the ingestion-watchdog issue."
             exit 1
           fi
 

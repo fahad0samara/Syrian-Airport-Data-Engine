@@ -51,7 +51,7 @@
 
 - عرض البيانات التاريخية المتاحة وإظهار فجوات التغطية.
 
-- توفير صفحة مستقلة باسم **Syrian Air Traffic Monitor**.
+- توفير صفحة ويب حية واحدة لاستكشاف البيانات (الصفحة الرئيسية الحالية للموقع المنشور).
 
 - تصفية البيانات بحسب المطار والشهر وشركة الطيران والوجهة.
 
@@ -233,7 +233,7 @@ The project provides:
 
 - Historical data organization and coverage-gap visibility.
 
-- A standalone Syrian Air Traffic Monitor.
+- A single live web page for exploring the data (the published site's current home page).
 
 - Filters for airport, month, airline, and destination.
 
@@ -483,7 +483,7 @@ The project provides a structured foundation for aviation research by:
 
 
 
-## Slide 6 — Syrian Air Traffic Monitor
+## Slide 6 — صفحة الاستكشاف الحية
 
 
 
@@ -505,7 +505,7 @@ The project provides a structured foundation for aviation research by:
 
 
 
-الفكرة البصرية: لقطة شاشة حقيقية من صفحة `air_traffic_monitor.html`.
+الفكرة البصرية: لقطة شاشة حقيقية من الصفحة الرئيسية الحية للموقع المنشور.
 
 
 
@@ -611,11 +611,11 @@ Syrian Airport Data Engine turns fragmented aviation information into structured
 
 
 
-## المرحلة 2 — فتح Syrian Air Traffic Monitor (دقيقة)
+## المرحلة 2 — فتح صفحة الاستكشاف الحية (دقيقة)
 
 
 
-"هذه صفحة المراقبة المستقلة. صممناها حتى نقدر نستعرض البيانات التشغيلية المتاحة بشكل مباشر، من دون الحاجة إلى الدخول في تفاصيل قاعدة البيانات."
+"هذه الصفحة الرئيسية الحية للموقع. صممناها حتى نقدر نستعرض البيانات التشغيلية المتاحة بشكل مباشر، من دون الحاجة إلى الدخول في تفاصيل قاعدة البيانات."
 
 
 
