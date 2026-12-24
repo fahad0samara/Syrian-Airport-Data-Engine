@@ -27,13 +27,14 @@
   </nav>
 </header>
 <main>
+  <noscript><div class="empty" style="margin:12px">هذه الصفحة تحتاج JavaScript لعرض الرحلات والخرائط؛ بدونه لا تظهر البيانات — وهذا لا يعني أن لا رحلات مسجلة. ملفات البيانات القابلة للتنزيل مذكورة في قسم المنهجية والبيانات عند تفعيل JavaScript.</div></noscript>
   <section class="view active" id="view-home">
     <div class="hero">
-      <div class="hero-map" id="hero-map" aria-label="خريطة مسارات الطيران من سوريا وإليها"></div>
+      <div class="hero-map" id="hero-map" aria-label="خريطة مسارات الطيران من سوريا وإليها"><div class="empty">جارٍ تحميل خريطة المسارات… إن بقيت فارغة فبيانات الخريطة لم تُحمَّل، لا أن لا مسارات.</div></div>
       <div class="hero-panel">
         <h1>إلى أين تصل سوريا جواً؟</h1>
         <p class="hero-lead">نتتبّع ما تلتقطه المصادر المتاحة من رحلات مدنية من المطارات السورية وإليها، ونفرّق دائماً بين ما كان <b class="c-sched">مجدولاً</b> وما <b class="c-obs">رُصد تجارياً بوقت فعلي مُبلَّغ</b>. لا أرقام بلا مصدر، وما لم يُلتقط يبقى فجوة معلنة، لا صفراً.</p>
-        <p class="note" id="data-as-of">البيانات حتى: <!--DATA_AS_OF-->يُحقن تاريخ الحداثة نصياً عند تصدير النسخة الثابتة<!--/DATA_AS_OF--></p>
+        <p class="note" id="data-as-of">البيانات حتى: <!--DATA_AS_OF-->تاريخ حداثة البيانات يُعلن عند تحميل اللقطة<!--/DATA_AS_OF--></p>
         <div class="hero-stats" id="hero-stats"><div class="stat"><span class="stat-num">…</span><span class="stat-label">جارٍ التحميل</span></div></div>
         <div class="hero-actions">
           <button class="btn-primary" data-goto="flights">استعرض الرحلات</button>
@@ -45,6 +46,7 @@
           <button class="chip" aria-pressed="false" data-nature="scheduled_service">مجدولة</button>
           <button class="chip" aria-pressed="false" data-nature="physical_movement">مرصودة فعلياً</button>
           <button class="chip" aria-pressed="false" data-nature="marketing_codeshare">مشاركة تسويقية</button>
+          <button class="chip" aria-pressed="false" data-nature="unverified_movement">حركة غير مؤكدة</button>
         </div>
         <p class="hero-note" id="hero-map-note"></p>
       </div>
@@ -162,6 +164,7 @@
           <option value="DEZ">دير الزور DEZ</option>
           <option value="LTK">اللاذقية LTK</option>
           <option value="KAC">القامشلي KAC</option>
+          <option value="PMS">تدمر PMS</option>
         </select>
       </div>
       <div id="daily-chart" class="daily-chart"></div>

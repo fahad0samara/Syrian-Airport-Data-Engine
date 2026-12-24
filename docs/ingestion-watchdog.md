@@ -1,11 +1,13 @@
 # مراقب حداثة الالتقاط (Ingestion watchdog) — سدّ نقطة عمى «لم يبدأ أصلاً»
 
-> **الحالة: غير مفعَّل بعد.** النسخة المراجعة في
-> `docs/workflows/ingestion-watchdog.yml` لا تعمل وحدها؛ التفعيل نسخٌ
-> يدوي من Fahad إلى `.github/workflows/ingestion-watchdog.yml` على
-> `master` عبر واجهة GitHub (أدوات الوكلاء بلا صلاحية
-> `workflows`). حتى يتم النسخ يبقى `tests/test_workflow_parity.py`
-> أحمر عمداً — ذلك هو إنذار «لم يُفعَّل»، لا خطأ يُرخى.
+> **الحالة: مفعَّل.** نُسخ المراقب يدوياً إلى
+> `.github/workflows/ingestion-watchdog.yml` على `master` في
+> `6a9e107`، ونسختا `.github/workflows/` و`docs/workflows/`
+> متطابقتان بايتاً ببايت ويحرسهما `tests/test_workflow_parity.py`.
+> خطوات التفعيل أدناه محفوظة كسجل تاريخي وللاسترداد إن حُذف
+> الملف؛ أي تعديل مستقبلي على أي workflow يحتاج النسخ اليدوي
+> نفسه من Fahad عبر واجهة GitHub (أدوات الوكلاء بلا صلاحية
+> `workflows`) ثم تحديث نسخة `docs/workflows/` لتطابقها.
 
 ## المشكلة
 

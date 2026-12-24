@@ -149,3 +149,31 @@ def test_ingestion_watchdog_is_secret_free_and_writes_no_data():
     assert "contents: write" not in documented
     assert "secrets." not in documented
     assert "ingestion-watchdog" in documented
+
+
+def test_workflow_schedules_and_triggers_are_pinned():
+    """Semantic guards: parity alone would pass if BOTH copies were
+    changed to a wrong schedule. Pin the audited triggers so a
+    schedule change is a deliberate, reviewed edit to this test."""
+    daily = (DOCUMENTED_DIR / "daily-refresh.yml").read_text(encoding="utf-8")
+    assert 'cron: "17 3 * * *"' in daily   # 06:17 Asia/Damascus
+    assert 'cron: "17 15 * * *"' in daily  # 18:17 Asia/Damascus
+    monthly = (DOCUMENTED_DIR / "monthly-archive.yml").read_text(
+        encoding="utf-8")
+    assert 'cron: "23 2 1 * *"' in monthly
+    ci = (DOCUMENTED_DIR / "ci.yml").read_text(encoding="utf-8")
+    assert "pull_request" in ci
+    pages = (DOCUMENTED_DIR / "pages.yml").read_text(encoding="utf-8")
+    # Pages republishes from the daily capture; it is manual-only so
+    # a UI merge alone never deploys against stale state.
+    assert "workflow_dispatch" in pages
+    assert "schedule:" not in pages
+
+
+def test_watchdog_doc_status_matches_activation():
+    """The doc must not claim 'not activated' while the activated
+    workflow file exists (it was activated in 6a9e107)."""
+    if (ACTIVATED_DIR / "ingestion-watchdog.yml").is_file():
+        doc = WATCHDOG_DOC.read_text(encoding="utf-8")
+        assert "غير مفعَّل بعد" not in doc
+        assert "مفعَّل" in doc

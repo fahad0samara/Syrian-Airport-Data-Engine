@@ -134,6 +134,8 @@ def _metadata(reference, window, unresolved, filters, stats=None):
             "count once in that airport's event_count and appear "
             "in no route, so sum(route event_count) = "
             "resolved_event_count - self_pair_event_count. "
+            "operating_event_count excludes marketing_codeshare "
+            "listings and is the count to display as flights; "
             "total_events_in_window is the input event count; "
             "event_window dates cover resolved events only. "
             "Reconcile with total_events_in_window = "
@@ -166,6 +168,9 @@ def build_airports_geojson(events, reference=None, record_nature=None):
         props = _public_props(rec)
         props.update({
             "event_count": sum(counts.values()),
+            "operating_event_count": sum(
+                v for k, v in counts.items()
+                if k != "marketing_codeshare"),
             "events_by_record_nature": {n: counts.get(n, 0) for n in RECORD_NATURES},
             "data_coverage": ("events_in_window" if counts
                               else "no_event_data_in_window"),
@@ -222,6 +227,8 @@ def build_routes_geojson(events, reference=None, record_nature=None,
                 "from_country_iso2": a["country_iso2"],
                 "to_country_iso2": b["country_iso2"],
                 "event_count": link["total"],
+                "operating_event_count": link["total"] - link["by_nature"].get(
+                    "marketing_codeshare", 0),
                 "events_by_record_nature": {
                     n: link["by_nature"].get(n, 0) for n in RECORD_NATURES},
                 "events_by_movement_type": dict(link["by_movement"]),

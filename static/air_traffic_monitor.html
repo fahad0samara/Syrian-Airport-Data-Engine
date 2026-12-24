@@ -781,9 +781,7 @@
         <div class="filter-group">
           <label for="filter-month">الفترة الزمنية / الشهر:</label>
           <select id="filter-month">
-            <option value="2026-10">تشرين الأول / أكتوبر 2026 (أحدث فترة متاحة)</option>
-            <option value="2026-09">أيلول / سبتمبر 2026</option>
-            <option value="">كامل السجل التاريخي المتوفر</option>
+            <option value="">أحدث شهر في البيانات (يُحمَّل من الخادم)</option>
           </select>
         </div>
 
@@ -1281,6 +1279,26 @@
           if (!res.ok) return;
           const data = await res.json();
 
+          if (data.months && data.months.length > 0) {
+            // Months come from the data itself; the newest is the
+            // default. Hard-coding a month froze this page on the
+            // October baseline while captures accumulated.
+            monthSelect.innerHTML = '';
+            data.months.forEach((m, i) => {
+              const opt = document.createElement('option');
+              opt.value = m;
+              opt.textContent = m + (i === 0 ? ' (أحدث شهر في البيانات)' : '');
+              monthSelect.appendChild(opt);
+            });
+            const allOpt = document.createElement('option');
+            allOpt.value = '';
+            allOpt.textContent = 'كامل السجل المتوفر';
+            monthSelect.appendChild(allOpt);
+            monthSelect.value = data.months[0];
+            loadKPIs();
+            loadMonthlySummary();
+          }
+
           if (data.airlines && data.airlines.length > 0) {
             airlineSelect.innerHTML = '<option value="">كافة شركات الطيران (All Airlines)</option>';
             data.airlines.forEach(a => {
@@ -1586,7 +1604,7 @@
 
       btnReset.addEventListener('click', () => {
         airportSelect.value = 'ALL';
-        monthSelect.value = '2026-10';
+        monthSelect.selectedIndex = 0; // newest month in data
         airlineSelect.value = '';
         destinationSelect.value = '';
         showToast('تمت إعادة ضبط الفلاتر إلى القيم الافتراضية');

@@ -1,11 +1,22 @@
 import csv
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Dict, Any
 from src.config import REPORTS_DIR
 
 def build_coverage_reports():
+    """Regenerate coverage reports.
+
+    The per-source records below are a dated October-2026 baseline
+    audit snapshot (retrieval timestamps in each record) and are
+    labelled as such; the operational metrics section is derived
+    from the live database and generated_at is the build time.
+    Previously generated_at was frozen at 2026-10-10, so a December
+    rebuild still claimed to be the October report.
+    """
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     records: List[Dict[str, Any]] = [
         {
@@ -323,6 +334,26 @@ def build_coverage_reports():
                 GROUP BY coverage_classification
             """)
             db_metrics["coverage_matrix_distribution"] = {r["coverage_classification"]: r["count"] for r in cur.fetchall()}
+            cur.execute("""
+                SELECT MIN(flight_date) AS mn, MAX(flight_date) AS mx
+                FROM historical_coverage_matrix
+            """)
+            rng = cur.fetchone()
+            db_metrics["coverage_matrix_range"] = {
+                "earliest": rng["mn"], "latest": rng["mx"]}
+            cur.execute("""
+                SELECT airport_id, COUNT(*) AS total,
+                       SUM(CASE WHEN record_nature != 'marketing_codeshare'
+                                THEN 1 ELSE 0 END) AS operating,
+                       SUM(CASE WHEN record_nature = 'marketing_codeshare'
+                                THEN 1 ELSE 0 END) AS codeshare,
+                       MIN(flight_date) AS earliest,
+                       MAX(flight_date) AS latest,
+                       COUNT(DISTINCT flight_date) AS dates_count
+                FROM flight_events GROUP BY airport_id
+            """)
+            db_metrics["flight_events_by_airport"] = {
+                r["airport_id"]: dict(r) for r in cur.fetchall()}
     except Exception as e:
         db_metrics["query_error"] = str(e)
 
@@ -342,7 +373,8 @@ def build_coverage_reports():
     ops_json_path = REPORTS_DIR / "daily_coverage_summary.json"
     with open(ops_json_path, "w", encoding="utf-8") as f:
         json.dump({
-            "generated_at": "2026-10-10T14:45:00Z",
+            "generated_at": generated_at,
+            "baseline_snapshot_as_of": "2026-10-10T14:45:00Z",
             "operational_metrics": db_metrics
         }, f, indent=2, ensure_ascii=False)
 
@@ -350,7 +382,8 @@ def build_coverage_reports():
     md_path = REPORTS_DIR / "coverage_summary.md"
     with open(md_path, "w", encoding="utf-8") as f:
         f.write("# Syrian Airports & Damascus Deep-Dive Historical Flight Coverage Report\n\n")
-        f.write(f"**Generated Date**: 2026-10-10  \n")
+        f.write(f"**Generated**: {generated_at}  \n")
+        f.write("**Baseline source audit snapshot**: 2026-10-10 (per-source records below; operational metrics in section 3 are derived from the live database at generation time)  \n")
         f.write(f"**Target Scope**: All Syrian Aerodromes (DAM, ALP, LTK, DEZ, KAC, PMS, OMDM) + Damascus Deep-Dive (DAM / OSDI)  \n")
         f.write(f"**Aeronautical Reference**: Syrian eAIP (https://eaip.gaca.gov.sy/) & OurAirports  \n\n")
         f.write("---\n\n")
@@ -400,13 +433,22 @@ def build_coverage_reports():
                 for nat, count in nature_dict.items():
                     f.write(f"  - `{nat}`: {count}\n")
             f.write("\n")
+        if "flight_events_by_airport" in db_metrics:
+            f.write("### Flight Events by Airport (live database)\n")
+            for aid, info in sorted(db_metrics["flight_events_by_airport"].items()):
+                f.write(f"- **{aid}**: {info['operating']} operating records "
+                        f"+ {info['codeshare']} marketing codeshare listings, "
+                        f"{info['dates_count']} dates, "
+                        f"{info['earliest']} to {info['latest']}.\n")
+            f.write("\n")
         if "deduplication_audit" in db_metrics:
             f.write("### Deduplication Audit Status\n")
             for status, count in db_metrics["deduplication_audit"].items():
                 f.write(f"- `{status}`: {count}\n")
             f.write("\n")
         if "coverage_matrix_distribution" in db_metrics:
-            f.write("### Historical Coverage Matrix Distribution (2024-01-01 to 2026-10-31)\n")
+            rng = db_metrics.get("coverage_matrix_range") or {}
+            f.write(f"### Historical Coverage Matrix Distribution ({rng.get('earliest')} to {rng.get('latest')})\n")
             for cat, count in db_metrics["coverage_matrix_distribution"].items():
                 f.write(f"- `{cat}`: {count} airport-day cells\n")
             f.write("\n")

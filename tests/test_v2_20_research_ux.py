@@ -260,7 +260,7 @@ class TestDashboardUsabilityElements:
 
     def test_historical_coverage_timeline_present(self, html_content):
         assert "التغطية التاريخية شهراً بشهر" in html_content
-        assert "نافذة تدقيق 34 شهراً" in html_content
+        assert "امتداد تشغيلي" in html_content  # dynamic timeline note
         assert "لا بيانات دمشق موثقة" in html_content
 
     def test_no_misleading_radar_verified_movement_claims(self, html_content):

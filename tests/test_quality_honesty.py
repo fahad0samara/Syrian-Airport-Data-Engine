@@ -75,33 +75,33 @@ def _check(audit, name):
     return next(c for c in audit["checks"] if c["check_name"] == name)
 
 
-def test_clean_complete_data_still_passes_9_of_9():
+def test_clean_complete_data_still_passes_10_of_10():
     audit = _clean_audit()
     assert audit["overall_status"] == "PASSED"
-    assert audit["passed_checks"] == 9
+    assert audit["passed_checks"] == 10
     assert audit["failed_checks"] == 0
     assert audit["not_evaluable_checks"] == 0
     assert all(c["status"] == "passed" for c in audit["checks"])
 
 
-def test_empty_database_is_not_8_of_9():
+def test_empty_database_is_not_passing():
     audit = run_quality_audit([], [], [], all_daily_movements=[],
                               persist=False)
     assert audit["overall_status"] == "FAILED"
     assert audit["passed_checks"] == 0
-    assert audit["total_checks"] == 9
-    assert audit["not_evaluable_checks"] == 9
+    assert audit["total_checks"] == 10
+    assert audit["not_evaluable_checks"] == 10
     for check in audit["checks"]:
         assert check["passed"] == 0
         assert check["status"] == "not_evaluable"
         assert "Verified" not in check["details"]
 
 
-def test_single_event_without_historical_or_daily_is_not_9_of_9():
+def test_single_event_without_historical_or_daily_is_not_full_pass():
     audit = run_quality_audit([_event()], [], [],
                               all_daily_movements=[], persist=False)
     assert audit["overall_status"] == "FAILED"
-    assert audit["passed_checks"] < 9
+    assert audit["passed_checks"] < 10
     for name in ("no_synthetic_zeros_on_missing_dates",
                  "multi_airport_scope_isolation",
                  "damascus_layer_b_separation"):
@@ -114,7 +114,7 @@ def test_single_event_without_historical_or_daily_is_not_9_of_9():
 def test_missing_historical_series_alone_blocks_pass():
     audit = _clean_audit(hist_records=[])
     assert audit["overall_status"] == "FAILED"
-    assert audit["passed_checks"] == 8
+    assert audit["passed_checks"] == 9
     check = _check(audit, "multi_airport_scope_isolation")
     assert check["status"] == "not_evaluable"
     assert "Verified" not in check["details"]
@@ -194,7 +194,7 @@ def test_forbidden_key_details_are_honest_on_failure():
 
 def test_duplicate_keys_still_fail_and_are_named():
     # Mirrors the real post-PR#30 accumulated state: deduplication
-    # genuinely fails (8/9) and must stay visible, never hidden.
+    # genuinely fails (9/10) and must stay visible, never hidden.
     audit = _clean_audit(
         events=[_event(), _event(event_id="e1-copy")],
         dam_daily_movements=[_dam_daily(departure_count=2,
@@ -202,7 +202,7 @@ def test_duplicate_keys_still_fail_and_are_named():
         all_daily_movements=[_all_daily(total_movements=2)],
     )
     assert audit["overall_status"] == "FAILED"
-    assert audit["passed_checks"] == 8
+    assert audit["passed_checks"] == 9
     failed = [c["check_name"] for c in audit["checks"] if c["passed"] == 0]
     assert failed == ["deduplication_uniqueness"]
     check = _check(audit, "deduplication_uniqueness")

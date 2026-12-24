@@ -141,6 +141,10 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
         if len(page) < 500:
             break
         offset += 500
+    if not flights:
+        raise RuntimeError(
+            "static export aborted: zero flight records; refusing "
+            "to publish an empty site that reads as no flights")
     flights_dest = out / "api" / "flights-all.json"
     flights_dest.parent.mkdir(parents=True, exist_ok=True)
     flights_dest.write_text(json.dumps(
@@ -159,15 +163,26 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
         exported.append(url)
 
     exported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    data_as_of = exported_at
+    # Never stamp export time as data freshness: without a state
+    # manifest the data age is unknown and the banner must say so
+    # (a stale baseline otherwise looks freshly captured).
+    data_as_of = None
     if manifest_path and manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        data_as_of = (manifest.get("generated_at") or manifest.get("run_date") or manifest.get("created_at") or manifest.get("date")
-                      or exported_at)
+        data_as_of = (manifest.get("generated_at") or manifest.get("run_date")
+                      or manifest.get("created_at") or manifest.get("date"))
     digest = hashlib.sha256()
     for path in sorted(out.rglob("*.json")):
         digest.update(path.relative_to(out).as_posix().encode())
         digest.update(path.read_bytes())
+    # UI assets are part of the published version: a JS/CSS-only fix
+    # must change the version stamp instead of hiding behind it.
+    for asset in ("index.html", "static-mode.js", "redesign.css",
+                  "redesign.js", "air_traffic_monitor.html"):
+        asset_path = ROOT / "static" / asset
+        if asset_path.exists():
+            digest.update(asset.encode())
+            digest.update(asset_path.read_bytes())
     meta = {"exported_at": exported_at, "data_as_of": data_as_of,
             "version": digest.hexdigest()[:12],
             "exported": exported, "failed": failed}
@@ -182,7 +197,7 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
     # Freshness date as static text (visible even if JS fails), not
     # only inside the STATIC_META script / JS-built banner.
     html = re.sub(r"<!--DATA_AS_OF-->.*?<!--/DATA_AS_OF-->",
-                  html_lib.escape(str(data_as_of)), html, count=1)
+                  html_lib.escape(str(data_as_of or "تاريخ البيانات غير معروف")), html, count=1)
     html = html.replace('<script src="/static/static-mode.js"></script>',
                         inject + '<script src="static-mode.js"></script>', 1)
     html = html.replace('href="/static/redesign.css"', 'href="redesign.css"')

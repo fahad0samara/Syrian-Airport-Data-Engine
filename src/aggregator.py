@@ -36,18 +36,27 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
     grouped = df.groupby(["airport_id", "flight_date"])
 
     for (airport_id, date_str), group in grouped:
-        arr_df = group[group["movement_type"] == "arrival"]
-        dep_df = group[group["movement_type"] == "departure"]
+        # Every movement/status/route/airline count below is an
+        # OPERATING count: marketing codeshare listings are partner
+        # ticket listings for a leg someone else operates, so they
+        # must not inflate arrivals, landed, domestic, airlines...
+        # They stay visible in total_records/codeshare_record_count.
+        if "record_nature" in group.columns:
+            is_codeshare_all = group["record_nature"] == "marketing_codeshare"
+        else:
+            is_codeshare_all = pd.Series(False, index=group.index)
+        codeshare_record_count = int(is_codeshare_all.sum())
+        op_group = group[~is_codeshare_all]
 
-        arr_count = len(arr_df)
-        dep_count = len(dep_df)
+        arr_count = int((op_group["movement_type"] == "arrival").sum())
+        dep_count = int((op_group["movement_type"] == "departure").sum())
 
-        landed_count = int((group["flight_status"] == "landed").sum())
-        departed_count = int((group["flight_status"] == "departed").sum())
-        cancelled_count = int((group["flight_status"] == "cancelled").sum())
-        diverted_count = int((group["flight_status"] == "diverted").sum())
-        scheduled_count = int((group["flight_status"] == "scheduled").sum())
-        active_count = int((group["flight_status"] == "active").sum())
+        landed_count = int((op_group["flight_status"] == "landed").sum())
+        departed_count = int((op_group["flight_status"] == "departed").sum())
+        cancelled_count = int((op_group["flight_status"] == "cancelled").sum())
+        diverted_count = int((op_group["flight_status"] == "diverted").sum())
+        scheduled_count = int((op_group["flight_status"] == "scheduled").sum())
+        active_count = int((op_group["flight_status"] == "active").sum())
 
         # Completed means an observed physical movement: record_nature
         # must be physical_movement AND a direction-matched actual time
@@ -80,8 +89,8 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
         # total_movements excludes marketing codeshares (not extra legs)
         # and cancelled/diverted records (no movement at this airport);
         # total_records keeps the raw row count for audit.
-        total_records = int(arr_count + dep_count)
-        is_codeshare = _col("record_nature") == "marketing_codeshare"
+        total_records = int(len(group))
+        is_codeshare = is_codeshare_all
         is_cancelled_or_diverted = group["flight_status"].isin(["cancelled", "diverted"])
         total_movements = int((
             group["movement_type"].isin(["arrival", "departure"])
@@ -95,14 +104,19 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
             coverage_status = "both_directions_present"
         elif arr_count > 0 or dep_count > 0:
             coverage_status = "single_direction_only"
+        elif codeshare_record_count > 0:
+            # Keep the day visible as a marketing-listing-only day;
+            # dropping it would hide evidence, counting it would
+            # invent a movement.
+            coverage_status = "codeshare_listing_only"
         else:
             continue
 
-        domestic_count = int((group["route_type"] == "domestic").sum())
-        international_count = int((group["route_type"] == "international").sum())
+        domestic_count = int((op_group["route_type"] == "domestic").sum()) if "route_type" in op_group.columns else 0
+        international_count = int((op_group["route_type"] == "international").sum()) if "route_type" in op_group.columns else 0
 
         aircraft_ids = set()
-        for _, row in group.iterrows():
+        for _, row in op_group.iterrows():
             reg = row.get("aircraft_registration")
             hex_id = row.get("aircraft_icao24")
             if reg and str(reg).strip():
@@ -111,7 +125,7 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
                 aircraft_ids.add(str(hex_id).strip().upper())
 
         airlines = set()
-        for _, row in group.iterrows():
+        for _, row in op_group.iterrows():
             al = row.get("airline_name") or row.get("airline_iata") or row.get("airline_icao")
             if al and str(al).strip():
                 airlines.add(str(al).strip())
@@ -125,6 +139,7 @@ def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict
             "scheduled_movements": scheduled_movements,
             "total_movements": total_movements,
             "total_records": total_records,
+            "codeshare_record_count": codeshare_record_count,
             "landed_count": landed_count,
             "departed_count": departed_count,
             "cancelled_count": cancelled_count,
@@ -165,6 +180,7 @@ def aggregate_damascus_daily_movements(events: List[Dict[str, Any]]) -> List[Dic
             "scheduled_movements": r["scheduled_movements"],
             "total_movements": r["total_movements"],
             "total_records": r.get("total_records", r["total_movements"]),
+            "codeshare_record_count": r.get("codeshare_record_count", 0),
             "landed_count": r["landed_count"],
             "departed_count": r["departed_count"],
             "cancelled_count": r["cancelled_count"],
@@ -421,8 +437,39 @@ def deduplicate_events_by_event_id(
                     if other.get(raw_field):
                         base[raw_field] = other[raw_field]
 
+        # A marketing copy sharing the operating record's event_id
+        # must not rename the leg (flight_number/airline), downgrade
+        # its nature, donate actual times, or cancel it. It only
+        # contributes provenance (source/flags, unioned above) and
+        # the has_marketing_codeshare_listing marker.
+        base_marketing = base.get("record_nature") == "marketing_codeshare"
+        other_marketing = other.get("record_nature") == "marketing_codeshare"
+        if other_marketing and not base_marketing:
+            base["quality_flags"] = _union_quality_flags(
+                base.get("quality_flags"), "has_marketing_codeshare_listing")
+        if base_marketing and not other_marketing:
+            # Operating copy wins identity outright.
+            keep_id = base.get("event_id")
+            merged_flags = base.get("quality_flags")
+            merged_source = base.get("source")
+            base = dict(other)
+            base["event_id"] = keep_id
+            base["quality_flags"] = _union_quality_flags(
+                merged_flags, "has_marketing_codeshare_listing")
+            base["source"] = merged_source
+            other = {}
+            base_marketing = False
+            other_marketing = True
+
         for field, value in other.items():
             if field in ("source", "quality_flags"):
+                continue
+            if other_marketing and not base_marketing and field in (
+                    "flight_number", "airline_name", "airline_iata",
+                    "airline_icao", "record_nature", "flight_status",
+                    "actual_arr_time", "actual_dep_time",
+                    "raw_actual_arr_time", "raw_actual_dep_time",
+                    "estimated_arr_time", "estimated_dep_time"):
                 continue
             if _is_empty_value(base.get(field)) and not _is_empty_value(value):
                 base[field] = value
@@ -432,7 +479,9 @@ def deduplicate_events_by_event_id(
 
         base_status = str(base.get("flight_status") or "").lower()
         other_status = str(other.get("flight_status") or "").lower()
-        if other_status in ("cancelled", "diverted") and base_status not in (
+        if other_marketing != base_marketing:
+            pass  # operating status already on base; marketing never overrides
+        elif other_status in ("cancelled", "diverted") and base_status not in (
             "cancelled", "diverted",
         ):
             base["flight_status"] = other_status
@@ -515,6 +564,17 @@ def reconcile_monotonic_events(
             str(r.get("flight_date") or "").strip()
         )
         existing_by_key.setdefault(key, []).append(r)
+        op_key = (
+            key[0], key[1],
+            str(r.get("operating_flight_number") or "").upper().strip().replace(" ", ""),
+            key[3],
+        )
+        # Operating-number index only for stored marketing listings:
+        # an operating record whose operating_flight_number happens
+        # to name another service must not swallow that service.
+        if op_key[2] and op_key != key \
+                and r.get("record_nature") == "marketing_codeshare":
+            existing_by_key.setdefault(op_key, []).append(r)
 
     reconciled: List[Dict[str, Any]] = []
     matched_existing_ids = set()
@@ -533,12 +593,43 @@ def reconcile_monotonic_events(
         if eid in existing_by_id:
             prev = existing_by_id[eid]
         else:
-            candidates = existing_by_key.get(key, [])
-            for existing_cand in candidates:
-                match_res = evaluate_cross_source_match(existing_cand, c)
-                if match_res["can_merge"]:
-                    prev = existing_cand
+            # A marketing listing (EK2179, operating FZ1115) shares
+            # no flight_number with the stored operating record, so
+            # look it up by operating number too; otherwise it is
+            # appended as a duplicate leg every rebuild.
+            op_num = str(c.get("operating_flight_number") or "").upper().strip().replace(" ", "")
+            lookup_keys = [key]
+            if op_num and op_num != key[2] \
+                    and c.get("record_nature") == "marketing_codeshare":
+                lookup_keys.append((key[0], key[1], op_num, key[3]))
+            seen_candidates = set()
+            for lookup_key in lookup_keys:
+                for existing_cand in existing_by_key.get(lookup_key, []):
+                    if id(existing_cand) in seen_candidates:
+                        continue
+                    seen_candidates.add(id(existing_cand))
+                    match_res = evaluate_cross_source_match(existing_cand, c)
+                    if match_res["can_merge"]:
+                        prev = existing_cand
+                        break
+                if prev is not None:
                     break
+
+        if prev and c.get("record_nature") == "marketing_codeshare" \
+                and prev.get("record_nature") != "marketing_codeshare":
+            # Absorb the listing into the stored operating record:
+            # flag it, keep its identity/status/nature untouched,
+            # and do not append a duplicate marketing row. A
+            # cancelled listing therefore cannot cancel the leg.
+            prev_id = prev.get("event_id")
+            if prev_id:
+                matched_existing_ids.add(prev_id)
+            absorbed = dict(prev)
+            absorbed["quality_flags"] = _union_quality_flags(
+                prev.get("quality_flags"), c.get("quality_flags"),
+                "has_marketing_codeshare_listing")
+            reconciled.append(absorbed)
+            continue
 
         if prev:
             prev_id = prev.get("event_id")
@@ -559,8 +650,17 @@ def reconcile_monotonic_events(
                 prev.get("quality_flags"), c.get("quality_flags")
             )
 
-            # 1. Operational Status Update: Cancellations and Diversions
-            if cand_status in ("cancelled", "diverted") and prev_status not in ("cancelled", "diverted"):
+            if prev.get("record_nature") == "marketing_codeshare" \
+                    and c.get("record_nature") != "marketing_codeshare":
+                c["quality_flags"] = _union_quality_flags(
+                    c["quality_flags"], "has_marketing_codeshare_listing")
+
+            # 1. Operational Status Update: Cancellations and
+            # Diversions -- never from a marketing listing onto an
+            # operating record (absorbed above; belt and braces).
+            if cand_status in ("cancelled", "diverted") and prev_status not in ("cancelled", "diverted") \
+                    and not (c.get("record_nature") == "marketing_codeshare"
+                             and prev.get("record_nature") != "marketing_codeshare"):
                 c["flight_status"] = cand_status
                 c["quality_flags"] = _union_quality_flags(
                     c["quality_flags"], "source_retraction_applied"
@@ -734,13 +834,36 @@ def persist_all_to_database_and_exports(
             connected_country = COALESCE(excluded.connected_country, flight_events.connected_country),
             connected_city = COALESCE(excluded.connected_city, flight_events.connected_city),
             route_type = COALESCE(excluded.route_type, flight_events.route_type),
-            airline_name = COALESCE(excluded.airline_name, flight_events.airline_name),
-            airline_iata = COALESCE(excluded.airline_iata, flight_events.airline_iata),
-            airline_icao = COALESCE(excluded.airline_icao, flight_events.airline_icao),
-            flight_number = excluded.flight_number,
+            airline_name = CASE
+                WHEN excluded.record_nature = 'marketing_codeshare'
+                     AND flight_events.record_nature != 'marketing_codeshare'
+                THEN flight_events.airline_name
+                ELSE COALESCE(excluded.airline_name, flight_events.airline_name)
+            END,
+            airline_iata = CASE
+                WHEN excluded.record_nature = 'marketing_codeshare'
+                     AND flight_events.record_nature != 'marketing_codeshare'
+                THEN flight_events.airline_iata
+                ELSE COALESCE(excluded.airline_iata, flight_events.airline_iata)
+            END,
+            airline_icao = CASE
+                WHEN excluded.record_nature = 'marketing_codeshare'
+                     AND flight_events.record_nature != 'marketing_codeshare'
+                THEN flight_events.airline_icao
+                ELSE COALESCE(excluded.airline_icao, flight_events.airline_icao)
+            END,
+            flight_number = CASE
+                WHEN excluded.record_nature = 'marketing_codeshare'
+                     AND flight_events.record_nature != 'marketing_codeshare'
+                THEN flight_events.flight_number
+                ELSE excluded.flight_number
+            END,
             flight_date = excluded.flight_date,
             local_operational_date = COALESCE(excluded.local_operational_date, flight_events.local_operational_date),
             flight_status = CASE
+                WHEN excluded.record_nature = 'marketing_codeshare'
+                     AND flight_events.record_nature != 'marketing_codeshare'
+                THEN flight_events.flight_status
                 WHEN excluded.flight_status IN ('cancelled', 'diverted') THEN excluded.flight_status
                 WHEN flight_events.flight_status IN ('landed', 'departed') AND excluded.flight_status IN ('scheduled', 'active', 'unknown') THEN flight_events.flight_status
                 ELSE excluded.flight_status
@@ -777,6 +900,9 @@ def persist_all_to_database_and_exports(
             aircraft_registration = COALESCE(excluded.aircraft_registration, flight_events.aircraft_registration),
             aircraft_icao24 = COALESCE(excluded.aircraft_icao24, flight_events.aircraft_icao24),
             record_nature = CASE
+                WHEN excluded.record_nature = 'marketing_codeshare'
+                     AND flight_events.record_nature != 'marketing_codeshare'
+                THEN flight_events.record_nature
                 WHEN flight_events.record_nature = 'physical_movement' AND (flight_events.actual_dep_time IS NOT NULL OR flight_events.actual_arr_time IS NOT NULL)
                 THEN 'physical_movement'
                 WHEN excluded.flight_status IN ('cancelled', 'diverted') THEN excluded.record_nature
@@ -998,21 +1124,83 @@ def persist_all_to_database_and_exports(
     with open(REPORTS_DIR / "deduplication_audit.json", "w", encoding="utf-8") as f:
         json.dump(audit_log, f, indent=2, ensure_ascii=False)
 
-    # Summary
+    # Summary -- derived from the reconciled events on every
+    # publish and stamped, never a frozen baseline file. Marketing
+    # codeshare rows retained for audit are counted separately so
+    # "canonical/operating" totals never inflate by partner listings.
+    generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    nature_counts: Dict[str, int] = {}
+    for e in events:
+        nature = e.get("record_nature") or "unknown"
+        nature_counts[nature] = nature_counts.get(nature, 0) + 1
+    marketing_count = nature_counts.get("marketing_codeshare", 0)
+    hist_dates = sorted(r["flight_date"] for r in hist_records if r.get("flight_date"))
     summary = {
         "engine_version": "2.0-all-syrian-airports",
+        "generated_at": generated_at,
         "supported_airports": list(SYRIAN_AIRPORTS_REGISTRY.keys()),
+        # Retained for compatibility: every stored row, including
+        # marketing codeshare listings kept for audit.
         "total_canonical_events": len(events),
+        "total_records": len(events),
+        "operating_events_excluding_marketing_codeshares": len(events) - marketing_count,
+        "marketing_codeshare_records": marketing_count,
+        "events_by_record_nature": nature_counts,
         "events_per_airport": {aid: len([e for e in events if e.get("airport_id") == aid]) for aid in SYRIAN_AIRPORTS_REGISTRY},
+        "operating_events_per_airport": {
+            aid: len([e for e in events if e.get("airport_id") == aid
+                      and e.get("record_nature") != "marketing_codeshare"])
+            for aid in SYRIAN_AIRPORTS_REGISTRY},
         "daily_movement_dates_per_airport": {aid: len(set(r["flight_date"] for r in all_daily_movements if r["airport_id"] == aid)) for aid in SYRIAN_AIRPORTS_REGISTRY},
         "historical_2024_scope": "DAM_ALP_LTK (Syrian Gateways Combined)",
         "historical_2024_rows": len(hist_records),
-        "historical_2024_earliest_date": hist_records[0]["flight_date"] if hist_records else None,
-        "historical_2024_latest_date": hist_records[-1]["flight_date"] if hist_records else None,
+        "historical_2024_earliest_date": hist_dates[0] if hist_dates else None,
+        "historical_2024_latest_date": hist_dates[-1] if hist_dates else None,
         "deduplication_audited_count": len(audit_log),
     }
 
     with open(PROCESSED_DATA_DIR / "syrian_aviation_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
+
+    # Damascus summary: this file used to be an orphan frozen at the
+    # October baseline (394 "verified", latest 2026-10-12) while the
+    # state grew past 2,300 events -- nothing regenerated it. Derive
+    # it from the same reconciled events on every publish.
+    dam_events = [e for e in events if e.get("airport_id") == "DAM"]
+    dam_dates = sorted(e["flight_date"] for e in dam_events if e.get("flight_date"))
+    dam_physical = [e for e in dam_events
+                    if e.get("record_nature") == "physical_movement"]
+    dam_summary = {
+        "airport_iata": "DAM",
+        "airport_icao": "OSDI",
+        "airport_name": "Damascus International Airport",
+        "generated_at": generated_at,
+        "total_damascus_records": len(dam_events),
+        "operating_records_excluding_marketing_codeshares": len(
+            [e for e in dam_events
+             if e.get("record_nature") != "marketing_codeshare"]),
+        "marketing_codeshare_records": len(
+            [e for e in dam_events
+             if e.get("record_nature") == "marketing_codeshare"]),
+        # Physical-movement records only; "verified" in the old
+        # frozen file counted far more than this population.
+        "total_verified_damascus_flights": len(dam_physical),
+        "damascus_physical_movement_records": len(dam_physical),
+        "earliest_damascus_flight_date": dam_dates[0] if dam_dates else None,
+        "latest_damascus_flight_date": dam_dates[-1] if dam_dates else None,
+        "historical_2024_records_count": len(hist_records),
+        "historical_2024_earliest_date": hist_dates[0] if hist_dates else None,
+        "historical_2024_latest_date": hist_dates[-1] if hist_dates else None,
+        "total_unique_aircraft": len({
+            str(e["aircraft_registration"]).strip().upper()
+            for e in dam_events if e.get("aircraft_registration")}),
+        "total_unique_airlines": len({
+            e["airline_name"] for e in dam_events
+            if e.get("airline_name")
+            and e.get("record_nature") != "marketing_codeshare"}),
+        "deduplication_records_audited": len(audit_log),
+    }
+    with open(PROCESSED_DATA_DIR / "damascus_airport_summary.json", "w", encoding="utf-8") as f:
+        json.dump(dam_summary, f, indent=2, ensure_ascii=False)
 
     return summary
