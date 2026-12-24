@@ -77,6 +77,70 @@ def is_licensed_raw(rel_path: str) -> bool:
     name = parts[2].lower()
     return any(fnmatch.fnmatch(name, pat) for pat in LICENSED_RAW_PATTERNS)
 DB_REL = "data/damascus_airport.db"
+
+# Source types polled by the daily refresh (mirrors the SLA-bearing
+# types in src/freshness.py). Only their successful retrievals count
+# as "last capture" for the public freshness banner: an archival
+# source's seed timestamp must never make stale flight data look
+# freshly captured.
+LIVE_SOURCE_TYPES = frozenset({
+    "official_portal",
+    "republished_commercial_feed",
+    "terrestrial_adsb_radar",
+    "commercial_api_feed",
+})
+
+
+def _parse_ts(value) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def last_successful_capture_at(db_path: Path, *, not_after: datetime) -> str | None:
+    """Latest successful live-source retrieval recorded in the DB.
+
+    This -- not the snapshot time -- is the data's freshness: a run
+    whose sources all fail still publishes a consistent snapshot
+    (preserving backfill/state), and stamping that snapshot time as
+    "data as of" would suppress the stale banner indefinitely.
+    Blocked and archival sources are excluded, as are unparseable
+    and future timestamps. A missing/legacy source_registry yields
+    None (unknown), never a fabricated freshness.
+    """
+    try:
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:
+            cols = {c[1] for c in conn.execute("PRAGMA table_info(source_registry)")}
+            if not {"source_type", "access_status",
+                    "last_successful_retrieval"}.issubset(cols):
+                return None
+            rows = conn.execute(
+                "SELECT source_type, access_status, last_successful_retrieval "
+                "FROM source_registry"
+            ).fetchall()
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return None
+    best = None
+    for source_type, access_status, last_success in rows:
+        if source_type not in LIVE_SOURCE_TYPES:
+            continue
+        if access_status and str(access_status).startswith("blocked"):
+            continue
+        parsed = _parse_ts(last_success)
+        if parsed is None or parsed > not_after:
+            continue
+        if best is None or parsed > best:
+            best = parsed
+    return best.isoformat() if best else None
 EXCLUDE_SUFFIXES = ("-journal", "-wal", "-shm", ".tmp")
 
 # Accumulating tables that must never shrink between snapshots:
@@ -326,6 +390,13 @@ def snapshot(
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": generated_at.isoformat(),
+        # Freshness of the DATA (last successful live capture), kept
+        # distinct from generated_at (when this snapshot was packed).
+        # The site banner must use this: a publish run whose sources
+        # all failed advances generated_at without capturing anything.
+        "last_successful_capture_at": last_successful_capture_at(
+            work_dir / DB_REL, not_after=generated_at
+        ),
         "run_date": generated_at.date().isoformat(),
         "run_id": run_id,
         "code_sha": code_sha,

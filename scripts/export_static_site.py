@@ -168,10 +168,22 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
     # manifest the data age is unknown and the banner must say so
     # (a stale baseline otherwise looks freshly captured).
     data_as_of = None
+    snapshot_generated_at = None
     if manifest_path and manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        data_as_of = (manifest.get("generated_at") or manifest.get("run_date")
-                      or manifest.get("created_at") or manifest.get("date"))
+        snapshot_generated_at = manifest.get("generated_at")
+        if "last_successful_capture_at" in manifest:
+            # Current manifests: freshness is the last successful live
+            # capture, NOT when the snapshot was packed. A publish run
+            # whose sources all failed still packs a snapshot; using
+            # generated_at there would call stale data fresh and
+            # suppress the stale banner. Null means unknown -- say so.
+            data_as_of = manifest.get("last_successful_capture_at")
+        else:
+            # Legacy manifest (pre-capture-field): snapshot time is
+            # the only stamp available.
+            data_as_of = (manifest.get("generated_at") or manifest.get("run_date")
+                          or manifest.get("created_at") or manifest.get("date"))
     digest = hashlib.sha256()
     for path in sorted(out.rglob("*.json")):
         digest.update(path.relative_to(out).as_posix().encode())
@@ -185,6 +197,7 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
             digest.update(asset.encode())
             digest.update(asset_path.read_bytes())
     meta = {"exported_at": exported_at, "data_as_of": data_as_of,
+            "snapshot_generated_at": snapshot_generated_at,
             "version": digest.hexdigest()[:12],
             "exported": exported, "failed": failed}
     (out / "static-meta.json").write_text(
