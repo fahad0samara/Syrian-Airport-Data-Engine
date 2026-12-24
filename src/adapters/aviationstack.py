@@ -1,5 +1,7 @@
 import calendar
+import logging
 import os
+import re
 import time
 import json
 from datetime import date, datetime, timezone
@@ -7,8 +9,10 @@ from typing import Dict, Any, List, Optional, Tuple
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from src.config import AVIATIONSTACK_KEY, PROCESSED_DATA_DIR
+from src.config import AVIATIONSTACK_KEY, PROCESSED_DATA_DIR, RAW_DATA_DIR
 from src.adapters.base import BaseSourceAdapter
+
+logger = logging.getLogger(__name__)
 
 # Persistent quota ledger. It lives under data/processed/ on purpose:
 # scripts/data_state.py snapshots data/processed/* (and data/raw/*.json
@@ -56,6 +60,18 @@ def load_quota_ledger(path: Path) -> Dict[str, Any]:
         for r in reservations
     ):
         raise QuotaLedgerError(f"malformed quota ledger {path}")
+    # Provider-quota stops (see _record_provider_quota_stop) are part
+    # of the trusted state: a malformed stop list must fail closed
+    # too, never be silently ignored and re-query a quota the
+    # provider already refused today.
+    stops = data.get("provider_quota_stops", [])
+    if not isinstance(stops, list) or any(
+        not isinstance(s, dict)
+        or not isinstance(s.get("capture_date"), str)
+        or not isinstance(s.get("reason"), str)
+        for s in stops
+    ):
+        raise QuotaLedgerError(f"malformed quota ledger {path}")
     return data
 
 
@@ -75,6 +91,48 @@ def quota_requests_used(ledger: Dict[str, Any], month: str) -> int:
     count is derived from the reservation entries, never stored
     separately, so it cannot drift from the audit trail."""
     return sum(1 for r in ledger["reservations"] if r["month"] == month)
+
+
+def provider_quota_stop_for(ledger: Dict[str, Any],
+                            capture_date: str) -> Optional[Dict[str, Any]]:
+    """The provider-quota stop recorded for one Asia/Damascus day,
+    if the provider already refused a request that day for quota /
+    rate-limit reasons (HTTP 429 or a quota error object)."""
+    for stop in reversed(ledger.get("provider_quota_stops", [])):
+        if stop.get("capture_date") == capture_date:
+            return stop
+    return None
+
+
+# AviationStack quota/rate-limit error identification. Deliberately
+# narrow: a bare "limit" must not match e.g. invalid_limit (a bad
+# request parameter we should see as FAILED), and an invalid key /
+# restricted function stays FAILED -- only quota exhaustion is a
+# reported SKIPPED, because only it is an expected free-tier state
+# rather than a defect. Known provider code: 104 usage_limit_reached.
+_QUOTA_ERROR_RE = re.compile(
+    r"usage[ _-]?limit|rate[ _-]?limit|quota|too many requests"
+    r"|limit (?:reached|exceeded)"
+    r"|(?:monthly|request) limit",
+    re.IGNORECASE,
+)
+
+
+def is_provider_quota_error(api_error: Any) -> bool:
+    """True when a 200-with-error-object payload is the provider
+    reporting quota / rate-limit exhaustion."""
+    if isinstance(api_error, dict):
+        code = str(api_error.get("code", "")).strip().lower()
+        if code in ("104", "429", "usage_limit_reached",
+                    "rate_limit_reached", "quota_exceeded"):
+            return True
+        if api_error.get("status") == 429:
+            return True
+        text = f"{code} {api_error.get('message', '')}"
+    else:
+        text = str(api_error)
+    return bool(_QUOTA_ERROR_RE.search(text))
+
 
 class AviationStackAdapter(BaseSourceAdapter):
     """
@@ -109,6 +167,20 @@ class AviationStackAdapter(BaseSourceAdapter):
     ledger assumes the provider quota resets with the calendar
     month; that reset cycle is not documented in this repo and
     still needs confirming against the AviationStack dashboard.
+
+    Provider-side quota exhaustion (HTTP 429, or a 200 error object
+    reporting a usage/rate limit) is likewise a reported SKIPPED,
+    never a FAILED: it is the expected free-tier end state, not a
+    defect, and must not turn every later capture day red. The
+    first such refusal is recorded in the ledger as a
+    provider-quota stop for that Asia/Damascus day and every
+    remaining unit that day (both directions, DAM and ALP, re-runs
+    and forced captures included) is SKIPPED without issuing a
+    request. The stop is day-scoped on purpose: a transient rate
+    limit must not block the rest of the month, so the next capture
+    day probes once and stops again the same way if the provider
+    still refuses. Non-quota API errors (invalid key, restricted
+    function) stay FAILED.
     """
     CAPTURE_AIRPORTS = ["DAM", "ALP"]
     REQUESTS_PER_CAPTURE = 4  # 2 airports x 2 directions
@@ -199,6 +271,17 @@ class AviationStackAdapter(BaseSourceAdapter):
                            else len(all_units - already_today))
         base = {"slot": slot, "capture_date": capture_date,
                 "quota_requests_used": used, "quota_budget": cap}
+        stop = provider_quota_stop_for(ledger, capture_date)
+        if stop is not None:
+            # The provider itself refused for quota/rate-limit
+            # reasons today. Forced captures do not override this:
+            # forcing re-queries a quota the provider just said is
+            # exhausted. Tomorrow probes again (day-scoped stop).
+            return {**base, "capture": False,
+                    "reason": f"quota: provider quota/rate limit already "
+                              f"reported on {capture_date} "
+                              f"({stop['reason']}); skipping the remaining "
+                              "AviationStack units today without querying"}
         if remaining_units == 0:
             return {**base, "capture": False,
                     "reason": f"quota: AviationStack already captured on "
@@ -235,6 +318,11 @@ class AviationStackAdapter(BaseSourceAdapter):
         )
         self.api_key = AVIATIONSTACK_KEY
         self.ledger_path = ledger_path if ledger_path is not None else quota_ledger_path()
+        # In-process mirror of today's provider-quota stop, so the
+        # remaining units of this run stop even if persisting the
+        # stop to the ledger fails (the ledger copy covers re-runs
+        # and the other airport in a fresh process).
+        self._provider_quota_stops: Dict[str, str] = {}
 
     def _reserve_quota_unit(self, capture_date: date, airport_id: str,
                             direction: str, capture_mode: str) -> Tuple[bool, str, int]:
@@ -254,6 +342,15 @@ class AviationStackAdapter(BaseSourceAdapter):
         except QuotaLedgerError as exc:
             return False, f"quota: {exc}; not querying", 0
         used = quota_requests_used(ledger, month)
+        stop_reason = self._provider_quota_stops.get(capture_date.isoformat())
+        if stop_reason is None:
+            stop = provider_quota_stop_for(ledger, capture_date.isoformat())
+            stop_reason = stop["reason"] if stop is not None else None
+        if stop_reason is not None:
+            return False, (f"quota: provider quota/rate limit already "
+                           f"reported on {capture_date.isoformat()} "
+                           f"({stop_reason}); skipping the remaining "
+                           "AviationStack units today without querying"), used
         if capture_mode != "forced" and any(
             r["capture_date"] == capture_date.isoformat()
             and r["airport_id"] == airport_id
@@ -282,6 +379,43 @@ class AviationStackAdapter(BaseSourceAdapter):
                            f"{self.ledger_path}: {exc}; not querying"), used
         return True, "", used + 1
 
+    def _record_provider_quota_stop(self, capture_date: date,
+                                    airport_id: str, direction: str,
+                                    http_status: int, detail: str) -> str:
+        """Record that the provider refused for quota/rate-limit
+        reasons today, so every remaining unit today is SKIPPED
+        without a request. Persisted in the quota ledger (survives
+        re-runs) and mirrored in-process (covers this run even if
+        persistence fails, which is then stated in the reason --
+        never silently dropped). Returns the explicit SKIPPED
+        reason for the refused direction."""
+        reason = (f"quota: provider quota/rate limit for {airport_id} "
+                  f"{direction} on {capture_date.isoformat()} "
+                  f"(HTTP {http_status}: {detail}); skipping the "
+                  "remaining AviationStack units today without querying")
+        self._provider_quota_stops[capture_date.isoformat()] = reason
+        try:
+            ledger = load_quota_ledger(self.ledger_path)
+            if provider_quota_stop_for(ledger, capture_date.isoformat()) is None:
+                ledger.setdefault("provider_quota_stops", []).append({
+                    "capture_date": capture_date.isoformat(),
+                    "month": capture_date.isoformat()[:7],
+                    "airport_id": airport_id,
+                    "direction": direction,
+                    "http_status": http_status,
+                    "reason": reason,
+                    "observed_at": datetime.now(timezone.utc).isoformat(),
+                })
+                save_quota_ledger(self.ledger_path, ledger)
+        except (QuotaLedgerError, OSError) as exc:
+            reason += (f"; WARNING: could not persist the provider-quota "
+                       f"stop to {self.ledger_path}: {exc}; remaining "
+                       "units this run are still skipped, but a re-run "
+                       "today may probe once more")
+            self._provider_quota_stops[capture_date.isoformat()] = reason
+            logger.warning("AviationStack %s", reason)
+        return reason
+
     def fetch_airport_flights(self, airport_code: str,
                               capture_mode: str = "scheduled",
                               now: Optional[datetime] = None) -> Dict[str, Any]:
@@ -296,10 +430,15 @@ class AviationStackAdapter(BaseSourceAdapter):
         Returns an aggregate status plus a per-direction breakdown
         ("directions") so callers can count each airport/direction
         query as its own source unit: SUCCESS (records), EMPTY
-        (200, zero records), FAILED, or SKIPPED (quota guard). A
-        partial failure (one direction down, the other fine) stays
-        visible in the breakdown instead of being hidden behind the
-        aggregate.
+        (200, zero records; previous raw payload preserved, never
+        overwritten), FAILED, or SKIPPED (quota guard, including
+        provider-side 429/quota errors, which also stop the
+        remaining units today). A partial failure (one direction
+        down, the other fine) stays visible in the breakdown
+        instead of being hidden behind the aggregate, and a
+        truncated page (pagination.total > count at limit=100) is
+        a SUCCESS only with an explicit truncation warning on the
+        direction, the aggregate "warnings", and the log.
         """
         code_upper = airport_code.upper()
         code_lower = airport_code.lower()
@@ -353,6 +492,8 @@ class AviationStackAdapter(BaseSourceAdapter):
                     "http_status": 0,
                     "status": "SKIPPED",
                     "error": reason,
+                    "warning": None,
+                    "truncated": False,
                 })
                 continue
             url = f"{self.default_url}?access_key={self.api_key}&{iata_param}={code_upper}&limit=100"
@@ -363,8 +504,20 @@ class AviationStackAdapter(BaseSourceAdapter):
                 "records_fetched": 0,
                 "http_status": status_code,
                 "error": None,
+                "warning": None,
+                "truncated": False,
             }
-            if status_code == 200 and content:
+            if status_code == 429:
+                # Provider quota / rate limit: a reported SKIPPED,
+                # never FAILED (no red run for the expected
+                # free-tier end state), and the remaining units
+                # today stop without issuing requests.
+                dir_result["status"] = "SKIPPED"
+                dir_result["error"] = self._record_provider_quota_stop(
+                    capture_date, code_upper, direction, status_code,
+                    error or "HTTP 429 Too Many Requests")
+                logger.warning("AviationStack %s", dir_result["error"])
+            elif status_code == 200 and content:
                 try:
                     data = json.loads(content.decode("utf-8"))
                 except Exception as ex:
@@ -376,24 +529,115 @@ class AviationStackAdapter(BaseSourceAdapter):
                     if api_error:
                         # AviationStack can answer 200 with an error
                         # object (bad key, quota, restricted function).
-                        # That is a failure, never an EMPTY success,
-                        # and the raw file must not be overwritten.
-                        detail = api_error.get("message") or api_error.get("code") or api_error
-                        dir_result["status"] = "FAILED"
-                        dir_result["error"] = f"AviationStack API error for {direction}: {detail}"
+                        # Never an EMPTY success, and the raw file
+                        # must not be overwritten. A quota/rate-limit
+                        # error is a reported SKIPPED that stops the
+                        # remaining units today; any other API error
+                        # (invalid key, restricted function) is a
+                        # FAILED defect and the other direction is
+                        # still attempted.
+                        if isinstance(api_error, dict):
+                            detail = (api_error.get("message")
+                                      or api_error.get("code") or api_error)
+                        else:
+                            detail = api_error
+                        if is_provider_quota_error(api_error):
+                            dir_result["status"] = "SKIPPED"
+                            dir_result["error"] = \
+                                self._record_provider_quota_stop(
+                                    capture_date, code_upper, direction,
+                                    status_code, str(detail))
+                            logger.warning("AviationStack %s",
+                                           dir_result["error"])
+                        else:
+                            dir_result["status"] = "FAILED"
+                            dir_result["error"] = \
+                                f"AviationStack API error for {direction}: {detail}"
                     else:
-                        self.save_raw_payload(
-                            filename=f"aviationstack_{code_lower}_{direction}_raw.json",
-                            data=data,
-                            airport_id=code_upper,
-                            source_url=f"{self.default_url}?{iata_param}={code_upper}",
-                            http_status=status_code,
-                            duration_seconds=round(time.time() - start_t, 2),
-                            direction=direction
-                        )
                         items = data.get("data", []) if isinstance(data, dict) else []
-                        dir_result["records_fetched"] = len(items)
-                        dir_result["status"] = "SUCCESS" if items else "EMPTY"
+                        if not isinstance(items, list):
+                            dir_result["status"] = "FAILED"
+                            dir_result["error"] = (
+                                f"AviationStack malformed payload for "
+                                f"{direction}: 'data' is not a list")
+                            items = []
+                        else:
+                            # Truncation guard: limit=100 with no
+                            # offset paging (paging would burn quota;
+                            # that is an owner decision). If the
+                            # provider says more records exist than
+                            # this page carries, the partial page is
+                            # still saved -- it is real data -- but
+                            # never as a silent SUCCESS: explicit
+                            # warning on the direction, in the log,
+                            # in the aggregate, and in the
+                            # ingestion_runs error_message.
+                            pagination = (data.get("pagination")
+                                          if isinstance(data, dict) else None)
+                            warning = None
+                            if isinstance(pagination, dict):
+                                total = pagination.get("total")
+                                count = pagination.get("count")
+                                if isinstance(total, int) \
+                                        and not isinstance(total, bool):
+                                    page = count if isinstance(count, int) \
+                                        and not isinstance(count, bool) \
+                                        else len(items)
+                                    if total > page or total > len(items):
+                                        warning = (
+                                            f"truncated: AviationStack "
+                                            f"{code_upper} {direction} "
+                                            f"pagination.total={total} > "
+                                            f"count={page} "
+                                            f"(fetched={len(items)}, "
+                                            f"limit=100, no offset paging); "
+                                            f"{total - len(items)} record(s) "
+                                            "missing from this capture")
+                            if items:
+                                self.save_raw_payload(
+                                    filename=f"aviationstack_{code_lower}_{direction}_raw.json",
+                                    data=data,
+                                    airport_id=code_upper,
+                                    source_url=f"{self.default_url}?{iata_param}={code_upper}",
+                                    http_status=status_code,
+                                    error_message=warning,
+                                    duration_seconds=round(time.time() - start_t, 2),
+                                    direction=direction
+                                )
+                                dir_result["records_fetched"] = len(items)
+                                dir_result["status"] = "SUCCESS"
+                            else:
+                                # EMPTY must never overwrite the
+                                # previous raw payload: a zero-record
+                                # page (provider hiccup, empty
+                                # window) would erase the last real
+                                # capture's raw continuity. Log the
+                                # EMPTY run without persisting a
+                                # payload, exactly like FR24.
+                                filename = (f"aviationstack_{code_lower}_"
+                                            f"{direction}_raw.json")
+                                previous = RAW_DATA_DIR / filename
+                                self.record_empty(
+                                    code_upper,
+                                    direction=direction,
+                                    http_status=status_code,
+                                    duration_seconds=round(
+                                        time.time() - start_t, 2),
+                                )
+                                dir_result["status"] = "EMPTY"
+                                dir_result["warning"] = (
+                                    f"EMPTY response for {code_upper} "
+                                    f"{direction}; previous raw payload "
+                                    f"{'preserved' if previous.is_file() else 'absent, none created'} "
+                                    f"({filename} not overwritten)")
+                            if warning:
+                                dir_result["truncated"] = True
+                                if dir_result["warning"]:
+                                    warning = (f"{warning}; "
+                                               f"{dir_result['warning']}")
+                                dir_result["warning"] = warning
+                                dir_result["error"] = warning
+                                logger.warning("AviationStack %s", warning)
             else:
                 dir_result["status"] = "FAILED"
                 dir_result["error"] = error or f"HTTP {status_code}"
@@ -423,6 +667,18 @@ class AviationStackAdapter(BaseSourceAdapter):
                   if d["error"] and d["status"] == "FAILED"]
         if not errors and aggregate == "SKIPPED":
             errors = [d["error"] for d in directions if d["error"]]
+        # Explicit warnings (truncation, EMPTY-preserved, provider
+        # quota stop beside a successful direction) ride the
+        # aggregate too, so a SUCCESS aggregate is never silent
+        # about a partial capture. Deduplicated, order preserved.
+        warnings: List[str] = []
+        for d in directions:
+            for text in (d.get("warning"),
+                         d["error"] if d["status"] == "SKIPPED" else None):
+                if text and text not in warnings and text not in errors:
+                    warnings.append(text)
+        if warnings and aggregate != "SKIPPED":
+            errors = errors + warnings
         return {
             "status": aggregate,
             "airport_id": code_upper,
@@ -433,5 +689,7 @@ class AviationStackAdapter(BaseSourceAdapter):
             "capture_date": capture_date.isoformat(),
             "capture_mode": capture_mode,
             "quota_requests_used": quota_used,
+            "warnings": warnings,
+            "truncated": any(d.get("truncated") for d in directions),
             "error": "; ".join(errors) if errors else None,
         }

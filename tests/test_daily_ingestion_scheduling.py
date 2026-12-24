@@ -311,12 +311,13 @@ def test_ingestion_queries_aviationstack_once_per_airport_direction(monkeypatch)
     assert len(avs_runs) == 4
 
 
-def test_aviationstack_adapter_counts_each_direction(monkeypatch):
-    """Adapter: 2 requests per airport; partial failure stays visible;
-    a 200-with-error-object is FAILED, never EMPTY."""
+def test_aviationstack_adapter_counts_each_direction(monkeypatch, tmp_path):
+    """Adapter: 2 requests per airport; a provider 429 is a reported
+    SKIPPED (quota), a 200-with-error-object is FAILED, never EMPTY,
+    and an EMPTY page never overwrites the previous raw payload."""
     from src.adapters.aviationstack import AviationStackAdapter
 
-    adapter = AviationStackAdapter()
+    adapter = AviationStackAdapter(ledger_path=tmp_path / "ledger1.json")
     adapter.api_key = "test-key"
     saved = []
     monkeypatch.setattr(
@@ -340,11 +341,23 @@ def test_aviationstack_adapter_counts_each_direction(monkeypatch):
     assert "dep_iata=DAM" in urls[0] and "arr_iata=DAM" in urls[1]
     assert res["status"] == "SUCCESS"  # aggregate: one direction delivered
     assert res["records_fetched"] == 2
-    assert [d["status"] for d in res["directions"]] == ["SUCCESS", "FAILED"]
+    # Provider quota refusal is SKIPPED with an explicit quota
+    # reason, not FAILED (no red run for free-tier exhaustion).
+    assert [d["status"] for d in res["directions"]] == ["SUCCESS", "SKIPPED"]
+    assert "quota" in res["directions"][1]["error"]
     assert saved == ["aviationstack_dam_departures_raw.json"]
 
-    # 200 with an API error object: FAILED, raw file untouched.
+    # 200 with a non-quota API error object: FAILED, raw file
+    # untouched. Fresh adapter/ledger: the 429 above stopped the
+    # remaining units today on the first adapter.
+    adapter = AviationStackAdapter(ledger_path=tmp_path / "ledger2.json")
+    adapter.api_key = "test-key"
     saved.clear()
+    monkeypatch.setattr(
+        adapter, "save_raw_payload",
+        lambda **kwargs: saved.append(kwargs["filename"]))
+    monkeypatch.setattr(adapter, "record_failure", lambda *a, **k: None)
+    monkeypatch.setattr(adapter, "record_empty", lambda *a, **k: None)
     responses = iter([
         (200, json.dumps({"error": {"code": 101,
                                      "message": "invalid access key"}}).encode(), None),
@@ -356,7 +369,8 @@ def test_aviationstack_adapter_counts_each_direction(monkeypatch):
     assert [d["status"] for d in res["directions"]] == ["FAILED", "EMPTY"]
     assert res["status"] == "FAILED"
     assert "invalid access key" in res["error"]
-    assert saved == ["aviationstack_alp_arrivals_raw.json"]
+    # EMPTY preserves the previous raw payload: nothing was saved.
+    assert saved == []
 
 
 # --- adapter audit-log failures are logged, not swallowed -----------------
