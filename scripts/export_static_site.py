@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html as html_lib
 import json
 import re
 import shutil
@@ -178,6 +179,10 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
               + json.dumps({k: meta[k] for k in
                             ("exported_at", "data_as_of", "version")})
               + ";</script>\n  ")
+    # Freshness date as static text (visible even if JS fails), not
+    # only inside the STATIC_META script / JS-built banner.
+    html = re.sub(r"<!--DATA_AS_OF-->.*?<!--/DATA_AS_OF-->",
+                  html_lib.escape(str(data_as_of)), html, count=1)
     html = html.replace('<script src="/static/static-mode.js"></script>',
                         inject + '<script src="static-mode.js"></script>', 1)
     html = html.replace('href="/static/redesign.css"', 'href="redesign.css"')

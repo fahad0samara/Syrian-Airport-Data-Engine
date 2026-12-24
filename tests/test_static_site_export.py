@@ -44,6 +44,9 @@ def test_export_site_allowlist_and_banner_meta(tmp_path):
     assert not list(out.rglob("*.sqlite*"))
     html = (out / "index.html").read_text(encoding="utf-8")
     assert "window.STATIC_MODE=true" in html
+    # Freshness date must be static text, not JS-only (audit 23:27).
+    assert 'id="data-as-of">البيانات حتى: 2026-12-23T03:17:00Z</p>' in html
+    assert "DATA_AS_OF" not in html
     assert 'src="static-mode.js"' in html
     assert "/static/static-mode.js" not in html
     flights = json.loads((out / "api/flights-all.json").read_text())
