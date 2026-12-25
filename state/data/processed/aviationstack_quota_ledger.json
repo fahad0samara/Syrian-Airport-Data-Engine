@@ -31,6 +31,38 @@
       "mode": "scheduled",
       "month": "2026-12",
       "reserved_at": "2026-12-23T19:50:12.948967+00:00"
+    },
+    {
+      "airport_id": "DAM",
+      "capture_date": "2026-12-25",
+      "direction": "departures",
+      "mode": "scheduled",
+      "month": "2026-12",
+      "reserved_at": "2026-12-25T10:42:31.302722+00:00"
+    },
+    {
+      "airport_id": "DAM",
+      "capture_date": "2026-12-25",
+      "direction": "arrivals",
+      "mode": "scheduled",
+      "month": "2026-12",
+      "reserved_at": "2026-12-25T10:42:31.847990+00:00"
+    },
+    {
+      "airport_id": "ALP",
+      "capture_date": "2026-12-25",
+      "direction": "departures",
+      "mode": "scheduled",
+      "month": "2026-12",
+      "reserved_at": "2026-12-25T10:42:32.363679+00:00"
+    },
+    {
+      "airport_id": "ALP",
+      "capture_date": "2026-12-25",
+      "direction": "arrivals",
+      "mode": "scheduled",
+      "month": "2026-12",
+      "reserved_at": "2026-12-25T10:42:32.783638+00:00"
     }
   ],
   "schema_version": 1
