@@ -3,68 +3,68 @@
   "files": [
     {
       "path": "data/damascus_airport.db",
-      "sha256": "8053fe01ca6dddddeaf65c0b4a94b04a0bbf8274b0c4b6ef9af8d25006ebe37a",
+      "sha256": "78d64f633af7b7552d9d50d0b4fc3fa877cf15cb2948b5269c7fe49b41b654b5",
       "size": 15773696
     },
     {
       "path": "data/processed/all_syrian_flight_events.csv",
-      "sha256": "d99cb26c080be97b2edb9b3ecc57755555615d2799b58391ed75807dc6a4de94",
-      "size": 1095699
+      "sha256": "7a789335e18637bea74edfa8599815f9cf5012aa2ba4f0972be305716ac67f40",
+      "size": 1146641
     },
     {
       "path": "data/processed/all_syrian_flight_events.json",
-      "sha256": "776fa4fc88310dd5782b2feff73c872063b61171f7ba6a3424b370b08323ddcb",
-      "size": 4106991
+      "sha256": "1a0dfdcda63a81b0e1341e6b9e8e01998336087eac7124f07b432393c0b398cf",
+      "size": 4225050
     },
     {
       "path": "data/processed/aviationstack_quota_ledger.json",
-      "sha256": "af9d9298f00b5c54e585faf2f1bd43773816362aa7bf7b0c5b963a45ffe23fc6",
-      "size": 1786
+      "sha256": "2246666dddff6d02fe04fa23f4ac3cbdd9ead43b5f5f7ddf0fd6f16700e45238",
+      "size": 2654
     },
     {
       "path": "data/processed/daily_airport_movements.csv",
-      "sha256": "ce5a7bd488005ac91192ccab97efb44e62bb26b5325cb50414e71d60f88106fc",
-      "size": 12051
+      "sha256": "886e1151ac3e024ad847a47a5b0ccad50fbdee08e25690f3a10c4c5ee02addf4",
+      "size": 12551
     },
     {
       "path": "data/processed/daily_airport_movements.json",
-      "sha256": "6c3e8a39004d04da087f8af9849c4d1d9a79ec76865ba76ad3201f43786e678a",
-      "size": 55355
+      "sha256": "48330bde54bcff8e6826500a293c6121d100e46d73a6623230e74ee7ae0c66a0",
+      "size": 57811
     },
     {
       "path": "data/processed/damascus_airport_summary.json",
-      "sha256": "bed2653fef706d4f3480236ba80024a780ddf368615a8a77e02b51562e822fe8",
-      "size": 1232
+      "sha256": "6a6d9a2b7634bbec305c3f72306b49252ac329c3462fcffe5f9eed9cb8dcd136",
+      "size": 1233
     },
     {
       "path": "data/processed/damascus_daily_movements.csv",
-      "sha256": "b5b3d7f0dba1de611117e6860cda109bf81a8d605e87db2a13b8732b1caf9951",
-      "size": 3539
+      "sha256": "06be389dba656dfdb5e27f577f9345192b2cb6e92e2bdab89a516a2d11de972e",
+      "size": 3610
     },
     {
       "path": "data/processed/damascus_daily_movements.json",
-      "sha256": "b271f4b5d40230015debd95af1b557efe9e01995d267fcc60ee52ea2507c5c62",
-      "size": 23853
+      "sha256": "22546bcdf2be1ffa4bfb09ca8d1141ee4810a4f0605aad8dacfc142cde49e78d",
+      "size": 24412
     },
     {
       "path": "data/processed/damascus_flight_events.csv",
-      "sha256": "49e14181f6be038a7f3893bf0049fbb53330c95071427af9fbb8d58dcaeae8f1",
-      "size": 904558
+      "sha256": "12f1c180b149ed3c40c1c60cda096e25a8da2d3440179d53364015aadf0fed27",
+      "size": 946771
     },
     {
       "path": "data/processed/damascus_flight_events.json",
-      "sha256": "5206c9c001927890bb0ae121e4e292d5cdf7e38d1698f656203c88bfc37c01e1",
-      "size": 3415371
+      "sha256": "17af846a7bb12a0865e08b3eef57bf76bb2abe07b5be5e7baa9bf5453280e373",
+      "size": 3514497
     },
     {
       "path": "data/processed/historical_coverage_matrix_2024_2026.csv",
-      "sha256": "2e2d635879b2bad96cfb00511bb1bc66178bf0e0b3fcb9c64f9d5e6c6471c2ec",
-      "size": 1081587
+      "sha256": "8acc919b56856a233297435ff5d9f1d47d1f68c16a22f6929841aba55ceee91a",
+      "size": 1082756
     },
     {
       "path": "data/processed/historical_coverage_matrix_2024_2026.json",
-      "sha256": "7379149a6ca228e4b2edc67d256cdcc8dbbdd809515025560376e4f4f9f833d3",
-      "size": 2475733
+      "sha256": "2b1c5244f73a2641044c3594192436c368387678a69b21302573bd7252961c63",
+      "size": 2478157
     },
     {
       "path": "data/processed/historical_daily_movements_2024.csv",
@@ -88,8 +88,8 @@
     },
     {
       "path": "data/processed/syrian_aviation_summary.json",
-      "sha256": "cb00ef1f5e1c407137d913f5a6ab7ae663695659418bf9cf7eac780edf37dd49",
-      "size": 1171
+      "sha256": "b1f2c8b9da9672f049e6fb9399204cff914bcaf57fb5e8e6420460fced664f93",
+      "size": 1172
     },
     {
       "path": "data/raw/daily_arrivals_to_dam__alp_and_ltk.json",
@@ -162,14 +162,14 @@
       "size": 9411
     }
   ],
-  "generated_at": "2026-12-25T20:39:42.793399+00:00",
-  "last_successful_capture_at": "2026-12-25T20:39:36.174872+00:00",
+  "generated_at": "2026-12-26T10:00:48.041630+00:00",
+  "last_successful_capture_at": "2026-12-26T10:00:41.111988+00:00",
   "record_counts": {
-    "event_evidence": 4957,
-    "flight_events": 2583,
-    "ingestion_runs": 185
+    "event_evidence": 5422,
+    "flight_events": 2642,
+    "ingestion_runs": 203
   },
-  "run_date": "2026-12-25",
-  "run_id": "51844277111",
+  "run_date": "2026-12-26",
+  "run_id": "51931546881",
   "schema_version": 1
 }
