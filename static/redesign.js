@@ -134,7 +134,7 @@ function loadHomeStats(){
       +((sc.cancelled||sc.diverted||sc.unknown||sc.active)
         ?' (منها ملغاة '+fmt(sc.cancelled||0)+'، محوّلة '+fmt(sc.diverted||0)+'، جارية '+fmt(sc.active||0)+'، حالة غير معروفة '+fmt(sc.unknown||0)+')':'');
     $('#hero-stats').innerHTML=
-       '<div class="stat"><span class="stat-num orange">'+fmt(d.observed_commercially_reported_count)+'</span><span class="stat-label">حركة مرصودة تجارياً (وقت فعلي مُبلَّغ، في '+fmt(d.observed_dates_count)+' يوماً)</span></div>'
+       '<div class="stat"><span class="stat-num c-obs">'+fmt(d.observed_commercially_reported_count)+'</span><span class="stat-label">حركة مرصودة تجارياً (وقت فعلي مُبلَّغ، في '+fmt(d.observed_dates_count)+' يوماً)</span></div>'
       +'<div class="stat"><span class="stat-num">'+fmt(d.scheduled_record_count)+'</span><span class="stat-label">'+escapeHtml(schedNote)+'</span></div>'
       +'<div class="stat"><span class="stat-num">'+fmt(d.unverified_record_count)+'</span><span class="stat-label">حركة غير مؤكدة'+(codeshareTotal?' (+'+fmt(codeshareTotal)+' قائمة مشاركة تسويقية لا تُعد رحلات إضافية)':'')+'</span></div>'
       +'<div class="stat"><span class="stat-num">'+fmt(d.total_unique_airlines)+'</span><span class="stat-label">شركة طيران (بعد توحيد صيغ الأسماء)</span></div>'
@@ -322,12 +322,12 @@ function loadAirportsView(){
   var airportsP=getJson('/api/airports').then(function(list){
     var ORDER=['DAM','ALP','LTK','DEZ','KAC','PMS'];var sy=list.filter(function(a){return AIRPORT_AR[a.airport_id];}).sort(function(a,b){return ORDER.indexOf(a.airport_id)-ORDER.indexOf(b.airport_id);});
     $('#airport-picker').innerHTML=sy.map(function(a){
-      return '<button class="apt-btn'+(a.airport_id===state.selectedAirport?' active':'')+'" data-apt="'+escapeHtml(a.airport_id)+'"><b>'+escapeHtml(AIRPORT_AR[a.airport_id])+'</b><span dir="ltr">'+escapeHtml(a.iata_code)+' · '+escapeHtml(a.icao_code)+'</span></button>';
+      return '<button class="apt-btn'+(a.airport_id===state.selectedAirport?' active':'')+'" aria-pressed="'+(a.airport_id===state.selectedAirport)+'" data-apt="'+escapeHtml(a.airport_id)+'"><b>'+escapeHtml(AIRPORT_AR[a.airport_id])+'</b><span dir="ltr">'+escapeHtml(a.iata_code)+' · '+escapeHtml(a.icao_code)+'</span></button>';
     }).join('');
     $$('#airport-picker .apt-btn').forEach(function(b){
       b.addEventListener('click',function(){
         state.selectedAirport=b.dataset.apt;
-        $$('#airport-picker .apt-btn').forEach(function(x){x.classList.toggle('active',x===b);});
+        $$('#airport-picker .apt-btn').forEach(function(x){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
         renderRoutes();
       });
     });
@@ -471,8 +471,8 @@ function loadHist2024(dir){
 }
 $$('[data-hist]').forEach(function(b){
   b.addEventListener('click',function(){
-    $$('[data-hist]').forEach(function(x){x.classList.remove('active');});
-    b.classList.add('active');loadHist2024(b.dataset.hist).catch(function(){});
+    $$('[data-hist]').forEach(function(x){x.classList.remove('active');x.setAttribute('aria-pressed','false');});
+    b.classList.add('active');b.setAttribute('aria-pressed','true');loadHist2024(b.dataset.hist).catch(function(){});
   });
 });
 function loadHistory(){return Promise.all([loadDaily(),loadComparison(),loadTimelineMonthByMonth(),loadHist2024('')]);}
@@ -547,8 +547,8 @@ function loadFids(dir){
 }
 $$('[data-fids]').forEach(function(b){
   b.addEventListener('click',function(){
-    $$('[data-fids]').forEach(function(x){x.classList.remove('active');});
-    b.classList.add('active');loadFids(b.dataset.fids).catch(function(){});
+    $$('[data-fids]').forEach(function(x){x.classList.remove('active');x.setAttribute('aria-pressed','false');});
+    b.classList.add('active');b.setAttribute('aria-pressed','true');loadFids(b.dataset.fids).catch(function(){});
   });
 });
 function loadArchive(){

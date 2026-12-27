@@ -290,3 +290,48 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .bar.stacked{display:flex;flex-direction:column;background:none;overflow:hidden}
 .bar-seg{display:block;width:100%}
 .seg-obs{background:var(--green)}.seg-sched{background:var(--blue)}.seg-unv{background:var(--grey)}
+
+/* ── impeccable operate polish: contrast, touch, no glass/gradient slop ──
+   Orange is reserved for selection/current state (and the primary action);
+   observed = green, scheduled = blue everywhere, including hero stats. */
+body{background:var(--bg)}
+.topbar{background:#060707;backdrop-filter:none}
+.brand-mark{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.hero{background:#070b10}
+.hero-panel,.hero-flights{background:#0a0f15;backdrop-filter:none}
+.map-legend{background:#0a0f15;backdrop-filter:none}
+.btn-primary{color:#1c0e05}
+.btn-primary:hover{background:#f06a33}
+::selection{background:var(--orange);color:#1c0e05}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;flex-wrap:initial}
+.hero-split-note{grid-column:1/-1}
+.stat{min-width:0}
+.stat-num{font-size:30px}
+.stat-label{line-height:1.55}
+.nature-chips{flex-wrap:wrap}
+.chip{min-height:44px;padding:10px 14px}
+.seg-btn{min-height:44px;padding:10px 16px}
+.seg{flex-wrap:wrap}
+.fc-line{background:#3d5875}
+.fc-line::after{color:var(--muted)}
+.coverage-bar i{background:var(--blue)}
+.bar{background:var(--blue)}
+.bar:hover{background:#9cc4ec}
+.bar-scheduled-only{background:#5b7a99}
+.bar-observed{background:var(--green)}
+.bar-partial{outline-color:#dde3e9}
+.chart-break{background:var(--grey)}
+.chart-break span{color:var(--muted)}
+.flight-card:hover,.btn-ghost:hover,.export-list a:hover{border-color:#3d5875}
+.fold summary::marker{color:var(--muted)}
+.fold summary::after{color:var(--muted)}
+.export-list a::after{color:var(--muted)}
+.export-list a{min-height:44px}
+#hero-flight-list{mask-image:none}
+.route-meta,.result-count,.src-row,.chart-axis,.route-dates{font-variant-numeric:tabular-nums}
+footer a,.src-row a{display:inline-flex;align-items:center;min-height:44px;padding-inline:4px}
+@media(max-width:900px){
+ .mainnav{mask-image:none}
+ .hero-stats{grid-template-columns:1fr 1fr}
+ .stat-num{font-size:26px}
+}
