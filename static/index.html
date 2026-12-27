@@ -49,7 +49,7 @@
           <button class="chip" aria-pressed="false" data-nature="marketing_codeshare">مشاركة تسويقية</button>
           <button class="chip" aria-pressed="false" data-nature="unverified_movement">حركة غير مؤكدة</button>
         </div>
-        <p class="hero-note" id="hero-map-note"></p>
+        <p class="hero-note" id="hero-map-note" aria-live="polite"></p>
       </div>
       <div class="hero-flights">
         <div class="hero-flights-head">
@@ -202,9 +202,9 @@
       <div class="card-head">
         <h2>سلسلة 2024 الإقليمية</h2>
         <div class="seg" role="group" aria-label="اتجاه الحركة">
-          <button class="seg-btn active" data-hist="">الكل</button>
-          <button class="seg-btn" data-hist="arrival">وصول</button>
-          <button class="seg-btn" data-hist="departure">مغادرة</button>
+          <button class="seg-btn active" aria-pressed="true" data-hist="">الكل</button>
+          <button class="seg-btn" aria-pressed="false" data-hist="arrival">وصول</button>
+          <button class="seg-btn" aria-pressed="false" data-hist="departure">مغادرة</button>
         </div>
       </div>
       <p class="note">تجميع إقليمي (دمشق وحلب واللاذقية) من مصدر أرشيفي — لا يُدمج مع سلسلة دمشق اليومية ولا يُقرأ كحركة مطار واحد. عمود تشرين الأول 2024 مخطَّط لأنه جزئي (حتى 2024-10-15) ولا يُقارن بشهر كامل، وتركيبة الحالات معلنة بجانب المجموع.</p>
@@ -258,9 +258,9 @@
         <summary>الأرشيف التاريخي وجداول شاشات العرض المؤرشفة</summary>
         <div id="archive-summary">يُحمَّل عند الفتح…</div>
         <div class="seg" role="group" aria-label="اتجاه جداول شاشات العرض">
-          <button class="seg-btn active" data-fids="">الكل</button>
-          <button class="seg-btn" data-fids="arrival">وصول</button>
-          <button class="seg-btn" data-fids="departure">مغادرة</button>
+          <button class="seg-btn active" aria-pressed="true" data-fids="">الكل</button>
+          <button class="seg-btn" aria-pressed="false" data-fids="arrival">وصول</button>
+          <button class="seg-btn" aria-pressed="false" data-fids="departure">مغادرة</button>
         </div>
         <div id="fids-summary"></div>
       </details>
