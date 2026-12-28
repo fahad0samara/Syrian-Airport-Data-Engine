@@ -123,7 +123,8 @@ def test_homepage_renders_split_not_merged_headline():
     assert "حركة مرصودة تجارياً" in js
     assert "سجل مجدول منشور" in js
     assert "حركة غير مؤكدة" in js
-    assert "لا يُقرأ عددَ رحلات منفذة" in js
+    assert "هذا المجموع عدّ سجلات لا رحلات" in js
+    assert "لا تُقرأ مجموع رحلات واحداً" in js
     # The old merged headline is gone.
     assert "سجل رحلة تشغيلي" not in js
     # Daily chart is stacked by nature, not one mixed total bar.

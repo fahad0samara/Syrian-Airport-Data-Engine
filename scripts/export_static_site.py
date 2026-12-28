@@ -190,8 +190,8 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
         digest.update(path.read_bytes())
     # UI assets are part of the published version: a JS/CSS-only fix
     # must change the version stamp instead of hiding behind it.
-    for asset in ("index.html", "static-mode.js", "redesign.css",
-                  "redesign.js"):
+    for asset in ("index.html", "en/index.html", "static-mode.js",
+                  "redesign.css", "redesign.js"):
         asset_path = ROOT / "static" / asset
         if asset_path.exists():
             digest.update(asset.encode())
@@ -203,22 +203,46 @@ def export_site(out: Path, manifest_path: Path | None = None) -> dict:
     (out / "static-meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    html = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
-    inject = ("<script>window.STATIC_MODE=true;window.STATIC_META="
-              + json.dumps({k: meta[k] for k in
-                            ("exported_at", "data_as_of", "version")})
-              + ";</script>\n  ")
-    # Freshness date as static text (visible even if JS fails), not
-    # only inside the STATIC_META script / JS-built banner.
-    html = re.sub(r"<!--DATA_AS_OF-->.*?<!--/DATA_AS_OF-->",
-                  html_lib.escape(str(data_as_of or "تاريخ البيانات غير معروف")), html, count=1)
-    html = html.replace('<script src="/static/static-mode.js"></script>',
-                        inject + '<script src="static-mode.js"></script>', 1)
-    html = html.replace('href="/static/redesign.css"', 'href="redesign.css"')
-    html = html.replace('src="/static/redesign.js"', 'src="redesign.js"')
-    for url, rel in DOWNLOAD_FILES.items():
-        html = html.replace(f'href="{url}"', f'href="{rel}" download')
-    (out / "index.html").write_text(html, encoding="utf-8")
+    def render_page(source: Path, base: str, unknown_label: str) -> str:
+        """One language edition of the dashboard, same snapshot.
+
+        base is '' for the Arabic root page and '../' for en/, so the
+        English page reads the identical exported JSON (one api/ tree,
+        one data_as_of) and updates with every twice-daily capture in
+        the same artifact. No en/api copy exists to drift.
+        """
+        html = source.read_text(encoding="utf-8")
+        inject = ("<script>window.STATIC_MODE=true;window.STATIC_BASE="
+                  + json.dumps(base)
+                  + ";window.STATIC_META="
+                  + json.dumps({k: meta[k] for k in
+                                ("exported_at", "data_as_of", "version")})
+                  + ";</script>\n  ")
+        # Freshness date as static text (visible even if JS fails), not
+        # only inside the STATIC_META script / JS-built banner.
+        html = re.sub(r"<!--DATA_AS_OF-->.*?<!--/DATA_AS_OF-->",
+                      html_lib.escape(str(data_as_of or unknown_label)),
+                      html, count=1)
+        html = html.replace(
+            '<script src="/static/static-mode.js"></script>',
+            inject + f'<script src="{base}static-mode.js"></script>', 1)
+        html = html.replace('href="/static/redesign.css"',
+                            f'href="{base}redesign.css"')
+        html = html.replace('src="/static/redesign.js"',
+                            f'src="{base}redesign.js"')
+        for url, rel in DOWNLOAD_FILES.items():
+            html = html.replace(f'href="{url}"',
+                                f'href="{base}{rel}" download')
+        return html
+
+    (out / "index.html").write_text(
+        render_page(ROOT / "static" / "index.html", "",
+                    "تاريخ البيانات غير معروف"), encoding="utf-8")
+    en_dir = out / "en"
+    en_dir.mkdir(parents=True, exist_ok=True)
+    (en_dir / "index.html").write_text(
+        render_page(ROOT / "static" / "en" / "index.html", "../",
+                    "data-as-of date unknown"), encoding="utf-8")
     shutil.copy(ROOT / "static" / "static-mode.js", out / "static-mode.js")
     for asset in ("redesign.css", "redesign.js"):
         shutil.copy(ROOT / "static" / asset, out / asset)
