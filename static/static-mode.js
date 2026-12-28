@@ -11,6 +11,9 @@
   'use strict';
   if (!window.STATIC_MODE) return;
   var meta = window.STATIC_META || {};
+  var base = window.STATIC_BASE || '';
+  var EN = document.documentElement.lang === 'en';
+  function L(ar, en) { return EN ? en : ar; }
   var version = encodeURIComponent(meta.version || meta.exported_at || 'static');
   var nativeFetch = window.fetch.bind(window);
   var flightsCache = null;
@@ -80,7 +83,7 @@
     var apiPath = parsed.pathname.slice(parsed.pathname.indexOf('/api/'));
     if (apiPath === '/api/flights') {
       if (!flightsCache) {
-        flightsCache = nativeFetch('api/flights-all.json?v=' + version)
+        flightsCache = nativeFetch(base + 'api/flights-all.json?v=' + version)
           .then(function (r) { return r.json(); })
           .then(function (d) { return d.flights; });
       }
@@ -100,9 +103,9 @@
       });
       if (!kept.get('start_date')) kept.set('start_date', '2026-07-05');
       if (!kept.get('end_date')) kept.set('end_date', '2026-09-09');
-      return nativeFetch(staticPath(apiPath, kept) + '?v=' + version);
+      return nativeFetch(base + staticPath(apiPath, kept) + '?v=' + version);
     }
-    return nativeFetch(staticPath(apiPath, parsed.searchParams) + '?v=' + version);
+    return nativeFetch(base + staticPath(apiPath, parsed.searchParams) + '?v=' + version);
   };
 
   function showBanner() {
@@ -119,32 +122,42 @@
       var ageMs = Date.now() - Date.parse(asOf);
       if (isFinite(ageMs) && ageMs >= 0) {
         var hours = Math.floor(ageMs / 3600000);
-        ageText = hours < 1 ? 'قبل أقل من ساعة'
-          : hours < 48 ? 'قبل ' + hours + ' ساعة'
-          : 'قبل ' + Math.floor(hours / 24) + ' يوم';
+        ageText = EN
+          ? (hours < 1 ? 'less than an hour ago'
+            : hours < 48 ? hours + (hours === 1 ? ' hour ago' : ' hours ago')
+            : Math.floor(hours / 24) + (Math.floor(hours / 24) === 1 ? ' day ago' : ' days ago'))
+          : (hours < 1 ? 'قبل أقل من ساعة'
+            : hours < 48 ? 'قبل ' + hours + ' ساعة'
+            : 'قبل ' + Math.floor(hours / 24) + ' يوم');
         stale = ageMs > 14 * 3600000; // twice-daily captures + margin
       }
     }
     if (!asOf) {
-      banner.textContent = 'تحذير: تاريخ حداثة البيانات غير معروف في هذه اللقطة — لا تُعامل كبيانات حديثة. ' +
-        'نسخة ثابتة ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة.';
+      banner.textContent = L(
+        'تحذير: تاريخ حداثة البيانات غير معروف في هذه اللقطة — لا تُعامل كبيانات حديثة. نسخة ثابتة ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة.',
+        'Warning: the data-as-of date is unknown in this snapshot — do not treat it as current data. This is a static edition, not a live API: the filters run on an exported snapshot.');
       banner.style.borderColor = '#8a3b2e';
     } else {
-      banner.textContent = (stale ? 'تحذير: البيانات قديمة — آخر التقاط ' : 'نسخة ثابتة من لقطة دورية — البيانات حتى ') +
-        asOf + (ageText ? ' (' + ageText + ')' : '') +
-        (stale ? '، أي تجاوز موعد الالتقاط الدوري المتوقع؛ الأرقام لا تمثل اليوم.' : '.') +
-        ' ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة، وملفات الوصف والجغرافيا متاحة للتنزيل من قسم البيانات، أما التصدير عند الطلب ووثائق /docs فغير متاحة هنا.';
+      banner.textContent = EN
+        ? ((stale ? 'Warning: the data is stale — last capture ' : 'Static edition of a periodic snapshot — data as of ') +
+          asOf + (ageText ? ' (' + ageText + ')' : '') +
+          (stale ? ', past the expected periodic capture time, so the figures do not represent today.' : '.') +
+          ' Not a live API: the filters run on an exported snapshot, and the sidecar descriptions and GeoJSON files can be downloaded from Methodology & data. On-demand export and the /docs pages are not available here.')
+        : ((stale ? 'تحذير: البيانات قديمة — آخر التقاط ' : 'نسخة ثابتة من لقطة دورية — البيانات حتى ') +
+          asOf + (ageText ? ' (' + ageText + ')' : '') +
+          (stale ? '، أي تجاوز موعد الالتقاط الدوري المتوقع؛ الأرقام لا تمثل اليوم.' : '.') +
+          ' ليست API حياً: الفلاتر تعمل على لقطة مُصدَّرة، وملفات الوصف والجغرافيا متاحة للتنزيل من قسم البيانات، أما التصدير عند الطلب ووثائق /docs فغير متاحة هنا.');
       if (stale) banner.style.borderColor = '#8a3b2e';
     }
     document.body.insertBefore(banner, document.body.firstChild);
     ['fids-start-date', 'fids-end-date', 'fids-airline'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) { el.disabled = true; el.title = 'غير متاح في النسخة الثابتة — النطاق الافتراضي فقط'; }
+      if (el) { el.disabled = true; el.title = L('غير متاح في النسخة الثابتة — النطاق الافتراضي فقط', 'Not available in the static edition — default range only'); }
     });
     document.querySelectorAll('button').forEach(function (b) {
       if (/downloadFids/.test(b.getAttribute('onclick') || '')) {
         b.disabled = true;
-        b.title = 'التصدير عند الطلب غير متاح في النسخة الثابتة';
+        b.title = L('التصدير عند الطلب غير متاح في النسخة الثابتة', 'On-demand export is not available in the static edition');
       }
     });
   }

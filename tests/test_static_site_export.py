@@ -83,6 +83,34 @@ def test_export_site_allowlist_and_banner_meta(tmp_path):
     # No absolute href/src may survive the export: on a project Pages
     # site they resolve to the domain root and 404.
     assert 'href="/' not in html and 'src="/' not in html
+    # English edition: same artifact, same JSON tree, no en/api copy.
+    en = (out / "en" / "index.html").read_text(encoding="utf-8")
+    assert '<html lang="en" dir="ltr">' in en
+    assert 'window.STATIC_BASE="../"' in en
+    assert 'id="data-as-of">Data as of: 2026-12-23T03:17:00Z</p>' in en
+    assert 'src="../static-mode.js"' in en
+    assert 'href="../redesign.css"' in en
+    assert 'src="../redesign.js"' in en
+    assert not (out / "en" / "api").exists()
+    assert not (out / "en" / "downloads").exists()
+    for url, rel in DOWNLOAD_FILES.items():
+        assert f'href="{url}"' not in en
+        assert f'href="../{rel}" download' in en
+    assert 'href="/' not in en and 'src="/' not in en
+    # Four counts, never added up; no unique-movement claim while the
+    # deduplication check can fail; twice-daily capture wording.
+    for needle in ("four counts", "never added up",
+                   "twice a day, at 06:17 and 18:17",
+                   "not an independent source",
+                   "English edition launched"):
+        assert needle in en
+    assert "Unique observed" not in en
+    assert "fetched daily" not in en
+    # Language switch + hreflang both ways.
+    assert 'hreflang="en"' in html and 'id="lang-switch"' in html
+    assert 'hreflang="ar"' in en and 'id="lang-switch"' in en
+    assert "ثلاثة أعداد" not in html
+    assert "تُجلب يومياً" not in html
 
 
 def test_live_dashboard_static_mode_inert_by_default():

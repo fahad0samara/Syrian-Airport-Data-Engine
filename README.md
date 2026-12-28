@@ -1,5 +1,13 @@
 # محرك بيانات المطارات السورية (Syrian Airport Data Engine)
 
+**Live site:** Arabic — https://fahad0samara.github.io/Syrian-Airport-Data-Engine/ ·
+English edition (launched 28 December 2026) — https://fahad0samara.github.io/Syrian-Airport-Data-Engine/en/
+Both editions read the same exported snapshot (one `api/` tree, one data-as-of
+stamp) and update with the twice-daily captures. Four counts — commercially
+observed, scheduled only, unconfirmed, marketing codeshare — are kept apart
+and never added up; GACA republishes Flightradar24 data and is not an
+independent source.
+
 منظومة لمعالجة بيانات عمليات الطيران، ومطابقة الجداول الزمنية، والتحليل التاريخي لحركة النقل الجوي، مع التركيز المعمق على **مطار دمشق الدولي (IATA: DAM / ICAO: OSDI)** والمطارات المدنية في الجمهورية العربية السورية (**حلب ALP، واللاذقية LTK، ودير الزور DEZ، والقامشلي KAC، وتدمر PMS**).
 
 المنطقة الزمنية المرجعية المعتمدة للمشروع: `Asia/Damascus` (مع تسوية الطوابع الزمنية المحلية وتحويلها إلى التوقيت العالمي المنسق UTC مع مراعاة القيود المنهجية لمصادر البيانات).

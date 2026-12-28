@@ -335,3 +335,45 @@ footer a,.src-row a{display:inline-flex;align-items:center;min-height:44px;paddi
  .hero-stats{grid-template-columns:1fr 1fr}
  .stat-num{font-size:26px}
 }
+
+/* ── language switch + English (LTR) adjustments, appended last ── */
+.lang-switch{display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;border:1px solid var(--line);border-radius:999px;color:var(--text);text-decoration:none;font-weight:700;white-space:nowrap}
+.lang-switch:hover{border-color:var(--orange)}
+.card-head .map-legend{position:static}
+html[lang="en"] body{line-height:1.55}
+html[lang="en"] .hero-lead{line-height:1.6}
+html[lang="en"] .fc-top{flex-direction:row}
+html[lang="en"] .route-meta span{direction:ltr}
+html[lang="en"] .route-meta{font-size:12px}
+html[lang="en"] .coverage-bar i{margin-inline-start:0}
+html[lang="en"] .export-list a{gap:12px}
+html[lang="en"] .export-list a::after{content:"↘"}
+html[lang="en"] .export-list a[aria-disabled="true"]::after{content:"Not available in the static version";text-align:end;flex:none}
+html[lang="en"] .hero-flights-head{flex-wrap:wrap}
+html[lang="en"] .hero-flights-head h2{white-space:normal}
+html[lang="en"] .hero-flights-head select{flex:1 1 140px;min-width:0}
+html[lang="en"] .fc-airline{flex-wrap:wrap;gap:6px 10px}
+html[lang="en"] .badge{white-space:nowrap}
+html[lang="en"] .fc-times{gap:14px}
+html[lang="en"] .fc-times>span{min-width:56px}
+html[lang="en"] .fc-cities{gap:12px}
+html[lang="en"] .fc-cities span{min-width:0;overflow-wrap:anywhere}
+html[lang="en"] th{white-space:normal;line-height:1.35}
+html[lang="en"] .map-legend{border-radius:14px;gap:10px;max-width:72%}
+html[lang="en"] .fold summary{gap:12px}
+html[lang="en"] footer p{flex:1 1 320px}
+@media(max-width:900px){
+  html[lang="en"] .map-legend{max-width:calc(100% - 16px)}
+  .lang-switch{align-self:flex-start}
+}
+.daily-chart{flex-wrap:wrap}
+.chart-bars{min-width:0}
+.chart-x{flex:1 1 100%}
+.daily-chart{height:auto;min-height:190px}
+.chart-bars{height:170px}
+.chart-axis{height:170px}
+.chart-x{flex:0 0 100%}
+.hero-flights-head{flex-wrap:wrap}
+.hero-flights-head h2{white-space:normal}
+.hero-flights-head select{flex:1 1 140px;min-width:0;max-width:none}
+@media(max-width:900px){.chart-bars,.chart-axis{height:140px}.daily-chart{min-height:150px}}

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flights to and from Syria — captured records, kept apart</title>
+<meta name="description" content="Captured flight records from a small set of Syrian airports and commercial sources, in four counts that are never added up into a flight total: commercially observed, scheduled only, unconfirmed and marketing codeshare. Gaps are labelled as gaps, not zeros.">
+<meta name="theme-color" content="#060707">
+<link rel="alternate" hreflang="ar" href="https://fahad0samara.github.io/Syrian-Airport-Data-Engine/">
+<link rel="alternate" hreflang="en" href="https://fahad0samara.github.io/Syrian-Airport-Data-Engine/en/">
+<link rel="alternate" hreflang="x-default" href="https://fahad0samara.github.io/Syrian-Airport-Data-Engine/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23e85d26%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%E2%9C%88%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/redesign.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">✈</div>
+    <div>
+      <div class="brand-name">Flights to and from Syria</div>
+      <div class="brand-sub">A data observatory · Periodic snapshots, not a live feed</div>
+    </div>
+  </div>
+  <nav class="mainnav" aria-label="Main navigation">
+    <button class="nav-btn active" aria-current="page" data-view="home">Home</button>
+    <button class="nav-btn" data-view="flights">Flights</button>
+    <button class="nav-btn" data-view="airports">Airports &amp; routes</button>
+    <button class="nav-btn" data-view="history">History &amp; coverage</button>
+    <button class="nav-btn" data-view="method">Methodology &amp; data</button>
+  </nav>
+  <a class="lang-switch" id="lang-switch" href="../" hreflang="ar" lang="ar">العربية</a>
+</header>
+<main>
+  <noscript><div class="empty" style="margin:12px">This page needs JavaScript to show flights and maps. Without it, no data appears — that does not mean no flights are recorded. The downloadable data files are listed under Methodology &amp; data once JavaScript is on.</div></noscript>
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="hero-map" id="hero-map" aria-label="Map of flight routes to and from Syria"><div class="empty">Loading the route map… If it stays empty, the map data did not load. It does not mean there are no routes.</div></div>
+      <div class="hero-panel">
+        <h1>Where can you fly to from Syria?</h1>
+        <p class="hero-lead">We show only what the available sources capture, not every civil flight. Current records come from a small set of Syrian airports (named in the scope line below, from the live snapshot), and commercially observed records cover a limited number of days. Every other airport is a coverage gap, not a zero. We always separate what was <b class="c-sched">scheduled only</b> from what was <b class="c-obs">commercially observed</b> with a reported actual time. The headline is four counts — commercially observed, scheduled only, unconfirmed and marketing codeshare — kept apart and never added up into a flight total.</p>
+        <p class="note" id="hero-scope"></p>
+        <p class="note" id="data-as-of">Data as of: <!--DATA_AS_OF-->the data-as-of date is stated when the snapshot loads<!--/DATA_AS_OF--></p>
+        <div class="hero-stats" id="hero-stats"><div class="stat"><span class="stat-num">…</span><span class="stat-label">Loading</span></div></div>
+        <p class="note" id="hero-quality-warning" aria-live="polite"></p>
+        <div class="hero-actions">
+          <button class="btn-primary" data-goto="flights">Browse flights</button>
+          <button class="btn-ghost" data-goto="airports">Airports &amp; routes</button>
+        </div>
+        <div class="nature-chips" role="group" aria-label="Filter the map by record nature">
+          <span class="chips-label">Map shows:</span>
+          <button class="chip active" aria-pressed="true" data-nature="">All</button>
+          <button class="chip" aria-pressed="false" data-nature="scheduled_service">Scheduled only</button>
+          <button class="chip" aria-pressed="false" data-nature="physical_movement">Commercially observed</button>
+          <button class="chip" aria-pressed="false" data-nature="marketing_codeshare">Marketing codeshare</button>
+          <button class="chip" aria-pressed="false" data-nature="unverified_movement">Unconfirmed</button>
+        </div>
+        <p class="hero-note" id="hero-map-note" aria-live="polite"></p>
+      </div>
+      <div class="hero-flights">
+        <div class="hero-flights-head">
+          <h2>Latest recorded flights</h2>
+          <select id="hero-airport" aria-label="Airport">
+            <option value="">All Syrian airports</option>
+            <option value="DAM">Damascus DAM</option>
+            <option value="ALP">Aleppo ALP</option>
+            <option value="DEZ">Deir ez-Zor DEZ</option>
+            <option value="LTK">Latakia LTK</option>
+            <option value="KAC">Qamishli KAC</option>
+            <option value="PMS">Palmyra PMS</option>
+          </select>
+        </div>
+        <div id="hero-flight-list" class="flight-list compact"></div>
+        <button class="btn-ghost wide" data-goto="flights">Captured records, with search and filters →</button>
+      </div>
+    </div>
+    <div class="home-grid">
+      <article class="card">
+        <h2>How to read the numbers</h2>
+        <ul class="rules">
+          <li><b class="c-sched">Scheduled only</b> — a flight published in a timetable. It does not mean the flight flew.</li>
+          <li><b class="c-obs">Commercially observed</b> — a record with an actual time reported by a commercial tracking provider (Flightradar24). It is not confirmation from a ground sensor on the runway.</li>
+          <li><b>Missing data is not zero</b> — an airport with no records means “we don’t know”, not “no flights”.</li>
+          <li><b>Four counts, never one total</b> — commercially observed, scheduled only, unconfirmed and marketing codeshare records are different kinds of thing. Adding them up would invent a number of flights that nobody measured.</li>
+        </ul>
+        <button class="btn-ghost" data-goto="method">Methodology and sources in detail</button>
+      </article>
+      <article class="card">
+        <h2>Coverage in brief</h2>
+        <div id="home-coverage">Loading…</div>
+        <p class="note" id="coverage-quality-warning"></p>
+        <button class="btn-ghost" data-goto="history">History and coverage, month by month</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="view" id="view-flights">
+    <h1 class="view-title">Flights</h1>
+    <p class="view-lead">Search and filter — results update as you type. Every card says plainly whether the flight is scheduled only or commercially observed.</p>
+    <div class="filters" role="search">
+      <label class="f-search">Search
+        <input type="search" id="flight-search" placeholder="Flight, airline, city, code…">
+      </label>
+      <label>Syrian airport
+        <select id="flight-airport">
+          <option value="">All</option>
+          <option value="DAM">Damascus DAM</option>
+          <option value="ALP">Aleppo ALP</option>
+          <option value="DEZ">Deir ez-Zor DEZ</option>
+          <option value="LTK">Latakia LTK</option>
+          <option value="KAC">Qamishli KAC</option>
+          <option value="PMS">Palmyra PMS</option>
+        </select>
+      </label>
+      <label>Record nature
+        <select id="flight-nature">
+          <option value="">All</option>
+          <option value="scheduled_service">Scheduled only</option>
+          <option value="physical_movement">Commercially observed</option>
+          <option value="marketing_codeshare">Marketing codeshare</option>
+          <option value="unverified_movement">Unconfirmed</option>
+        </select>
+      </label>
+      <label>Direction
+        <select id="flight-direction">
+          <option value="">All</option>
+          <option value="departure">Departures from Syria</option>
+          <option value="arrival">Arrivals to Syria</option>
+        </select>
+      </label>
+      <label>From date <input type="date" id="flight-start-date"></label>
+      <label>To date <input type="date" id="flight-end-date"></label>
+      <input type="hidden" id="flight-evidence-level" value="">
+      <button class="btn-ghost" id="flight-reset">Reset</button>
+    </div>
+    <p class="result-count" id="flight-count" aria-live="polite"></p>
+    <div id="flight-list" class="flight-list"></div>
+    <button class="btn-primary wide" id="flight-more">Show more</button>
+  </section>
+
+  <section class="view" id="view-airports">
+    <h1 class="view-title">Airports &amp; routes</h1>
+    <p class="view-lead">Choose a Syrian airport to see its destinations and how many records each route has. The map is schematic — route arcs, not actual flight paths.</p>
+    <div class="airport-picker" id="airport-picker" role="group" aria-label="Choose an airport"></div>
+    <div class="map-wrap">
+      <div id="route-map" aria-label="Route map"></div>
+      <div class="map-legend">
+        <span><i class="sw sched"></i>Scheduled only</span>
+        <span><i class="sw obs"></i>Commercially observed</span>
+        <span><i class="sw code"></i>Marketing codeshare (dashed)</span>
+        <span><i class="sw unv"></i>Unconfirmed (dotted)</span>
+      </div>
+    </div>
+    <h2 id="routes-title">Destinations</h2>
+    <p class="result-count" id="routes-count" aria-live="polite"></p>
+    <div id="routes-list" class="routes-list"></div>
+    <details class="fold">
+      <summary>Register of Syrian airports</summary>
+      <div id="airports-registry"></div>
+    </details>
+  </section>
+
+  <section class="view" id="view-history">
+    <h1 class="view-title">History &amp; coverage</h1>
+    <p class="view-lead">What do we know about each period — and what don’t we know? Gaps are declared as gaps. They are not drawn as zeros.</p>
+    <article class="card">
+      <h2>The recent gap, stated plainly</h2>
+      <p class="note">As held in the snapshot of 27 December 2026; later recoveries, if any, will change this paragraph and the chart below together.</p>
+      <p class="note">No records at all are held for 1 November–5 December 2026. Five later days in December (6, 7, 8, 9 and 18) were partially recovered from archived snapshots of the GACA portal — 195 scheduled or unconfirmed records, none commercially observed. There are also no records for 10–17 or 19–20 December, and no commercially observed movement between 11 October and 20 December 2026. A gap means we do not know, never that no flights operated.</p>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <h2>Captured daily records — observed and scheduled kept apart</h2>
+        <div class="map-legend"><span><i class="sw obs"></i>Commercially observed</span><span><i class="sw sched"></i>Scheduled only (published)</span><span><i class="sw unv"></i>Unconfirmed</span></div>
+        <select id="daily-airport" aria-label="Airport">
+          <option value="all">All airports</option>
+          <option value="DAM">Damascus DAM</option>
+          <option value="ALP">Aleppo ALP</option>
+          <option value="DEZ">Deir ez-Zor DEZ</option>
+          <option value="LTK">Latakia LTK</option>
+          <option value="KAC">Qamishli KAC</option>
+          <option value="PMS">Palmyra PMS</option>
+        </select>
+      </div>
+      <div id="daily-chart" class="daily-chart"></div>
+      <p class="note" id="daily-note"></p>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <h2>Scheduled against observed, day by day</h2>
+        <select id="comparison-airport" aria-label="Airport">
+          <option value="DAM">Damascus DAM</option>
+          <option value="ALP">Aleppo ALP</option>
+          <option value="DEZ">Deir ez-Zor DEZ</option>
+          <option value="LTK">Latakia LTK</option>
+          <option value="KAC">Qamishli KAC</option>
+          <option value="PMS">Palmyra PMS</option>
+        </select>
+      </div>
+      <p class="note" id="comparison-note">A marketing codeshare is a partner’s listing for a flight another airline operates — it is not counted as an extra flight. These counts are descriptive and are never divided by each other: “scheduled only” counts published timetable listings, “commercially observed” counts legs a commercial source captured with a reported actual time, and the two sources’ coverage differs from day to day. There is no complete official denominator, so no completion rate and no cancellation rate can be derived from this table. A flight missing from the observed column does not mean it did not fly. The observed column counts captured records as held, so it is not a deduplicated census. <span id="comparison-quality-warning"></span></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Date</th><th>Scheduled only</th><th>Commercially observed</th><th>Unconfirmed</th><th>Marketing codeshare</th></tr></thead>
+        <tbody id="comparison-table-body"></tbody>
+      </table></div>
+    </article>
+    <article class="card">
+      <h2>Historical coverage, month by month</h2>
+      <p class="note" id="timeline-note"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Month</th><th>Coverage status</th><th>Records</th></tr></thead>
+        <tbody id="timeline-month-tbody"></tbody>
+      </table></div>
+    </article>
+    <article class="card">
+      <div class="card-head">
+        <h2>The 2024 regional series</h2>
+        <div class="seg" role="group" aria-label="Direction of movement">
+          <button class="seg-btn active" aria-pressed="true" data-hist="">All</button>
+          <button class="seg-btn" aria-pressed="false" data-hist="arrival">Arrivals</button>
+          <button class="seg-btn" aria-pressed="false" data-hist="departure">Departures</button>
+        </div>
+      </div>
+      <p class="note">A regional aggregate (Damascus, Aleppo and Latakia) from an archive source. It is not merged with the Damascus daily series and must not be read as one airport’s traffic. The October 2024 column is hatched because the month is partial (to 2024-10-15) and cannot be compared with a full month. The status composition is stated next to the total.</p>
+      <div id="hist2024-summary"></div>
+      <div id="hist2024-chart" class="daily-chart"></div>
+    </article>
+  </section>
+
+  <section class="view" id="view-method">
+    <h1 class="view-title">Methodology &amp; data</h1>
+    <p class="view-lead">Where the numbers come from, what their limits are, and how to get the data. Every material warning also stays next to its number on the other pages.</p>
+    <article class="card">
+      <h2>Sources and how current they are</h2>
+      <div id="ingestion-summary">Loading…</div>
+      <div id="sources-list"></div>
+    </article>
+    <article class="card">
+      <h2>Rules for reading this honestly</h2>
+      <ul class="rules">
+        <li>Syria’s General Authority of Civil Aviation (GACA) portal republishes commercial Flightradar24 data. It is not an independent official source, and it is never counted as a second witness alongside its own source.</li>
+        <li>There is no “commercially observed” movement without a commercially reported actual time. A timetable listing alone does not prove a flight flew, and no runway sensor confirms it either.</li>
+        <li>Capture rhythm: captures are currently scheduled twice a day, at 06:17 and 18:17 Damascus time, and the GACA portal is fetched as part of those captures. Captures can be delayed or missed — the data-as-of stamp is what counts, not the schedule. AviationStack is captured on 24 days spread across the month — Damascus and Aleppo only, in a morning capture — to stay inside the free quota. It is a sample of days, not a daily series. Days when it is absent are planned capture gaps, not zero traffic, and they are never filled in from neighbouring days.</li>
+        <li>AviationStack is a second commercial source for the published channel, not a proven independent witness: it has not been shown that its feed is independent in origin from Flightradar24, and providers may share one upstream feed. A match between the two records is therefore not counted as double confirmation, and an AviationStack record on its own is not classified as an observed movement.</li>
+        <li>No completion rate, and no passenger or cargo figures: there is no complete official denominator yet.</li>
+        <li>Days with no source stay declared gaps. Nothing is interpolated from similar days. No records at all are held for 1 November–5 December 2026, and no commercially observed movement between 11 October and 20 December 2026 (see History &amp; coverage).</li>
+        <li>Commercially reported events are kept separate from any confirmation by ground runway sensors. There are no such sensors yet.</li>
+        <li>Missing data is not zero, anywhere on this site: an airport, a day or a month with no records is a coverage gap, not evidence that nothing flew.</li>
+      </ul>
+      <details class="fold">
+        <summary>Cautions for reading the historical numbers — open before citing them</summary>
+        <ul class="rules">
+          <li>The 2024 series is a three-airport aggregate (Damascus, Aleppo and Latakia). Do not read it as Damascus traffic alone. There are no verified observed historical movements for Damascus in 2024.</li>
+          <li>Archived display-board timetables are scheduled records that were displayed. They are not commercially observed movements.</li>
+          <li>The regional air-surveillance sample is limited in scope and period. Do not generalise it to airport traffic.</li>
+          <li>“No verified Damascus data” means a data gap and nothing more. It never means zero flights, and it never means an airport was closed.</li>
+        </ul>
+        <div id="method-warnings"></div>
+      </details>
+    </article>
+    <article class="card">
+      <h2>Data quality</h2>
+      <div id="quality-summary">Loading…</div>
+      <details class="fold">
+        <summary>All quality checks</summary>
+        <div id="quality-list"></div>
+      </details>
+      <details class="fold" id="dedup-fold">
+        <summary>Deduplication audit</summary>
+        <div id="dedup-summary">Loads when opened…</div>
+      </details>
+      <details class="fold" id="archive-fold">
+        <summary>Historical archive and archived display-board timetables</summary>
+        <div id="archive-summary">Loads when opened…</div>
+        <div class="seg" role="group" aria-label="Display-board direction">
+          <button class="seg-btn active" aria-pressed="true" data-fids="">All</button>
+          <button class="seg-btn" aria-pressed="false" data-fids="arrival">Arrivals</button>
+          <button class="seg-btn" aria-pressed="false" data-fids="departure">Departures</button>
+        </div>
+        <div id="fids-summary"></div>
+      </details>
+    </article>
+    <article class="card">
+      <h2>Getting the data</h2>
+      <p class="note">What is downloadable here is two metadata sidecar descriptions and two GeoJSON aggregates (routes and airports) — record-level flight data is not offered as a download on this page. Read each sidecar’s scope and limits before citing anything. The code is MIT licensed and the derived data and methodology are offered as CC BY 4.0 with attribution — a licence over Flightradar24-derived data that is itself contested, which is why the raw data caveat matters. The raw source data belongs to its providers; it is not the project’s to license, and downloading an export does not grant any rights in the raw data beyond what the providers allow.</p>
+      <ul class="export-list">
+        <li><a href="/api/export/damascus_flight_events/sidecar">Damascus flight events — data description (sidecar file)</a></li>
+        <li><a href="/api/export/historical_2024/sidecar">2024 series — data description (sidecar file)</a></li>
+        <li><a href="/api/geo/routes.geojson">Routes as GeoJSON</a></li>
+        <li><a href="/api/geo/airports.geojson">Airports as GeoJSON</a></li>
+      </ul>
+      <p class="note">Every export comes with a description: geographic scope, time horizon, record count, data category, source, and limits.</p>
+      <p class="note" id="export-note"></p>
+    </article>
+  </section>
+</main>
+<footer>
+  <p>A data observatory for captured flight records to and from Syria — scheduled only and commercially observed always kept apart, unconfirmed and marketing codeshare counted separately, and gaps declared, not hidden. English edition launched 28 December 2026.</p>
+  <p>Raw sources: Flightradar24 (which is also what Syria’s General Authority of Civil Aviation, GACA, republishes on its portal — GACA is not an independent source and not a second witness) and AviationStack (a second commercial source whose independence from Flightradar24 is unproven, captured on 24 days a month for Damascus and Aleppo in a morning capture). Source rights remain with their owners; the project does not claim ownership of the raw data. Captures are currently scheduled twice a day, at 06:17 and 18:17 Damascus time. Code is MIT licensed; derived data and methodology are offered as CC BY 4.0 with attribution (contested over Flightradar24-derived data) — <a href="https://github.com/fahad0samara/Syrian-Airport-Data-Engine/blob/master/DATA_LICENSE.md">data licence details</a>.</p>
+</footer>
+<script src="/static/static-mode.js"></script>
+<script src="/static/redesign.js"></script>
+</body>
+</html>

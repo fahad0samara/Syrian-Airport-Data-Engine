@@ -83,13 +83,19 @@ def test_ui_scope_split_and_honest_labels():
     js = (STATIC_DIR / "redesign.js").read_text(encoding="utf-8")
     assert "لا كل رحلة مدنية" in html
     assert "ثلاثة مطارات (دمشق وحلب ودير الزور)" in html
-    assert "حركات مرصودة فريدة (محلولة الهوية)" in html
+    # No "unique movements" claim while deduplication_uniqueness can
+    # fail: the column counts captured records as held (2026-12-28
+    # pedant B3), with the failure declared beside the counts.
+    assert "حركات مرصودة فريدة" not in html
+    assert "أربعة أعداد مفصولة" in html
+    assert "hero-quality-warning" in html
     assert "مرصودة فعلياً" not in html + js
     assert "أحدث تاريخ رحلة" not in html + js
     assert "observed_commercially_reported_count" in js
     assert "أحدث رصد" in js and "أبعد جدول منشور" in js
     assert "كسر تغطية" in js and "bar-partial" in js
-    assert "289 يوماً × اتجاهين" in js
+    assert "نافذة السلسلة" in js
+    assert "289 يوماً × اتجاهين" not in js
     assert "تركيبة «المجدولة»" in js
 
 
