@@ -41,6 +41,6 @@ flight_date,arrival_count,departure_count,completed_movements,scheduled_movement
 2026-12-25,39,35,58.0,1,68,74,0,39,28,6,0,1,0,0,74,28.0,16,both_directions_present
 2026-12-26,49,49,71.0,3,91,98,0,49,36,7,0,3,0,1,97,33.0,24,both_directions_present
 2026-12-27,37,36,59.0,2,71,73,0,39,30,2,0,2,0,1,72,30.0,19,both_directions_present
-2026-12-28,30,29,29.0,17,59,59,0,15,26,0,0,17,0,2,57,24.0,15,both_directions_present
-2026-12-29,32,34,,64,64,66,0,0,0,2,0,64,0,1,65,3.0,20,both_directions_present
-2026-12-30,2,1,,3,3,3,0,0,0,0,0,3,0,1,2,,3,both_directions_present
+2026-12-28,30,30,51.0,4,60,60,0,28,26,0,0,4,0,2,58,24.0,15,both_directions_present
+2026-12-29,38,42,3.0,73,78,80,0,3,2,2,0,73,0,1,79,13.0,20,both_directions_present
+2026-12-30,20,23,,41,41,43,0,0,0,2,0,41,0,1,42,,15,both_directions_present
