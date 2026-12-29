@@ -153,6 +153,198 @@ def generate_event_id(airport_id: str, movement_type: str, flight_number: str, f
     seed = f"{airport_id.upper()}|{movement_type.lower()}|{flight_number.upper().strip().replace(' ', '')}|{flight_date}|{(sched_time or '')[:16]}"
     return hashlib.sha256(seed.encode("utf-8")).hexdigest()[:16]
 
+# ---------------------------------------------------------------------------
+# Explicit carrier-exception table (2026-12-29 duplicate-key repair).
+#
+# Carrier-name compatibility is NEVER normalised generically: two
+# different carrier names block a merge (CONFLICT_CARRIER) unless the
+# pair is listed here, constrained by flight-number prefix AND route
+# (connected airport) only. Extend this table only with observed
+# evidence for the new prefix/route combination.
+#
+# 1. Phantom rename BB/EBL: providers resolve IATA "BB" through a
+#    stale allocation to Seaborne (ICAO SBS), a carrier that does not
+#    operate these legs. Every BB record in the accumulated data
+#    (10 records at 2026-12-29: 6 duplicate legs + 4 scheduled with
+#    no counterpart) is the Fly Erbil (ICAO FBL) Erbil service,
+#    connected EBL/ORER, tail YI-EBL where assigned. Records matching
+#    prefix BB + connected EBL/ORER + carrier Seaborne are renamed
+#    to Fly Erbil; a Seaborne record on any other prefix/route is
+#    left untouched and still conflicts with a different carrier.
+# 2. ACMI RB: SyrianAir markets RB services that Heston Airlines
+#    operates under wet lease on the observed European routes below
+#    (GACA board shows the SyrianAir brand, Flightradar24 shows the
+#    Heston operator). The two names are compatible for matching,
+#    but they are NOT renamed into each other: the merged record
+#    keeps airline_name=SyrianAir (marketing) and
+#    operating_carrier=Heston Airlines (operator) as separate fields.
+# 3. ACMI FYC: Dan Air operates Fly Cham FYC services on the
+#    observed routes below (pre-existing exception, now tabled and
+#    route-constrained like the others).
+CARRIER_EXCEPTION_TABLE = (
+    {
+        "kind": "phantom_rename",
+        "flight_prefix": "BB",
+        "connected_iata": frozenset({"EBL"}),
+        "connected_icao": frozenset({"ORER"}),
+        "from_carrier_tokens": ("seaborne",),
+        "to_carrier": "Fly Erbil",
+        "to_airline_iata": "BB",
+        "to_airline_icao": "FBL",
+        "flag": "phantom_carrier_seaborne_renamed_fly_erbil",
+    },
+    {
+        "kind": "acmi",
+        "flight_prefix": "RB",
+        "connected_iata": frozenset({"BER", "VIE", "AMS", "MUC", "CPH"}),
+        "connected_icao": frozenset({"EDDB", "LOWW", "EHAM", "EDDM", "EKCH"}),
+        "carrier_tokens": ("syrian", "heston"),
+        "marketing_carrier": "SyrianAir",
+        "operating_carrier": "Heston Airlines",
+        "flag": "acmi_operator_heston_marketing_syrianair",
+    },
+    {
+        "kind": "acmi",
+        "flight_prefix": "FYC",
+        "connected_iata": frozenset({"EBL", "SAW", "DUS", "KWI", "MED", "DXB"}),
+        "connected_icao": frozenset({"ORER", "LTFJ", "EDDL", "OKKK", "OEMA", "OMDB"}),
+        "carrier_tokens": ("dan", "cham"),
+        "marketing_carrier": "Fly Cham",
+        "operating_carrier": "Dan Air",
+        "flag": "acmi_operator_dan_air_marketing_fly_cham",
+    },
+)
+
+def _norm_carrier_key(name: Any) -> str:
+    """Carrier comparison key: generic suffix words dropped, as before."""
+    c = re.sub(r'\(.*?\)', '', str(name or "")).lower()
+    for w in ("airlines", "airline", "airways", "airway", "aviation", "lines", "line", "air"):
+        c = c.replace(w, "")
+    return c.replace(" ", "").strip()
+
+def _flight_prefix(flight_number: Any) -> str:
+    m = re.match(r"^([A-Z]+)", str(flight_number or "").replace(" ", "").upper())
+    return m.group(1) if m else ""
+
+def _route_matches_exception(event: Dict[str, Any], entry: Dict[str, Any]) -> bool:
+    """Route constraint: BOTH connected codes present and listed."""
+    iata = str(event.get("connected_airport_iata") or "").strip().upper()
+    icao = str(event.get("connected_airport_icao") or "").strip().upper()
+    return iata in entry["connected_iata"] and icao in entry["connected_icao"]
+
+def _phantom_exception_for(event: Dict[str, Any]) -> Dict[str, Any] | None:
+    prefix = _flight_prefix(event.get("flight_number"))
+    carrier_key = _norm_carrier_key(
+        event.get("operating_carrier") or event.get("airline_name"))
+    for entry in CARRIER_EXCEPTION_TABLE:
+        if entry["kind"] != "phantom_rename":
+            continue
+        if prefix != entry["flight_prefix"]:
+            continue
+        if carrier_key not in entry["from_carrier_tokens"]:
+            continue
+        if _route_matches_exception(event, entry):
+            return entry
+    return None
+
+def apply_phantom_carrier_exception(event: Dict[str, Any]) -> bool:
+    """Rename a phantom carrier in place per the exception table.
+
+    Only the tabled prefix+route combination is renamed (BB/EBL
+    Seaborne -> Fly Erbil). The original provider strings stay in
+    raw_json; the rename is marked with a quality flag. Returns True
+    when the record was renamed.
+    """
+    entry = _phantom_exception_for(event)
+    if entry is None:
+        return False
+    event["airline_name"] = entry["to_carrier"]
+    event["operating_carrier"] = entry["to_carrier"]
+    event["airline_iata"] = entry["to_airline_iata"]
+    event["airline_icao"] = entry["to_airline_icao"]
+    flags = [f for f in str(event.get("quality_flags") or "").split(";") if f]
+    if entry["flag"] not in flags:
+        flags.append(entry["flag"])
+        event["quality_flags"] = ";".join(flags)
+    return True
+
+def _effective_carrier_key(event: Dict[str, Any]) -> str:
+    """Carrier key for conflict checks, phantom exception applied."""
+    entry = _phantom_exception_for(event)
+    if entry is not None:
+        return _norm_carrier_key(entry["to_carrier"])
+    return _norm_carrier_key(
+        event.get("operating_carrier") or event.get("airline_name"))
+
+def _acmi_exception_for(event_a: Dict[str, Any], event_b: Dict[str, Any],
+                        key_a: str, key_b: str) -> Dict[str, Any] | None:
+    """Tabled ACMI pair for this prefix+route, or None.
+
+    Both records must name the tabled route (connected IATA+ICAO);
+    a missing route code means the exception does not apply and the
+    carrier conflict stands.
+    """
+    prefix = _flight_prefix(event_a.get("flight_number"))
+    if prefix != _flight_prefix(event_b.get("flight_number")):
+        return None
+    for entry in CARRIER_EXCEPTION_TABLE:
+        if entry["kind"] != "acmi" or entry["flight_prefix"] != prefix:
+            continue
+        tok_a, tok_b = entry["carrier_tokens"]
+        pair_ok = ((tok_a in key_a and tok_b in key_b)
+                   or (tok_b in key_a and tok_a in key_b))
+        if not pair_ok:
+            continue
+        if (_route_matches_exception(event_a, entry)
+                and _route_matches_exception(event_b, entry)):
+            return entry
+    return None
+
+# A valid tail registration in this dataset is hyphenated
+# (YK-BAC, YI-EBL, LY-MHL; all 180 distinct values at 2026-12-29).
+# "XXB" (FYC456, 2026-12-22) is provider garbage, not a partial
+# registration: it is treated as missing ONLY when the ICAO24 hex
+# matches on both records and every other identity condition holds.
+# No fuzzy registration matching is performed anywhere.
+_VALID_REGISTRATION_RE = re.compile(r"^[A-Z0-9]{1,3}-[A-Z0-9]{2,4}$")
+
+def is_valid_registration(reg: Any) -> bool:
+    return bool(_VALID_REGISTRATION_RE.match(str(reg or "").strip().upper()))
+
+def is_invalid_registration_format(reg: Any) -> bool:
+    """Non-empty registration that cannot be a real tail number."""
+    value = str(reg or "").strip().upper()
+    return bool(value) and not _VALID_REGISTRATION_RE.match(value)
+
+def apply_acmi_carrier_fields(lead: Dict[str, Any], cand: Dict[str, Any]) -> bool:
+    """Keep marketing brand and ACMI operator as separate fields.
+
+    For the tabled RB exception the merged record carries
+    airline_name=SyrianAir (the marketed brand, RB/SYR) and
+    operating_carrier=Heston Airlines (the wet-lease operator);
+    neither name is renamed into the other. Other tabled ACMI
+    pairs keep their existing field behaviour.
+    """
+    entry = _acmi_exception_for(
+        lead, cand, _effective_carrier_key(lead), _effective_carrier_key(cand))
+    if entry is None or entry["flight_prefix"] != "RB":
+        return False
+    lead["airline_name"] = entry["marketing_carrier"]
+    lead["airline_iata"] = "RB"
+    lead["airline_icao"] = "SYR"
+    lead["operating_carrier"] = entry["operating_carrier"]
+    flags = [f for f in str(lead.get("quality_flags") or "").split(";") if f]
+    if entry["flag"] not in flags:
+        flags.append(entry["flag"])
+        lead["quality_flags"] = ";".join(flags)
+    return True
+
+def prefer_valid_registration(lead: Dict[str, Any], cand: Dict[str, Any]) -> None:
+    """A valid tail replaces an invalid-format one on the merged row."""
+    if (is_invalid_registration_format(lead.get("aircraft_registration"))
+            and is_valid_registration(cand.get("aircraft_registration"))):
+        lead["aircraft_registration"] = cand["aircraft_registration"]
+
 # 1. Official Syrian Airport Portals (damairport.gov.sy & alpairport.gov.sy)
 def normalize_official_portal_flights(raw_data: List[Dict[str, Any]], airport_id: str) -> List[Dict[str, Any]]:
     records = []
@@ -286,6 +478,10 @@ def normalize_official_portal_flights(raw_data: List[Dict[str, Any]], airport_id
             "raw_json": json.dumps(item, ensure_ascii=False),
         })
 
+    # Phantom-carrier rename (exception table: BB/EBL Seaborne ->
+    # Fly Erbil only); raw_json keeps the provider strings.
+    for _rec in records:
+        apply_phantom_carrier_exception(_rec)
     return records
 
 # 2. AviationStack Live Normalizer
@@ -417,6 +613,10 @@ def normalize_aviationstack(raw_data: List[Dict[str, Any]], movement_type: str, 
             "raw_json": json.dumps(item, ensure_ascii=False),
         })
 
+    # Phantom-carrier rename (exception table: BB/EBL Seaborne ->
+    # Fly Erbil only); raw_json keeps the provider strings.
+    for _rec in records:
+        apply_phantom_carrier_exception(_rec)
     return records
 
 # 3. Flightradar24 Normalizer (Multi-Airport)
@@ -536,6 +736,10 @@ def normalize_flightradar24(raw_data: List[Dict[str, Any]], movement_type: str, 
             "raw_json": json.dumps(item, ensure_ascii=False),
         })
 
+    # Phantom-carrier rename (exception table: BB/EBL Seaborne ->
+    # Fly Erbil only); raw_json keeps the provider strings.
+    for _rec in records:
+        apply_phantom_carrier_exception(_rec)
     return records
 
 def get_timestamp_priority(source_name: str | None, has_actual: bool) -> int:
@@ -696,20 +900,29 @@ def evaluate_cross_source_match(
                     "time_diff_minutes": None
                 }
 
-    # Airframe conflict check
+    # Airframe conflict check. Two different VALID registrations
+    # always block. An invalid-format registration (provider garbage
+    # such as "XXB", not a partial tail) is treated as missing ONLY
+    # when the ICAO24 hex is present and equal on both records; the
+    # remaining identity checks (route, carrier, time window) still
+    # apply below. No fuzzy registration matching.
     reg_a = str(event_a.get("aircraft_registration") or "").strip().upper()
     reg_b = str(event_b.get("aircraft_registration") or "").strip().upper()
-    if reg_a and reg_b and reg_a != reg_b:
-        return {
-            "can_merge": False,
-            "match_status": "CONFLICT_REGISTRATION",
-            "confidence_score": 0.0,
-            "conflict_reason": f"Conflicting aircraft registrations: {reg_a} vs {reg_b}",
-            "time_diff_minutes": None
-        }
-
     hex_a = str(event_a.get("aircraft_icao24") or "").strip().upper()
     hex_b = str(event_b.get("aircraft_icao24") or "").strip().upper()
+    if reg_a and reg_b and reg_a != reg_b:
+        invalid_reg = (is_invalid_registration_format(reg_a)
+                       or is_invalid_registration_format(reg_b))
+        hex_matches = bool(hex_a and hex_b and hex_a == hex_b)
+        if not (invalid_reg and hex_matches):
+            return {
+                "can_merge": False,
+                "match_status": "CONFLICT_REGISTRATION",
+                "confidence_score": 0.0,
+                "conflict_reason": f"Conflicting aircraft registrations: {reg_a} vs {reg_b}",
+                "time_diff_minutes": None
+            }
+
     if hex_a and hex_b and hex_a != hex_b:
         return {
             "can_merge": False,
@@ -719,22 +932,19 @@ def evaluate_cross_source_match(
             "time_diff_minutes": None
         }
 
-    # Carrier compatibility check
+    # Carrier compatibility check. Different carrier names block the
+    # merge unless the explicit exception table covers the pair,
+    # constrained by flight-number prefix AND route: the BB/EBL
+    # phantom rename (Seaborne -> Fly Erbil, applied to the
+    # effective key here and at ingestion) and the tabled ACMI
+    # pairs (RB SyrianAir/Heston, FYC Fly Cham/Dan Air). No generic
+    # carrier-name normalisation beyond suffix dropping.
     carr_a = str(event_a.get("operating_carrier") or event_a.get("airline_name") or "").strip().lower()
     carr_b = str(event_b.get("operating_carrier") or event_b.get("airline_name") or "").strip().lower()
     if carr_a and carr_b and not is_codeshare:
-        def norm_carr(c):
-            c = re.sub(r'\(.*?\)', '', c).lower()
-            for w in ("airlines", "airline", "airways", "airway", "aviation", "lines", "line", "air"):
-                c = c.replace(w, "")
-            return c.replace(" ", "").strip()
-        nc_a = norm_carr(carr_a)
-        nc_b = norm_carr(carr_b)
-
-        # Check known ACMI wet-lease relationships (e.g. Dan Air operating for Cham Wings / Fly Cham)
-        is_acmi = False
-        if (fn_a.startswith("FYC") or fn_b.startswith("FYC")) and any("dan" in c for c in (nc_a, nc_b)) and any("cham" in c for c in (nc_a, nc_b)):
-            is_acmi = True
+        nc_a = _effective_carrier_key(event_a)
+        nc_b = _effective_carrier_key(event_b)
+        is_acmi = _acmi_exception_for(event_a, event_b, nc_a, nc_b) is not None
 
         if nc_a and nc_b and not is_acmi:
             if nc_a not in nc_b and nc_b not in nc_a:
@@ -1071,6 +1281,11 @@ def deduplicate_with_audit(
                         lead["operating_flight_number"] = cand["operating_flight_number"]
                     if not lead.get("operating_carrier") and cand.get("operating_carrier"):
                         lead["operating_carrier"] = cand["operating_carrier"]
+                    # RB ACMI: marketing brand and operator stay in
+                    # separate fields; invalid-format tail (XXB)
+                    # never survives over a valid registration.
+                    apply_acmi_carrier_fields(lead, cand)
+                    prefer_valid_registration(lead, cand)
 
                     cluster.setdefault("members", [lead]).append(cand)
                     placed = True

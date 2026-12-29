@@ -72,6 +72,141 @@ def ensure_column_migrations(conn: sqlite3.Connection) -> list:
     return added
 
 
+_EVIDENCE_UPDATE_TRIGGER_SQL = """
+CREATE TRIGGER IF NOT EXISTS trg_prevent_evidence_update
+BEFORE UPDATE ON event_evidence
+WHEN OLD.observed_value != NEW.observed_value
+  OR OLD.raw_timestamp != NEW.raw_timestamp
+  OR OLD.event_id != NEW.event_id
+  OR OLD.evidence_type != NEW.evidence_type
+  OR OLD.source_name != NEW.source_name
+BEGIN
+    SELECT RAISE(ABORT, 'event_evidence ledger core observation fields are immutable: UPDATE operations on observations are strictly prohibited');
+END;
+"""
+
+_EVIDENCE_DELETE_TRIGGER_SQL = """
+CREATE TRIGGER IF NOT EXISTS trg_prevent_evidence_delete
+BEFORE DELETE ON event_evidence
+BEGIN
+    SELECT RAISE(ABORT, 'event_evidence ledger is append-only: DELETE operations are strictly prohibited');
+END;
+"""
+
+def ensure_event_evidence_rebind_schema(conn: sqlite3.Connection) -> bool:
+    """Drop the legacy evidence UNIQUE constraint, preserving all rows.
+
+    The legacy UNIQUE(event_id, source_name, evidence_type,
+    observed_value) makes duplicate-repair impossible without
+    deleting evidence: at 2026-12-29, 39 of the 54 evidence rows
+    under suffixed duplicate event_ids are exact duplicate
+    observations of rows already under the canonical id, so
+    rebinding them (never deleting) violates that constraint.
+    New-observation deduplication does not depend on it: every
+    insert derives evidence_id as a deterministic hash of
+    (event_id, source, type, value), so INSERT OR IGNORE on the
+    primary key already absorbs repeats.
+
+    Idempotent table rebuild preserving every row, column and the
+    immutability triggers. Returns True when a rebuild happened.
+    """
+    cursor = conn.cursor()
+    row = cursor.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' "
+        "AND name='event_evidence'").fetchone()
+    if not row or not row[0]:
+        return False
+    normalised = " ".join(str(row[0]).upper().split())
+    if "UNIQUE(EVENT_ID, SOURCE_NAME, EVIDENCE_TYPE, OBSERVED_VALUE)" not in normalised:
+        return False
+    columns = cursor.execute("PRAGMA table_info(event_evidence);").fetchall()
+    if not columns:
+        return False
+    definitions = []
+    for _cid, name, decl_type, notnull, default, pk in columns:
+        definition = f"{name} {decl_type or 'TEXT'}"
+        if pk:
+            definition += " PRIMARY KEY"
+        elif notnull:
+            definition += " NOT NULL"
+        if default is not None:
+            definition += f" DEFAULT {default}"
+        definitions.append(definition)
+    column_list = ", ".join(c[1] for c in columns)
+    # legacy_alter_table keeps evidence_retractions' FK pointing at
+    # the name event_evidence instead of following the rename.
+    cursor.execute("PRAGMA foreign_keys = OFF;")
+    cursor.execute("PRAGMA legacy_alter_table = ON;")
+    try:
+        cursor.execute("DROP TRIGGER IF EXISTS trg_prevent_evidence_update;")
+        cursor.execute("DROP TRIGGER IF EXISTS trg_prevent_evidence_delete;")
+        cursor.execute(
+            "ALTER TABLE event_evidence RENAME TO event_evidence_pre_rebind;")
+        cursor.execute(
+            f"CREATE TABLE event_evidence ({', '.join(definitions)});")
+        cursor.execute(
+            f"INSERT INTO event_evidence ({column_list}) "
+            f"SELECT {column_list} FROM event_evidence_pre_rebind;")
+        cursor.execute("DROP TABLE event_evidence_pre_rebind;")
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_evidence_event "
+            "ON event_evidence(event_id);")
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_evidence_source "
+            "ON event_evidence(source_name);")
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_evidence_type "
+            "ON event_evidence(evidence_type);")
+        cursor.execute(_EVIDENCE_UPDATE_TRIGGER_SQL)
+        cursor.execute(_EVIDENCE_DELETE_TRIGGER_SQL)
+        conn.commit()
+    finally:
+        cursor.execute("PRAGMA legacy_alter_table = OFF;")
+        cursor.execute("PRAGMA foreign_keys = ON;")
+    return True
+
+
+def rebind_event_evidence(conn: sqlite3.Connection, absorbed_event_id: str,
+                          canonical_event_id: str) -> int:
+    """Rebind evidence rows from an absorbed duplicate to its canonical.
+
+    Rows are never deleted and their observation fields never
+    change; only the event_id pointer moves from the suffixed
+    duplicate id to the canonical id of the same leg. The update
+    trigger is dropped and recreated around the pointer move.
+    Returns the number of rows rebound (0 when already rebound,
+    so repeated runs are idempotent).
+    """
+    if not absorbed_event_id or absorbed_event_id == canonical_event_id:
+        return 0
+    cursor = conn.cursor()
+    exists = cursor.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' "
+        "AND name='event_evidence'").fetchone()
+    if not exists:
+        return 0
+    count = cursor.execute(
+        "SELECT count(*) FROM event_evidence WHERE event_id = ?",
+        (absorbed_event_id,)).fetchone()[0]
+    if not count:
+        return 0
+    ensure_event_evidence_rebind_schema(conn)
+    cursor.execute("DROP TRIGGER IF EXISTS trg_prevent_evidence_update;")
+    try:
+        cursor.execute(
+            "UPDATE event_evidence SET event_id = ? WHERE event_id = ?",
+            (canonical_event_id, absorbed_event_id))
+        rebound = cursor.rowcount
+        cursor.execute(_EVIDENCE_UPDATE_TRIGGER_SQL)
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        cursor.execute(_EVIDENCE_UPDATE_TRIGGER_SQL)
+        conn.commit()
+        raise
+    return rebound
+
+
 # Operational GACA (FR24-republished) source rows. These must exist in
 # source_registry before any freshness UPDATE runs, or the update is a
 # silent no-op and the live FR24 line is invisible to health reporting.
@@ -506,8 +641,12 @@ def init_db(drop_existing: bool = False):
             snapshot_sha256 TEXT,
             validity_status TEXT NOT NULL DEFAULT 'valid',
             retraction_reason TEXT,
-            superseded_by TEXT,
-            UNIQUE(event_id, source_name, evidence_type, observed_value)
+            superseded_by TEXT
+            -- No UNIQUE(event_id, source, type, value): rebinding
+            -- evidence of an absorbed duplicate leg onto its
+            -- canonical event preserves exact-duplicate rows
+            -- instead of deleting them; new inserts deduplicate
+            -- via the deterministic evidence_id PK hash.
         );
 
         CREATE INDEX IF NOT EXISTS idx_evidence_event ON event_evidence(event_id);
@@ -855,8 +994,12 @@ def migrate_database(conn: sqlite3.Connection):
         snapshot_sha256 TEXT,
         validity_status TEXT NOT NULL DEFAULT 'valid',
         retraction_reason TEXT,
-        superseded_by TEXT,
-        UNIQUE(event_id, source_name, evidence_type, observed_value)
+        superseded_by TEXT
+        -- No UNIQUE(event_id, source, type, value): rebinding
+        -- evidence of an absorbed duplicate leg onto its
+        -- canonical event preserves exact-duplicate rows
+        -- instead of deleting them; new inserts deduplicate
+        -- via the deterministic evidence_id PK hash.
     );
     CREATE INDEX IF NOT EXISTS idx_evidence_event ON event_evidence(event_id);
     CREATE INDEX IF NOT EXISTS idx_evidence_source ON event_evidence(source_name);

@@ -373,6 +373,7 @@ html[lang="en"] footer p{flex:1 1 320px}
 .chart-bars{height:170px}
 .chart-axis{height:170px}
 .chart-x{flex:0 0 100%}
+.chart-y-title{flex:0 0 100%;color:var(--muted);font-size:11px}
 .hero-flights-head{flex-wrap:wrap}
 .hero-flights-head h2{white-space:normal}
 .hero-flights-head select{flex:1 1 140px;min-width:0;max-width:none}

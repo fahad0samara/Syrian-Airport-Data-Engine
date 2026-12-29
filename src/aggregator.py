@@ -15,8 +15,14 @@ from src.config import (
 from src.airline_names import count_unique_airlines, normalize_airline_name
 from src.database import (
     get_connection, ensure_column_migrations, ensure_source_registry_rows,
+    rebind_event_evidence,
 )
-from src.normalizer import get_timestamp_priority, determine_evidence_source, evaluate_cross_source_match
+from src.normalizer import (
+    get_timestamp_priority, determine_evidence_source,
+    evaluate_cross_source_match, apply_phantom_carrier_exception,
+    apply_acmi_carrier_fields, prefer_valid_registration,
+    is_valid_registration, is_invalid_registration_format,
+)
 
 def aggregate_daily_airport_movements(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """
@@ -502,10 +508,285 @@ def deduplicate_events_by_event_id(
     ]
 
 
-def reconcile_monotonic_events(
+def _parse_iso_minutes(value: Any):
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _strict_duplicate_identity(a: Dict[str, Any], b: Dict[str, Any]):
+    """Strict identity gate for merging two STORED rows.
+
+    Repairing the matcher alone removes zero accumulated duplicates:
+    rows already stored as a canonical + ``_NNNN``-suffixed pair are
+    never re-examined by capture deduplication. This gate decides
+    whether two stored rows are provably the same leg. It is
+    deliberately stricter than capture matching (60-minute window):
+    airport, direction, flight_date, normalised flight number and
+    connected airport IATA+ICAO must all be non-empty and equal;
+    scheduled times must differ by at most 15 minutes (the 12
+    duplicate keys at 2026-12-29 differ by 0) and actual times, where
+    both are present, by at most 15 minutes; a cancelled/diverted
+    status against landed/departed never merges; ICAO24 hexes, where
+    both present, must match; two different valid registrations
+    block, and an invalid-format registration counts as missing only
+    with a matching hex (enforced via evaluate_cross_source_match,
+    whose named conflict statuses are reused as audit reasons).
+
+    Returns (can_merge, reason, time_diff_minutes).
+    """
+    if (a.get("record_nature") == "marketing_codeshare"
+            or b.get("record_nature") == "marketing_codeshare"):
+        # Marketing listings are retained for audit by policy and
+        # are never absorbed by this migration.
+        return False, "MARKETING_CODESHARE_RETAINED", None
+
+    match = evaluate_cross_source_match(a, b)
+    if not match["can_merge"]:
+        return False, match["match_status"], match["time_diff_minutes"]
+
+    def _norm(value):
+        return str(value or "").strip().upper().replace(" ", "")
+
+    identity_fields = (
+        ("airport_id", _norm(a.get("airport_id")), _norm(b.get("airport_id"))),
+        ("movement_type", _norm(a.get("movement_type")), _norm(b.get("movement_type"))),
+        ("flight_date", str(a.get("flight_date") or "").strip(),
+         str(b.get("flight_date") or "").strip()),
+        ("flight_number", _norm(a.get("flight_number")), _norm(b.get("flight_number"))),
+        ("connected_airport_iata", _norm(a.get("connected_airport_iata")),
+         _norm(b.get("connected_airport_iata"))),
+        ("connected_airport_icao", _norm(a.get("connected_airport_icao")),
+         _norm(b.get("connected_airport_icao"))),
+    )
+    for field, val_a, val_b in identity_fields:
+        if not val_a or not val_b:
+            return False, f"MISSING_{field.upper()}", match["time_diff_minutes"]
+        if val_a != val_b:
+            return False, f"MISMATCH_{field.upper()}", match["time_diff_minutes"]
+
+    movement = str(a.get("movement_type") or "").lower()
+    sched_field = ("scheduled_arr_time" if movement == "arrival"
+                   else "scheduled_dep_time")
+    sched_a = _parse_iso_minutes(a.get(sched_field))
+    sched_b = _parse_iso_minutes(b.get(sched_field))
+    if sched_a is None or sched_b is None:
+        return False, "POTENTIAL_MATCH_LACKS_TIME", match["time_diff_minutes"]
+    sched_diff = abs((sched_a - sched_b).total_seconds()) / 60.0
+    if sched_diff > 15.0:
+        return False, "SCHEDULED_DIFF_GT_15M", round(sched_diff, 1)
+
+    for actual_field in ("actual_arr_time", "actual_dep_time"):
+        act_a = _parse_iso_minutes(a.get(actual_field))
+        act_b = _parse_iso_minutes(b.get(actual_field))
+        if act_a is not None and act_b is not None:
+            act_diff = abs((act_a - act_b).total_seconds()) / 60.0
+            if act_diff > 15.0:
+                return False, "ACTUAL_DIFF_GT_15M", round(act_diff, 1)
+
+    statuses = {str(a.get("flight_status") or "").lower(),
+                str(b.get("flight_status") or "").lower()}
+    if statuses & {"cancelled", "diverted"} and statuses & {"landed", "departed"}:
+        return False, "STATUS_CONFLICT_CANCELLED_VS_OPERATED", round(sched_diff, 1)
+
+    return True, "STRICT_IDENTITY_CONFIRMED", round(sched_diff, 1)
+
+
+def _migration_audit_entry(canonical: Dict[str, Any], other: Dict[str, Any],
+                           reason: str, resolution: str,
+                           time_diff) -> Dict[str, Any]:
+    def _raw_time(e):
+        return (e.get("raw_scheduled_arr_time") or e.get("raw_actual_arr_time")
+                or e.get("raw_estimated_arr_time")
+                or e.get("raw_scheduled_dep_time")
+                or e.get("raw_actual_dep_time")
+                or e.get("raw_estimated_dep_time"))
+    return {
+        "canonical_event_id": canonical.get("event_id"),
+        "airport_id": canonical.get("airport_id"),
+        "flight_number": canonical.get("flight_number"),
+        "movement_type": canonical.get("movement_type"),
+        "flight_date": canonical.get("flight_date"),
+        "source_a": canonical.get("source"),
+        "source_a_record_id": canonical.get("source_record_id"),
+        "source_a_raw_time": _raw_time(canonical),
+        "source_b": other.get("source"),
+        "source_b_record_id": other.get("source_record_id"),
+        "source_b_raw_time": _raw_time(other),
+        "time_difference_minutes": time_diff,
+        "matching_rule": f"EXISTING_DUPLICATE_MIGRATION:{reason}",
+        "resolution_status": resolution,
+    }
+
+
+def migrate_existing_duplicate_events(events: List[Dict[str, Any]]):
+    """Existing-vs-existing duplicate migration pass.
+
+    Renames phantom-carrier rows per the exception table (BB/EBL
+    Seaborne -> Fly Erbil, including scheduled rows with no
+    duplicate counterpart), then examines every stored candidate
+    pair sharing airport/direction/date/flight number. Pairs passing
+    the strict identity gate are merged into the unsuffixed
+    canonical row; every examined pair -- merged or kept separate --
+    yields a deduplication-audit entry with a named reason
+    (CONFLICT_CARRIER, CONFLICT_REGISTRATION, ambiguous/split legs,
+    strict-gate failures). Distinct legs sharing a flight number
+    (PC771, XY377, KU551, FYC821/822 at 2026-12-29) stay separate.
+
+    Idempotent: a second pass over the result merges nothing,
+    renames nothing, and reproduces only the keep-separate audit
+    entries for the still-distinct legs.
+
+    Returns (events, audit_entries, absorbed_map) where
+    absorbed_map maps each absorbed event_id to its canonical
+    event_id so persistence can rebind (never delete) its
+    event_evidence rows and remove the absorbed flight_events row.
+    """
+    events = [dict(e) for e in events]
+    for e in events:
+        apply_phantom_carrier_exception(e)
+
+    groups: Dict[tuple, List[int]] = {}
+    for idx, e in enumerate(events):
+        flight_number = str(e.get("flight_number") or "").replace(" ", "").upper()
+        if not flight_number or flight_number == "UNKNOWN":
+            continue
+        key = (
+            str(e.get("airport_id") or "").strip().upper(),
+            str(e.get("movement_type") or "").strip().lower(),
+            str(e.get("flight_date") or "").strip(),
+            flight_number,
+        )
+        groups.setdefault(key, []).append(idx)
+
+    audit_entries: List[Dict[str, Any]] = []
+    absorbed_map: Dict[str, str] = {}
+    merged_by_index: Dict[int, Dict[str, Any]] = {}
+    consumed = set()
+
+    for indices in groups.values():
+        if len(indices) < 2:
+            continue
+        # Complete-linkage clustering under the strict gate: a row
+        # joins a cluster only if it is strictly identical to every
+        # member, so chains cannot collapse distinct legs.
+        clusters: List[List[int]] = []
+        pair_reasons: Dict[tuple, tuple] = {}
+        for idx in indices:
+            placed = False
+            for cluster in clusters:
+                checks = []
+                for member in cluster:
+                    ok, reason, diff = _strict_duplicate_identity(
+                        events[member], events[idx])
+                    pair_reasons[(member, idx)] = (ok, reason, diff)
+                    checks.append(ok)
+                if all(checks):
+                    cluster.append(idx)
+                    placed = True
+                    break
+            if not placed:
+                clusters.append([idx])
+        # Reasons for pairs never compared during clustering
+        # (separate clusters) so every candidate pair is audited.
+        for pos, idx_a in enumerate(indices):
+            for idx_b in indices[pos + 1:]:
+                if (idx_a, idx_b) not in pair_reasons and (idx_b, idx_a) not in pair_reasons:
+                    pair_reasons[(idx_a, idx_b)] = _strict_duplicate_identity(
+                        events[idx_a], events[idx_b])
+
+        cluster_of = {}
+        canonical_of_cluster = {}
+        for cluster in clusters:
+            if len(cluster) < 2:
+                continue
+            # Canonical identity: the unsuffixed event_id (the
+            # suffixed copy was minted by deduplication when the
+            # pair failed to merge); physical evidence breaks ties.
+            def _canonical_rank(i):
+                eid = str(events[i].get("event_id") or "")
+                suffixed = 1 if "_" in eid else 0
+                physical = 0 if events[i].get("record_nature") == "physical_movement" else 1
+                return (suffixed, physical, i)
+            canonical_idx = min(cluster, key=_canonical_rank)
+            canonical_id = events[canonical_idx].get("event_id")
+            canonical_of_cluster[id(cluster)] = canonical_idx
+            for i in cluster:
+                cluster_of[i] = cluster
+
+            # Merge via the tested same-event_id merger: relabel
+            # copies to the canonical id, pre-clearing invalid-format
+            # registrations so a valid tail fills in. Source/flag
+            # union, physical nature and status rules are inherited.
+            copies = []
+            for i in cluster:
+                copy = dict(events[i])
+                copy["event_id"] = canonical_id
+                if is_invalid_registration_format(copy.get("aircraft_registration")):
+                    copy["aircraft_registration"] = None
+                copies.append(copy)
+            merged = deduplicate_events_by_event_id(copies)[0]
+            merged["event_id"] = canonical_id
+            # ACMI field separation is checked against every
+            # original cluster member: the richest merged copy may
+            # already carry the operator name, while the marketing
+            # brand sits on the canonical GACA row.
+            for i in cluster:
+                apply_acmi_carrier_fields(merged, events[i])
+            for i in cluster:
+                if i == canonical_idx:
+                    continue
+                other = events[i]
+                prefer_valid_registration(merged, other)
+                apply_phantom_carrier_exception(merged)
+                absorbed_id = other.get("event_id")
+                if absorbed_id and absorbed_id != canonical_id:
+                    absorbed_map[absorbed_id] = canonical_id
+                    merged["quality_flags"] = _union_quality_flags(
+                        merged.get("quality_flags"),
+                        f"existing_duplicate_absorbed_{absorbed_id}")
+                consumed.add(i)
+            merged_by_index[canonical_idx] = merged
+
+        for pos, idx_a in enumerate(indices):
+            for idx_b in indices[pos + 1:]:
+                ok, reason, diff = pair_reasons.get(
+                    (idx_a, idx_b),
+                    pair_reasons.get((idx_b, idx_a), (False, "UNEXAMINED", None)))
+                same_cluster = (idx_a in cluster_of
+                                and cluster_of.get(idx_a) is cluster_of.get(idx_b))
+                if same_cluster:
+                    canonical_idx = canonical_of_cluster[id(cluster_of[idx_a])]
+                    other_idx = idx_b if idx_a == canonical_idx else idx_a
+                    audit_entries.append(_migration_audit_entry(
+                        events[canonical_idx], events[other_idx],
+                        reason, "MERGED_VERIFIED", diff))
+                else:
+                    if reason.startswith("CONFLICT_"):
+                        resolution = "CONFLICT_KEPT_SEPARATE"
+                    elif reason == "SPLIT_DISTINCT_LEG":
+                        resolution = "SPLIT_DISTINCT_LEG"
+                    else:
+                        resolution = "FLAGGED_AMBIGUOUS_KEPT_SEPARATE"
+                    audit_entries.append(_migration_audit_entry(
+                        events[idx_a], events[idx_b],
+                        reason, resolution, diff))
+
+    result = []
+    for idx, e in enumerate(events):
+        if idx in consumed:
+            continue
+        result.append(merged_by_index.get(idx, e))
+    return result, audit_entries, absorbed_map
+
+
+def _reconcile_with_migration(
     incoming_events: List[Dict[str, Any]],
     existing_events: List[Dict[str, Any]]
-) -> List[Dict[str, Any]]:
+):
     """
     Reconciles newly normalized incoming flight events against existing database records
     according to the Monotonic Evidence Policy:
@@ -553,7 +834,9 @@ def reconcile_monotonic_events(
             str(x.get("movement_type") or ""),
             str(x.get("flight_number") or "")
         ))
-        return res
+        migrated, migration_audit, absorbed_map = \
+            migrate_existing_duplicate_events(res)
+        return migrated, migration_audit, absorbed_map
 
     existing_by_id: Dict[str, Dict[str, Any]] = {}
     existing_by_key: Dict[tuple, List[Dict[str, Any]]] = {}
@@ -654,6 +937,15 @@ def reconcile_monotonic_events(
                 prev.get("quality_flags"), c.get("quality_flags")
             )
 
+            # An invalid-format registration (XXB garbage) must
+            # never overwrite a valid stored tail via the upsert,
+            # and RB ACMI marketing/operator names stay in
+            # separate fields whichever side arrived last.
+            if (is_invalid_registration_format(c.get("aircraft_registration"))
+                    and is_valid_registration(prev.get("aircraft_registration"))):
+                c["aircraft_registration"] = prev["aircraft_registration"]
+            apply_acmi_carrier_fields(c, prev)
+
             if prev.get("record_nature") == "marketing_codeshare" \
                     and c.get("record_nature") != "marketing_codeshare":
                 c["quality_flags"] = _union_quality_flags(
@@ -747,13 +1039,36 @@ def reconcile_monotonic_events(
     # database upsert would have absorbed silently.
     reconciled = deduplicate_events_by_event_id(reconciled)
 
+    # Existing-vs-existing migration: stored canonical+suffixed
+    # duplicate pairs (and phantom-carrier rows) are repaired here,
+    # because capture deduplication never re-examines stored rows.
+    # Marketing codeshare rows are retained untouched by the pass.
+    reconciled, migration_audit, absorbed_map = \
+        migrate_existing_duplicate_events(reconciled)
+
     reconciled.sort(key=lambda x: (
         str(x.get("airport_id") or ""),
         str(x.get("flight_date") or ""),
         str(x.get("movement_type") or ""),
         str(x.get("flight_number") or "")
     ))
-    return reconciled
+    return reconciled, migration_audit, absorbed_map
+
+
+def reconcile_monotonic_events(
+    incoming_events: List[Dict[str, Any]],
+    existing_events: List[Dict[str, Any]]
+) -> List[Dict[str, Any]]:
+    """Reconcile incoming events against stored records.
+
+    See _reconcile_with_migration for the full policy; this wrapper
+    returns only the reconciled event list. Persistence uses the
+    internal form to also obtain the migration audit entries and
+    the absorbed-duplicate map for evidence rebinding.
+    """
+    events, _migration_audit, _absorbed_map = _reconcile_with_migration(
+        incoming_events, existing_events)
+    return events
 
 def persist_all_to_database_and_exports(
     events: List[Dict[str, Any]],
@@ -784,8 +1099,28 @@ def persist_all_to_database_and_exports(
         col_names = [d[0] for d in cursor.description]
         existing_rows = [dict(zip(col_names, row)) for row in cursor.fetchall()]
 
-        # Reconcile incoming events with existing database records
-        events = reconcile_monotonic_events(events, existing_rows)
+        # Reconcile incoming events with existing database records.
+        # The migration pass inside repairs stored duplicate pairs
+        # and phantom-carrier rows; its audit entries join the
+        # capture deduplication audit persisted below.
+        events, migration_audit, absorbed_map = _reconcile_with_migration(
+            events, existing_rows)
+        audit_log = list(audit_log or []) + migration_audit
+
+        # Absorbed duplicate rows: rebind their event_evidence to
+        # the canonical event (rows preserved, never deleted), then
+        # remove only the absorbed flight_events row itself. This
+        # is the one deliberate deletion in the publish path and it
+        # applies solely to a row proven to be the same leg as its
+        # canonical under the strict identity gate; unrelated
+        # historical records are retained as before. Rebinding runs
+        # before the upserts so a failed publish leaves a state the
+        # next run repairs idempotently (rebind finds 0 rows).
+        for absorbed_id, canonical_id in absorbed_map.items():
+            rebind_event_evidence(conn, absorbed_id, canonical_id)
+            cursor.execute(
+                "DELETE FROM flight_events WHERE event_id = ?",
+                (absorbed_id,))
 
         # Invariant for every list-derived product below (daily
         # aggregates, CSV/JSON exports, summary counts): one row per

@@ -42,6 +42,7 @@
         <p class="note" id="data-as-of">Data as of: <!--DATA_AS_OF-->the data-as-of date is stated when the snapshot loads<!--/DATA_AS_OF--></p>
         <div class="hero-stats" id="hero-stats"><div class="stat"><span class="stat-num">…</span><span class="stat-label">Loading</span></div></div>
         <p class="note" id="hero-quality-warning" aria-live="polite"></p>
+        <p class="note">Correction, 29 December 2026: 12 duplicate records of the same legs were removed, lowering that day’s snapshot from 2,892 to 2,880 records (commercially observed 670 to 662, scheduled only 2,003 to 1,999; unconfirmed 185 and marketing codeshare 34 unchanged). The drop is deduplication, not a fall in traffic.</p>
         <div class="hero-actions">
           <button class="btn-primary" data-goto="flights">Browse flights</button>
           <button class="btn-ghost" data-goto="airports">Airports &amp; routes</button>
@@ -79,6 +80,7 @@
         <ul class="rules">
           <li><b class="c-sched">Scheduled only</b> — a flight published in a timetable. It does not mean the flight flew.</li>
           <li><b class="c-obs">Commercially observed</b> — a record with an actual time reported by a commercial tracking provider (Flightradar24). It is not confirmation from a ground sensor on the runway.</li>
+          <li><b>The GACA portal is not a second witness</b> — Syria’s General Authority of Civil Aviation republishes Flightradar24’s commercial data on its portal. It is not an independent official source, and it does not confirm its own source from outside it.</li>
           <li><b>Missing data is not zero</b> — an airport with no records means “we don’t know”, not “no flights”.</li>
           <li><b>Four counts, never one total</b> — commercially observed, scheduled only, unconfirmed and marketing codeshare records are different kinds of thing. Adding them up would invent a number of flights that nobody measured.</li>
         </ul>
