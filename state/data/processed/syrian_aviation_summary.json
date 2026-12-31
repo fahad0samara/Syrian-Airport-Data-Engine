@@ -1,6 +1,6 @@
 {
   "engine_version": "2.0-all-syrian-airports",
-  "generated_at": "2026-12-31T10:59:25Z",
+  "generated_at": "2026-12-31T21:28:39Z",
   "supported_airports": [
     "DAM",
     "ALP",
@@ -10,19 +10,19 @@
     "PMS",
     "OMDM"
   ],
-  "total_canonical_events": 3166,
-  "total_records": 3166,
-  "operating_events_excluding_marketing_codeshares": 3132,
+  "total_canonical_events": 3234,
+  "total_records": 3234,
+  "operating_events_excluding_marketing_codeshares": 3200,
   "marketing_codeshare_records": 34,
   "events_by_record_nature": {
-    "scheduled_service": 2061,
-    "physical_movement": 860,
-    "unverified_movement": 211,
+    "scheduled_service": 2100,
+    "physical_movement": 893,
+    "unverified_movement": 207,
     "marketing_codeshare": 34
   },
   "events_per_airport": {
-    "DAM": 2615,
-    "ALP": 525,
+    "DAM": 2668,
+    "ALP": 540,
     "LTK": 0,
     "DEZ": 26,
     "KAC": 0,
@@ -30,8 +30,8 @@
     "OMDM": 0
   },
   "operating_events_per_airport": {
-    "DAM": 2581,
-    "ALP": 525,
+    "DAM": 2634,
+    "ALP": 540,
     "LTK": 0,
     "DEZ": 26,
     "KAC": 0,
@@ -51,5 +51,5 @@
   "historical_2024_rows": 578,
   "historical_2024_earliest_date": "2024-01-01",
   "historical_2024_latest_date": "2024-10-15",
-  "deduplication_audited_count": 298
+  "deduplication_audited_count": 127
 }
