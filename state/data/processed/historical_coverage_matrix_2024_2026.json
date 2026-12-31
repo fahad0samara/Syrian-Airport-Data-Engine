@@ -12040,42 +12040,42 @@
     "verified_movements_count": 64,
     "commercial_records_count": 29,
     "marketing_codeshare_count": 0,
-    "sources_checked": "flightradar24; flightradar24+aviationstack; flightradar24+gaca_fr24_dam+aviationstack",
-    "evidence_basis": "64 physical movements recorded (record_nature=physical_movement) from: flightradar24; flightradar24+aviationstack; flightradar24+gaca_fr24_dam+aviationstack.",
+    "sources_checked": "aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_dam; flightradar24; flightradar24+gaca_fr24_dam+aviationstack",
+    "evidence_basis": "64 physical movements recorded (record_nature=physical_movement) from: aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_dam; flightradar24; flightradar24+gaca_fr24_dam+aviationstack.",
     "notes": "29 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
   },
   {
     "airport_id": "DAM",
     "flight_date": "2026-12-31",
     "coverage_classification": "verified_coverage",
-    "verified_movements_count": 1,
-    "commercial_records_count": 78,
+    "verified_movements_count": 35,
+    "commercial_records_count": 48,
     "marketing_codeshare_count": 0,
-    "sources_checked": "flightradar24",
-    "evidence_basis": "1 physical movements recorded (record_nature=physical_movement) from: flightradar24.",
-    "notes": "78 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
+    "sources_checked": "aviationstack+flightradar24; gaca_fr24_dam+aviationstack+flightradar24",
+    "evidence_basis": "35 physical movements recorded (record_nature=physical_movement) from: aviationstack+flightradar24; gaca_fr24_dam+aviationstack+flightradar24.",
+    "notes": "48 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
   },
   {
     "airport_id": "DAM",
     "flight_date": "2027-01-01",
     "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 43,
+    "commercial_records_count": 75,
     "marketing_codeshare_count": 0,
     "sources_checked": "flightradar24",
-    "evidence_basis": "43 published timetable flight slots recorded for a date after the retrieval date 2026-12-31.",
+    "evidence_basis": "75 published timetable flight slots recorded for a date after the retrieval date 2026-12-31.",
     "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {
     "airport_id": "DAM",
     "flight_date": "2027-01-02",
-    "coverage_classification": "unverified_data_gap",
+    "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 0,
+    "commercial_records_count": 5,
     "marketing_codeshare_count": 0,
-    "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2026-12-31; no published schedule recorded for this aerodrome.",
-    "notes": "Absence of a published slot is not confirmed zero operations."
+    "sources_checked": "flightradar24",
+    "evidence_basis": "5 published timetable flight slots recorded for a date after the retrieval date 2026-12-31.",
+    "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {
     "airport_id": "DAM",
@@ -24327,42 +24327,42 @@
     "verified_movements_count": 12,
     "commercial_records_count": 10,
     "marketing_codeshare_count": 0,
-    "sources_checked": "flightradar24; flightradar24+aviationstack; flightradar24+gaca_fr24_alp+aviationstack",
-    "evidence_basis": "12 physical movements recorded (record_nature=physical_movement) from: flightradar24; flightradar24+aviationstack; flightradar24+gaca_fr24_alp+aviationstack.",
+    "sources_checked": "aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_alp",
+    "evidence_basis": "12 physical movements recorded (record_nature=physical_movement) from: aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_alp.",
     "notes": "10 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
   },
   {
     "airport_id": "ALP",
     "flight_date": "2026-12-31",
-    "coverage_classification": "commercial_schedule_only",
-    "verified_movements_count": 0,
-    "commercial_records_count": 22,
+    "coverage_classification": "verified_coverage",
+    "verified_movements_count": 13,
+    "commercial_records_count": 11,
     "marketing_codeshare_count": 0,
-    "sources_checked": "flightradar24; gaca_fr24_alp+flightradar24",
-    "evidence_basis": "22 scheduled / unverified flight records from: flightradar24; gaca_fr24_alp+flightradar24; no physical movement recorded.",
-    "notes": "Individual flight records preserved without a recorded physical movement."
+    "sources_checked": "aviationstack+flightradar24; gaca_fr24_alp+aviationstack+flightradar24",
+    "evidence_basis": "13 physical movements recorded (record_nature=physical_movement) from: aviationstack+flightradar24; gaca_fr24_alp+aviationstack+flightradar24.",
+    "notes": "11 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
   },
   {
     "airport_id": "ALP",
     "flight_date": "2027-01-01",
     "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 8,
+    "commercial_records_count": 18,
     "marketing_codeshare_count": 0,
     "sources_checked": "flightradar24",
-    "evidence_basis": "8 published timetable flight slots recorded for a date after the retrieval date 2026-12-31.",
+    "evidence_basis": "18 published timetable flight slots recorded for a date after the retrieval date 2026-12-31.",
     "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {
     "airport_id": "ALP",
     "flight_date": "2027-01-02",
-    "coverage_classification": "unverified_data_gap",
+    "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 0,
+    "commercial_records_count": 1,
     "marketing_codeshare_count": 0,
-    "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2026-12-31; no published schedule recorded for this aerodrome.",
-    "notes": "Absence of a published slot is not confirmed zero operations."
+    "sources_checked": "flightradar24",
+    "evidence_basis": "1 published timetable flight slots recorded for a date after the retrieval date 2026-12-31.",
+    "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {
     "airport_id": "ALP",
@@ -48910,10 +48910,10 @@
     "flight_date": "2026-12-31",
     "coverage_classification": "commercial_schedule_only",
     "verified_movements_count": 0,
-    "commercial_records_count": 6,
+    "commercial_records_count": 8,
     "marketing_codeshare_count": 0,
-    "sources_checked": "gaca_fr24_dez+flightradar24",
-    "evidence_basis": "6 scheduled / unverified flight records from: gaca_fr24_dez+flightradar24; no physical movement recorded.",
+    "sources_checked": "flightradar24; gaca_fr24_dez+flightradar24",
+    "evidence_basis": "8 scheduled / unverified flight records from: flightradar24; gaca_fr24_dez+flightradar24; no physical movement recorded.",
     "notes": "Individual flight records preserved without a recorded physical movement."
   },
   {
