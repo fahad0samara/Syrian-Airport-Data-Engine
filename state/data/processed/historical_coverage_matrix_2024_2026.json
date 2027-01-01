@@ -12049,43 +12049,43 @@
     "flight_date": "2026-12-31",
     "coverage_classification": "verified_coverage",
     "verified_movements_count": 61,
-    "commercial_records_count": 23,
+    "commercial_records_count": 22,
     "marketing_codeshare_count": 0,
-    "sources_checked": "aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_dam; flightradar24; flightradar24+aviationstack; flightradar24+gaca_fr24_dam+aviationstack",
-    "evidence_basis": "61 physical movements recorded (record_nature=physical_movement) from: aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_dam; flightradar24; flightradar24+aviationstack; flightradar24+gaca_fr24_dam+aviationstack.",
-    "notes": "23 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
+    "sources_checked": "aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_dam; flightradar24; flightradar24+aviationstack; flightradar24+aviationstack+gaca_fr24_dam; flightradar24+gaca_fr24_dam+aviationstack",
+    "evidence_basis": "61 physical movements recorded (record_nature=physical_movement) from: aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_dam; flightradar24; flightradar24+aviationstack; flightradar24+aviationstack+gaca_fr24_dam; flightradar24+gaca_fr24_dam+aviationstack.",
+    "notes": "22 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
   },
   {
     "airport_id": "DAM",
     "flight_date": "2027-01-01",
     "coverage_classification": "verified_coverage",
-    "verified_movements_count": 38,
-    "commercial_records_count": 51,
+    "verified_movements_count": 65,
+    "commercial_records_count": 24,
     "marketing_codeshare_count": 0,
-    "sources_checked": "aviationstack+flightradar24; gaca_fr24_dam+aviationstack+flightradar24",
-    "evidence_basis": "38 physical movements recorded (record_nature=physical_movement) from: aviationstack+flightradar24; gaca_fr24_dam+aviationstack+flightradar24.",
-    "notes": "51 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
+    "sources_checked": "flightradar24; flightradar24+aviationstack; flightradar24+gaca_fr24_dam+aviationstack; gaca_fr24_dam+flightradar24",
+    "evidence_basis": "65 physical movements recorded (record_nature=physical_movement) from: flightradar24; flightradar24+aviationstack; flightradar24+gaca_fr24_dam+aviationstack; gaca_fr24_dam+flightradar24.",
+    "notes": "24 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
   },
   {
     "airport_id": "DAM",
     "flight_date": "2027-01-02",
-    "coverage_classification": "future_schedule",
-    "verified_movements_count": 0,
-    "commercial_records_count": 93,
+    "coverage_classification": "verified_coverage",
+    "verified_movements_count": 1,
+    "commercial_records_count": 108,
     "marketing_codeshare_count": 0,
-    "sources_checked": "aviationstack+flightradar24; flightradar24",
-    "evidence_basis": "93 published timetable flight slots recorded for a date after the retrieval date 2027-01-01.",
-    "notes": "Timetable schedule published in advance of physical aircraft operation."
+    "sources_checked": "gaca_fr24_dam+flightradar24",
+    "evidence_basis": "1 physical movements recorded (record_nature=physical_movement) from: gaca_fr24_dam+flightradar24.",
+    "notes": "108 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
   },
   {
     "airport_id": "DAM",
     "flight_date": "2027-01-03",
     "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 6,
+    "commercial_records_count": 37,
     "marketing_codeshare_count": 0,
     "sources_checked": "flightradar24",
-    "evidence_basis": "6 published timetable flight slots recorded for a date after the retrieval date 2027-01-01.",
+    "evidence_basis": "37 published timetable flight slots recorded for a date after the retrieval date 2027-01-02.",
     "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {
@@ -12096,7 +12096,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12107,7 +12107,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12118,7 +12118,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12129,7 +12129,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12140,7 +12140,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12151,7 +12151,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12162,7 +12162,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12173,7 +12173,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12184,7 +12184,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12195,7 +12195,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12206,7 +12206,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12217,7 +12217,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12228,7 +12228,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12239,7 +12239,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12250,7 +12250,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12261,7 +12261,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12272,7 +12272,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12283,7 +12283,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -12294,7 +12294,18 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
+    "notes": "Absence of a published slot is not confirmed zero operations."
+  },
+  {
+    "airport_id": "DAM",
+    "flight_date": "2027-01-23",
+    "coverage_classification": "unverified_data_gap",
+    "verified_movements_count": 0,
+    "commercial_records_count": 0,
+    "marketing_codeshare_count": 0,
+    "sources_checked": "",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24349,42 +24360,42 @@
     "verified_movements_count": 17,
     "commercial_records_count": 8,
     "marketing_codeshare_count": 0,
-    "sources_checked": "aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_alp; flightradar24",
-    "evidence_basis": "17 physical movements recorded (record_nature=physical_movement) from: aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_alp; flightradar24.",
+    "sources_checked": "aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_alp; flightradar24; flightradar24+aviationstack; flightradar24+aviationstack+gaca_fr24_alp",
+    "evidence_basis": "17 physical movements recorded (record_nature=physical_movement) from: aviationstack+flightradar24; aviationstack+flightradar24+gaca_fr24_alp; flightradar24; flightradar24+aviationstack; flightradar24+aviationstack+gaca_fr24_alp.",
     "notes": "8 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
   },
   {
     "airport_id": "ALP",
     "flight_date": "2027-01-01",
     "coverage_classification": "verified_coverage",
-    "verified_movements_count": 9,
-    "commercial_records_count": 15,
+    "verified_movements_count": 13,
+    "commercial_records_count": 11,
     "marketing_codeshare_count": 0,
-    "sources_checked": "gaca_fr24_alp+aviationstack+flightradar24",
-    "evidence_basis": "9 physical movements recorded (record_nature=physical_movement) from: gaca_fr24_alp+aviationstack+flightradar24.",
-    "notes": "15 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
+    "sources_checked": "flightradar24; flightradar24+gaca_fr24_alp+aviationstack",
+    "evidence_basis": "13 physical movements recorded (record_nature=physical_movement) from: flightradar24; flightradar24+gaca_fr24_alp+aviationstack.",
+    "notes": "11 accompanying scheduled/unverified records and 0 marketing codeshare listings recorded."
   },
   {
     "airport_id": "ALP",
     "flight_date": "2027-01-02",
-    "coverage_classification": "future_schedule",
+    "coverage_classification": "commercial_schedule_only",
     "verified_movements_count": 0,
-    "commercial_records_count": 21,
+    "commercial_records_count": 24,
     "marketing_codeshare_count": 0,
-    "sources_checked": "flightradar24",
-    "evidence_basis": "21 published timetable flight slots recorded for a date after the retrieval date 2027-01-01.",
-    "notes": "Timetable schedule published in advance of physical aircraft operation."
+    "sources_checked": "flightradar24; gaca_fr24_alp; gaca_fr24_alp+flightradar24",
+    "evidence_basis": "24 scheduled / unverified flight records from: flightradar24; gaca_fr24_alp; gaca_fr24_alp+flightradar24; no physical movement recorded.",
+    "notes": "Individual flight records preserved without a recorded physical movement."
   },
   {
     "airport_id": "ALP",
     "flight_date": "2027-01-03",
-    "coverage_classification": "unverified_data_gap",
+    "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 0,
+    "commercial_records_count": 12,
     "marketing_codeshare_count": 0,
-    "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
-    "notes": "Absence of a published slot is not confirmed zero operations."
+    "sources_checked": "flightradar24",
+    "evidence_basis": "12 published timetable flight slots recorded for a date after the retrieval date 2027-01-02.",
+    "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {
     "airport_id": "ALP",
@@ -24394,7 +24405,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24405,7 +24416,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24416,7 +24427,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24427,7 +24438,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24438,7 +24449,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24449,7 +24460,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24460,7 +24471,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24471,7 +24482,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24482,7 +24493,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24493,7 +24504,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24504,7 +24515,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24515,7 +24526,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24526,7 +24537,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24537,7 +24548,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24548,7 +24559,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24559,7 +24570,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24570,7 +24581,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24581,7 +24592,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -24592,7 +24603,18 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
+    "notes": "Absence of a published slot is not confirmed zero operations."
+  },
+  {
+    "airport_id": "ALP",
+    "flight_date": "2027-01-23",
+    "coverage_classification": "unverified_data_gap",
+    "verified_movements_count": 0,
+    "commercial_records_count": 0,
+    "marketing_codeshare_count": 0,
+    "sources_checked": "",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36670,8 +36692,8 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
-    "notes": "Absence of a published slot is not confirmed zero operations."
+    "evidence_basis": "No empirical public records preserved for this calendar date.",
+    "notes": "Absence of preserved records is not confirmed zero operations."
   },
   {
     "airport_id": "LTK",
@@ -36681,7 +36703,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36692,7 +36714,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36703,7 +36725,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36714,7 +36736,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36725,7 +36747,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36736,7 +36758,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36747,7 +36769,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36758,7 +36780,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36769,7 +36791,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36780,7 +36802,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36791,7 +36813,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36802,7 +36824,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36813,7 +36835,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36824,7 +36846,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36835,7 +36857,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36846,7 +36868,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36857,7 +36879,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36868,7 +36890,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36879,7 +36901,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -36890,7 +36912,18 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
+    "notes": "Absence of a published slot is not confirmed zero operations."
+  },
+  {
+    "airport_id": "LTK",
+    "flight_date": "2027-01-23",
+    "coverage_classification": "unverified_data_gap",
+    "verified_movements_count": 0,
+    "commercial_records_count": 0,
+    "marketing_codeshare_count": 0,
+    "sources_checked": "",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -48968,19 +49001,19 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
-    "notes": "Absence of a published slot is not confirmed zero operations."
+    "evidence_basis": "No empirical public records preserved for this calendar date.",
+    "notes": "Absence of preserved records is not confirmed zero operations."
   },
   {
     "airport_id": "DEZ",
     "flight_date": "2027-01-03",
-    "coverage_classification": "unverified_data_gap",
+    "coverage_classification": "future_schedule",
     "verified_movements_count": 0,
-    "commercial_records_count": 0,
+    "commercial_records_count": 2,
     "marketing_codeshare_count": 0,
-    "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
-    "notes": "Absence of a published slot is not confirmed zero operations."
+    "sources_checked": "flightradar24",
+    "evidence_basis": "2 published timetable flight slots recorded for a date after the retrieval date 2027-01-02.",
+    "notes": "Timetable schedule published in advance of physical aircraft operation."
   },
   {
     "airport_id": "DEZ",
@@ -48990,7 +49023,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49001,7 +49034,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49012,7 +49045,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49023,7 +49056,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49034,7 +49067,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49045,7 +49078,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49056,7 +49089,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49067,7 +49100,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49078,7 +49111,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49089,7 +49122,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49100,7 +49133,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49111,7 +49144,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49122,7 +49155,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49133,7 +49166,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49144,7 +49177,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49155,7 +49188,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49166,7 +49199,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49177,7 +49210,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -49188,7 +49221,18 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
+    "notes": "Absence of a published slot is not confirmed zero operations."
+  },
+  {
+    "airport_id": "DEZ",
+    "flight_date": "2027-01-23",
+    "coverage_classification": "unverified_data_gap",
+    "verified_movements_count": 0,
+    "commercial_records_count": 0,
+    "marketing_codeshare_count": 0,
+    "sources_checked": "",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61266,8 +61310,8 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
-    "notes": "Absence of a published slot is not confirmed zero operations."
+    "evidence_basis": "No empirical public records preserved for this calendar date.",
+    "notes": "Absence of preserved records is not confirmed zero operations."
   },
   {
     "airport_id": "KAC",
@@ -61277,7 +61321,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61288,7 +61332,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61299,7 +61343,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61310,7 +61354,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61321,7 +61365,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61332,7 +61376,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61343,7 +61387,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61354,7 +61398,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61365,7 +61409,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61376,7 +61420,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61387,7 +61431,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61398,7 +61442,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61409,7 +61453,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61420,7 +61464,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61431,7 +61475,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61442,7 +61486,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61453,7 +61497,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61464,7 +61508,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61475,7 +61519,7 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   },
   {
@@ -61486,7 +61530,18 @@
     "commercial_records_count": 0,
     "marketing_codeshare_count": 0,
     "sources_checked": "",
-    "evidence_basis": "Future date after the retrieval date 2027-01-01; no published schedule recorded for this aerodrome.",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
+    "notes": "Absence of a published slot is not confirmed zero operations."
+  },
+  {
+    "airport_id": "KAC",
+    "flight_date": "2027-01-23",
+    "coverage_classification": "unverified_data_gap",
+    "verified_movements_count": 0,
+    "commercial_records_count": 0,
+    "marketing_codeshare_count": 0,
+    "sources_checked": "",
+    "evidence_basis": "Future date after the retrieval date 2027-01-02; no published schedule recorded for this aerodrome.",
     "notes": "Absence of a published slot is not confirmed zero operations."
   }
 ]
