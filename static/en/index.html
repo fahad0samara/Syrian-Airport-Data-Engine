@@ -93,6 +93,15 @@
         <button class="btn-ghost" data-goto="history">History and coverage, month by month</button>
       </article>
     </div>
+    <article class="card witness-panel" id="flyitaly-witness" aria-label="FlyItalyADSB witness for Damascus">
+      <p class="witness-kicker">Separate witness — never added to the counts above</p>
+      <h2>FlyItalyADSB observations of Damascus (receiver-network sample, not a total)</h2>
+      <div id="flyitaly-witness-body">
+        <p>Between 2026-12-26 and 2027-01-01 the volunteer FlyItalyADSB receiver network observed a partial sample at Damascus International Airport (OSDI): <b>65 observed departures</b> and <b>43 observed arrivals</b>. Arrivals are under-observed in this sample, so the gap is not a real surplus of departures; no coverage percentage is shown because the true denominator is unknown, and there is no headline movements total.</p>
+      </div>
+      <p class="note">Aleppo and Latakia: no independent witness for either yet — their absence from the source file is not zero movements. The independence here is receiver-network and processing independence from Flightradar24, not signal independence: the broadcast is the same ADS-B/MLAT.</p>
+      <p class="note">Flight data: <a href="https://flyitalyadsb.com/airports/damascus/">FlyItalyADSB (flyitalyadsb.com)</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> — the derived witness file is separate under its own licence and is not mixed into the project's CC BY 4.0 data: <a href="/api/witness/flyitaly-damascus">download the witness file (JSON)</a>.</p>
+    </article>
   </section>
 
   <section class="view" id="view-flights">
@@ -288,6 +297,7 @@
         <li><a href="/api/export/historical_2024/sidecar">2024 series — data description (sidecar file)</a></li>
         <li><a href="/api/geo/routes.geojson">Routes as GeoJSON</a></li>
         <li><a href="/api/geo/airports.geojson">Airports as GeoJSON</a></li>
+        <li><a href="/api/witness/flyitaly-damascus">FlyItalyADSB Damascus witness — partial observed sample, separate CC BY-SA 4.0 file (JSON)</a></li>
       </ul>
       <p class="note">Every export comes with a description: geographic scope, time horizon, record count, data category, source, and limits.</p>
       <p class="note" id="export-note"></p>
@@ -296,7 +306,7 @@
 </main>
 <footer>
   <p>A data observatory for captured flight records to and from Syria — scheduled only and commercially observed always kept apart, unconfirmed and marketing codeshare counted separately, and gaps declared, not hidden. English edition launched 28 December 2026.</p>
-  <p>Raw sources: Flightradar24 (which is also what Syria’s General Authority of Civil Aviation, GACA, republishes on its portal — GACA is not an independent source and not a second witness) and AviationStack (a second commercial source whose independence from Flightradar24 is unproven, captured on 24 days a month for Damascus and Aleppo in a morning capture). Source rights remain with their owners; the project does not claim ownership of the raw data. Captures are currently scheduled twice a day, at 06:17 and 18:17 Damascus time. Code is MIT licensed; derived data and methodology are offered as CC BY 4.0 with attribution (contested over Flightradar24-derived data) — <a href="https://github.com/fahad0samara/Syrian-Airport-Data-Engine/blob/master/DATA_LICENSE.md">data licence details</a>.</p>
+  <p>Raw sources: Flightradar24 (which is also what Syria’s General Authority of Civil Aviation, GACA, republishes on its portal — GACA is not an independent source and not a second witness) AviationStack (a second commercial source whose independence from Flightradar24 is unproven, captured on 24 days a month for Damascus and Aleppo in a morning capture), and FlyItalyADSB (a partial observed-sample witness for Damascus only, in a separate CC BY-SA 4.0 derived file, never added to the other categories; Aleppo and Latakia have no independent witness yet). Source rights remain with their owners; the project does not claim ownership of the raw data. Captures are currently scheduled twice a day, at 06:17 and 18:17 Damascus time. Code is MIT licensed; derived data and methodology are offered as CC BY 4.0 with attribution (contested over Flightradar24-derived data) — <a href="https://github.com/fahad0samara/Syrian-Airport-Data-Engine/blob/master/DATA_LICENSE.md">data licence details</a>.</p>
 </footer>
 <script src="/static/static-mode.js"></script>
 <script src="/static/redesign.js"></script>

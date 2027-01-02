@@ -61,6 +61,24 @@ def run_daily_refresh():
         sources_failed += 1
         logging.exception("fetch_all raised; continuing with existing data.")
 
+    # FlyItalyADSB Damascus witness: at most one unauthenticated
+    # nightly-file call per day (skipped once today's file is
+    # archived), archived daily under data/processed/flyitaly_*.json
+    # so the accumulating state snapshot carries the series.  It is a
+    # partial observed sample in its own CC BY-SA file, never merged
+    # into the flight-event categories above.  A failure does not
+    # block publishing the main capture, but it is logged and written
+    # to the status file, and the panel keeps showing the previous
+    # file's generated date -- staleness stays visible, never silent.
+    flyitaly_witness = "failed"
+    try:
+        from scripts.flyitaly_witness import refresh as _flyitaly_refresh
+        flyitaly_witness = _flyitaly_refresh(root_dir / "data" / "processed")
+        logging.info(f"FlyItalyADSB Damascus witness: {flyitaly_witness}.")
+    except Exception:
+        logging.exception("FlyItalyADSB witness refresh failed; "
+                          "previous dated witness file stays published.")
+
     try:
         # 2. Normalize and deduplicate
         logging.info("Step 2: Normalizing and deduplicating flight events across all airports...")
@@ -125,14 +143,16 @@ def run_daily_refresh():
     except Exception:
         logging.exception("Daily refresh publish steps failed.")
         _write_status(publish_completed=False, sources_failed=sources_failed,
-                      sources_succeeded=sources_succeeded, sources_empty=sources_empty)
+                      sources_succeeded=sources_succeeded, sources_empty=sources_empty,
+                      flyitaly_witness=flyitaly_witness)
         return False
 
     # Publish completed: the operational state is consistent even if a
     # source failed, so the data-branch snapshot may proceed.  The exit
     # code still reports the partial failure for alerting.
     _write_status(publish_completed=True, sources_failed=sources_failed,
-                  sources_succeeded=sources_succeeded, sources_empty=sources_empty)
+                  sources_succeeded=sources_succeeded, sources_empty=sources_empty,
+                      flyitaly_witness=flyitaly_witness)
     if sources_succeeded == 0:
         # Publishing still proceeds (state/backfill consistency), but
         # nothing was captured: the manifest's
@@ -153,7 +173,8 @@ def run_daily_refresh():
 
 
 def _write_status(*, publish_completed: bool, sources_failed: int,
-                  sources_succeeded: int = 0, sources_empty: int = 0) -> None:
+                  sources_succeeded: int = 0, sources_empty: int = 0,
+                  flyitaly_witness: str = "not_run") -> None:
     """Machine-readable outcome for the workflow's state-snapshot step.
 
     Path from DAILY_REFRESH_STATUS_FILE; unset (local runs) is a no-op.
@@ -169,6 +190,7 @@ def _write_status(*, publish_completed: bool, sources_failed: int,
                     "sources_failed": sources_failed,
                     "sources_succeeded": sources_succeeded,
                     "sources_empty": sources_empty,
+                    "flyitaly_witness": flyitaly_witness,
                 }
             )
             + "\n",

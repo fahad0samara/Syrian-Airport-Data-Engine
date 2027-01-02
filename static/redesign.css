@@ -378,3 +378,16 @@ html[lang="en"] footer p{flex:1 1 320px}
 .hero-flights-head h2{white-space:normal}
 .hero-flights-head select{flex:1 1 140px;min-width:0;max-width:none}
 @media(max-width:900px){.chart-bars,.chart-axis{height:140px}.daily-chart{min-height:150px}}
+
+/* FlyItalyADSB witness: visually separate from the four headline
+   categories -- dashed violet frame, own kicker, never a stat tile. */
+.witness-panel{border:1.5px dashed var(--violet);background:linear-gradient(180deg,rgba(177,140,255,.07),transparent 55%),var(--panel);margin-top:16px}
+.witness-kicker{margin:0 0 6px;color:var(--violet);font-size:12px;font-weight:700;letter-spacing:.04em}
+.witness-panel h2{margin-top:0}
+.witness-counts{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0}
+.witness-count{display:flex;flex-direction:column}
+.witness-num{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;color:var(--violet)}
+.witness-label{color:var(--muted);font-size:12px;max-width:260px}
+.witness-panel .table-wrap{max-width:560px}
+.witness-table{width:100%}
+.witness-table th,.witness-table td{padding:6px 10px;text-align:start;border-bottom:1px solid var(--line)}

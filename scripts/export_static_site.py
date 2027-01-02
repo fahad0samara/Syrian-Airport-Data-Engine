@@ -48,6 +48,7 @@ def export_urls() -> list[str]:
         "/api/historical-coverage/timeline",
         "/api/ingestion/health",
         "/api/airports",
+        "/api/witness/flyitaly-damascus",
         "/api/coverage",
         "/api/quality",
         "/api/archived-fids/duplicate-candidates",
@@ -95,6 +96,10 @@ DOWNLOAD_FILES = {
         "downloads/historical_2024.metadata.json",
     "/api/geo/routes.geojson": "downloads/routes.geojson",
     "/api/geo/airports.geojson": "downloads/airports.geojson",
+    # Separate CC BY-SA 4.0 witness file; never merged into the
+    # CC BY 4.0 derived downloads above.
+    "/api/witness/flyitaly-damascus":
+        "downloads/flyitaly_damascus_witness.json",
 }
 
 
