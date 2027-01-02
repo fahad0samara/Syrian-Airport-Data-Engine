@@ -1,0 +1,124 @@
+{
+ "dataset": "flyitaly_damascus_witness",
+ "kind": "partial_observed_sample_not_airport_total",
+ "airport": {
+  "icao": "OSDI",
+  "iata": "DAM",
+  "name_en": "Damascus",
+  "name_ar": "دمشق"
+ },
+ "source": {
+  "name": "FlyItalyADSB",
+  "url": "https://flyitalyadsb.com/airports/damascus/",
+  "file_url": "https://api.flyitalyadsb.com/api/airports.json",
+  "attribution": "Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "independence_en": "Separate volunteer receiver network and processing from Flightradar24; the same ADS-B/MLAT broadcast signal. Network and processing independence, not signal independence.",
+  "independence_ar": "شبكة مستقبِلات تطوعية ومعالجة منفصلتان عن Flightradar24؛ الإشارة نفسها ADS-B/MLAT. استقلال شبكة ومعالجة، لا استقلال إشارة.",
+  "method": {
+   "ground_km": 6.0,
+   "low_km": 15.0,
+   "low_agl_ft": 2500,
+   "source": "flyitalyadsb globe_history traces; airports: OurAirports (public domain)"
+  }
+ },
+ "generated_at": "2027-01-02T02:37:01Z",
+ "fetched_at": "2027-01-02T09:02:01Z",
+ "period": {
+  "start": "2026-12-26",
+  "end": "2027-01-01",
+  "days": [
+   "2026-12-26",
+   "2026-12-27",
+   "2026-12-28",
+   "2026-12-29",
+   "2026-12-30",
+   "2026-12-31",
+   "2027-01-01"
+  ]
+ },
+ "daily": [
+  {
+   "date": "2026-12-26",
+   "departures_observed_sample": 10,
+   "arrivals_observed_sample": 10
+  },
+  {
+   "date": "2026-12-27",
+   "departures_observed_sample": 7,
+   "arrivals_observed_sample": 7
+  },
+  {
+   "date": "2026-12-28",
+   "departures_observed_sample": 8,
+   "arrivals_observed_sample": 4
+  },
+  {
+   "date": "2026-12-29",
+   "departures_observed_sample": 8,
+   "arrivals_observed_sample": 4
+  },
+  {
+   "date": "2026-12-30",
+   "departures_observed_sample": 9,
+   "arrivals_observed_sample": 3
+  },
+  {
+   "date": "2026-12-31",
+   "departures_observed_sample": 7,
+   "arrivals_observed_sample": 3
+  },
+  {
+   "date": "2027-01-01",
+   "departures_observed_sample": 16,
+   "arrivals_observed_sample": 12
+  }
+ ],
+ "departures_observed_sample": 65,
+ "arrivals_observed_sample": 43,
+ "arrivals_under_observed": true,
+ "warnings_en": [
+  "Partial observed sample from the FlyItalyADSB receiver network, not total Damascus movements.",
+  "Arrivals are under-observed relative to departures in this sample; do not read the gap as a real surplus of departures.",
+  "No coverage percentage is published: the true denominator is unknown.",
+  "Never add this sample to scheduled, commercially observed, unconfirmed, or marketing-codeshare counts."
+ ],
+ "warnings_ar": [
+  "عيّنة مرصودة جزئية من شبكة مستقبِلات FlyItalyADSB، لا إجمالي حركة دمشق.",
+  "الوصول ناقص الرصد قياساً بالمغادرات في هذه العيّنة؛ لا تُقرأ الفجوة فائضَ مغادرات حقيقياً.",
+  "لا تُنشر نسبة تغطية: المقام الحقيقي غير معروف.",
+  "لا تُجمع هذه العيّنة مع المجدول أو المرصود تجارياً أو غير المؤكد أو المشاركة التسويقية."
+ ],
+ "positive_controls_same_file": {
+  "OJAI": {
+   "departures_observed_sample": 712,
+   "arrivals_observed_sample": 709
+  },
+  "LTFM": {
+   "departures_observed_sample": 4303,
+   "arrivals_observed_sample": 4098
+  }
+ },
+ "no_witness_airports": [
+  {
+   "icao": "OSAP",
+   "iata": "ALP",
+   "name_en": "Aleppo",
+   "name_ar": "حلب",
+   "status": "no_witness_yet",
+   "note_en": "No independent witness for this airport yet; absence from the source file is not zero movements.",
+   "note_ar": "لا شاهد مستقل لهذا المطار بعد؛ غيابه من ملف المصدر ليس صفر حركة."
+  },
+  {
+   "icao": "OSLK",
+   "iata": "LTK",
+   "name_en": "Latakia",
+   "name_ar": "اللاذقية",
+   "status": "no_witness_yet",
+   "note_en": "No independent witness for this airport yet; absence from the source file is not zero movements.",
+   "note_ar": "لا شاهد مستقل لهذا المطار بعد؛ غيابه من ملف المصدر ليس صفر حركة."
+  }
+ ],
+ "license_notice": "This file and its daily archives are derived from FlyItalyADSB data and are licensed CC BY-SA 4.0 (Flight data: FlyItalyADSB (flyitalyadsb.com), CC BY-SA 4.0). They are separate from this project's CC BY 4.0 derived data and must be shared alike."
+}

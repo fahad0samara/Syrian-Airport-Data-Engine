@@ -250,7 +250,36 @@ function loadHomeGeo(){
       throw e;
     });
 }
-function loadHome(){loadHomeStats().catch(function(){});loadQualityWarning();loadHomeGeo().catch(function(){});}
+
+/* شاهد FlyItalyADSB لدمشق: عيّنة مرصودة جزئية منفصلة بصرياً وعددياً.
+   لا مجموع حركات، لا نسبة تغطية، والوصول موسوم ناقص الرصد دائماً.
+   عند فشل التحميل تبقى الأرقام الثابتة المؤرخة في الصفحة كما هي. */
+function loadFlyItalyWitness(){
+  var el=$('#flyitaly-witness-body');
+  if(!el)return Promise.resolve();
+  return getJson('/api/witness/flyitaly-damascus').then(function(w){
+    var rows=(w.daily||[]).map(function(d){
+      return '<tr><td dir="ltr">'+escapeHtml(d.date)+'</td><td>'+fmt(d.departures_observed_sample)+'</td><td>'+fmt(d.arrivals_observed_sample)+'</td></tr>';
+    }).join('');
+    el.innerHTML=
+      '<p>'+(EN
+        ?('Between <span dir="ltr">'+escapeHtml(w.period.start)+'</span> and <span dir="ltr">'+escapeHtml(w.period.end)+'</span> the volunteer FlyItalyADSB receiver network observed a partial sample at Damascus International Airport (OSDI) — not total movements, and never added to the scheduled / commercially observed / unconfirmed / marketing counts above.')
+        :('بين <span dir="ltr">'+escapeHtml(w.period.start)+'</span> و<span dir="ltr">'+escapeHtml(w.period.end)+'</span> رصدت شبكة مستقبِلات FlyItalyADSB التطوعية في مطار دمشق الدولي (OSDI) عيّنة جزئية — لا إجمالي حركة، ولا تُجمع أبداً مع المجدول / المرصود تجارياً / غير المؤكد / التسويقي أعلاه.'))+'</p>'
+      +'<div class="witness-counts">'
+      +'<div class="witness-count"><span class="witness-num">'+fmt(w.departures_observed_sample)+'</span><span class="witness-label">'+L('مغادرة مرصودة في العيّنة خلال الفترة','observed departures in the sample over the period')+'</span></div>'
+      +'<div class="witness-count"><span class="witness-num">'+fmt(w.arrivals_observed_sample)+'</span><span class="witness-label">'+L('وصول مرصود في العيّنة — ناقص الرصد، فالفجوة ليست فائض مغادرات حقيقياً','observed arrivals in the sample — under-observed, so the gap is not a real surplus of departures')+'</span></div>'
+      +'</div>'
+      +'<div class="table-wrap"><table class="witness-table"><thead><tr><th>'+L('اليوم','Day')+'</th><th>'+L('مغادرات مرصودة','Observed departures')+'</th><th>'+L('وصول مرصود (ناقص الرصد)','Observed arrivals (under-observed)')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      +'<p class="note">'+L('لا نسبة تغطية: المقام الحقيقي (كل حركة دمشق) غير معروف. ملف المصدر الليلي مولَّد ','No coverage percentage: the true denominator (all Damascus movements) is unknown. Source nightly file generated ')
+      +'<span dir="ltr">'+escapeHtml(w.generated_at)+'</span>'
+      +L('، ويُجلب مرة واحدة يومياً وتُؤرشف نسخة كل يوم لأن المصدر نافذة سبعة أيام متدحرجة فقط.','; fetched once a day and archived daily because the source is only a rolling seven-day window.')
+      +'</p>';
+  }).catch(function(){
+    /* تبقى الفقرة الثابتة المؤرخة؛ الفشل لا يحوّل العيّنة صفراً */
+  });
+}
+
+function loadHome(){loadHomeStats().catch(function(){});loadQualityWarning();loadHomeGeo().catch(function(){});loadFlyItalyWitness();}
 function syncNatureChips(){
   $$('.chip[data-nature]').forEach(function(c){
     var on=c.dataset.nature===state.mapNature;

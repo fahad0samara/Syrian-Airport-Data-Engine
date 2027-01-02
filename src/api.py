@@ -168,6 +168,24 @@ def get_data_tab():
         return index_file.read_text(encoding="utf-8")
     return "<h1>Syrian Airport Data Engine</h1><p>Data tab UI loading...</p>"
 
+@app.get("/api/witness/flyitaly-damascus")
+def get_flyitaly_damascus_witness():
+    """FlyItalyADSB partial observed sample for Damascus (OSDI) only.
+
+    Separate CC BY-SA 4.0 derived file (see DATA_LICENSE.md): a
+    receiver-network sample, not an airport total, with arrivals
+    under-observed and no coverage percentage.  Never summed with
+    the scheduled / commercially observed / unconfirmed / marketing
+    categories.  Aleppo and Latakia have no witness yet in the file.
+    """
+    witness_file = PROCESSED_DATA_DIR / "flyitaly_damascus_witness.json"
+    if not witness_file.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="FlyItalyADSB Damascus witness file not captured yet; "
+                   "absence is not zero movements.")
+    return json.loads(witness_file.read_text(encoding="utf-8"))
+
 @app.get("/api/airports")
 def get_airports():
     """
