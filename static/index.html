@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حركة الطيران المدني السوري — مرصد البيانات</title>
 <meta name="description" content="مرصد لحركة الطيران المدني السوري: رحلات مجدولة ومرصودة، مسارات، وتغطية تاريخية — بلا خلط بين المجدول والمرصود.">
+<link rel="canonical" href="https://fahad0samara.github.io/Syrian-Airport-Data-Engine/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="حركة الطيران المدني السوري — مرصد البيانات">
+<meta property="og:description" content="مرصد لحركة الطيران المدني السوري: رحلات مجدولة ومرصودة، مسارات، وتغطية تاريخية — بلا خلط بين المجدول والمرصود.">
+<meta property="og:url" content="https://fahad0samara.github.io/Syrian-Airport-Data-Engine/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="حركة الطيران المدني السوري — مرصد البيانات">
+<meta name="twitter:description" content="مرصد لحركة الطيران المدني السوري: رحلات مجدولة ومرصودة، مسارات، وتغطية تاريخية — بلا خلط بين المجدول والمرصود.">
 <meta name="theme-color" content="#060707">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23e85d26%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2736%27 text-anchor=%27middle%27 fill=%27white%27%3E%E2%9C%88%3C/text%3E%3C/svg%3E">
 <link rel="alternate" hreflang="ar" href="https://fahad0samara.github.io/Syrian-Airport-Data-Engine/">
@@ -93,15 +101,6 @@
         <button class="btn-ghost" data-goto="history">التاريخ والتغطية شهراً بشهر</button>
       </article>
     </div>
-    <article class="card witness-panel" id="flyitaly-witness" aria-label="شاهد FlyItalyADSB لدمشق">
-      <p class="witness-kicker">شاهد منفصل — لا يُجمع مع أعداد الأعلى</p>
-      <h2>رصد FlyItalyADSB لدمشق (عيّنة شبكة مستقبِلات، لا إجمالي)</h2>
-      <div id="flyitaly-witness-body">
-        <p>بين <span dir="ltr">2026-12-26</span> و<span dir="ltr">2027-01-01</span> رصدت شبكة مستقبِلات FlyItalyADSB التطوعية في مطار دمشق الدولي (OSDI) عيّنة جزئية: <b>65 مغادرة مرصودة</b> و<b>43 وصولاً مرصوداً</b>. الوصول ناقص الرصد في هذه العيّنة، فلا تُقرأ الفجوة فائضَ مغادرات حقيقياً، ولا تُعرض نسبة تغطية لأن المقام الحقيقي غير معروف، ولا مجموع حركات رئيسي.</p>
-      </div>
-      <p class="note">حلب واللاذقية: لا شاهد مستقل لهما بعد — غيابهما من ملف المصدر ليس صفر حركة. الاستقلال هنا استقلال شبكة مستقبِلات ومعالجة عن Flightradar24، لا استقلال إشارة: البث نفسه ADS-B/MLAT.</p>
-      <p class="note">Flight data: <a href="https://flyitalyadsb.com/airports/damascus/">FlyItalyADSB (flyitalyadsb.com)</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> — ملف الشاهد المشتق منفصل بترخيصه ولا يختلط ببيانات المشروع CC BY 4.0: <a href="/api/witness/flyitaly-damascus">تنزيل ملف الشاهد (JSON)</a>.</p>
-    </article>
   </section>
 
   <section class="view" id="view-flights">
@@ -296,7 +295,6 @@
         <li><a href="/api/export/historical_2024/sidecar">وصف بيانات سلسلة 2024 (ملف مرافق)</a></li>
         <li><a href="/api/geo/routes.geojson">المسارات بصيغة جغرافية</a></li>
         <li><a href="/api/geo/airports.geojson">المطارات بصيغة جغرافية</a></li>
-        <li><a href="/api/witness/flyitaly-damascus">شاهد FlyItalyADSB لدمشق — عيّنة مرصودة جزئية، ملف منفصل CC BY-SA 4.0 (JSON)</a></li>
       </ul>
       <p class="note">كل تصدير يرافقه وصف: النطاق الجغرافي، الأفق الزمني، عدد السجلات، فئة البيانات، المصدر، والقيود.</p>
       <p class="note" id="export-note"></p>
@@ -305,7 +303,7 @@
 </main>
 <footer>
   <p>مرصد بيانات لحركة الطيران المدني السوري — مجدول ومرصود منفصلان دائماً، والفجوة معلنة لا مخفية.</p>
-  <p>المصادر الخام: Flightradar24 (ومنه أيضاً ما تعيد بوابة الهيئة العامة للطيران المدني السوري GACA نشره — ليست مصدراً مستقلاً ولا شاهداً ثانياً) وAviationStack (استقلاله عن Flightradar24 غير مثبت، ويُلتقط 24 يوماً في الشهر لدمشق وحلب صباحاً) وFlyItalyADSB (شاهد عيّنة مرصودة جزئية لدمشق فقط، ملفه المشتق منفصل CC BY-SA 4.0 ولا يُجمع مع بقية الفئات؛ حلب واللاذقية لا شاهد مستقل لهما بعد)؛ حقوق المصادر محفوظة لأصحابها، ولا يدّعي المشروع ملكية البيانات الخام. الكود مرخّص MIT، والبيانات المشتقة والمنهجية معروضة CC BY 4.0 مع ذكر المصدر (متنازع عليه فوق مشتقات Flightradar24) — <a href="https://github.com/fahad0samara/Syrian-Airport-Data-Engine/blob/master/DATA_LICENSE.md">تفاصيل ترخيص البيانات</a>.</p>
+  <p>المصادر الخام: Flightradar24 (ومنه أيضاً ما تعيد بوابة الهيئة العامة للطيران المدني السوري GACA نشره — ليست مصدراً مستقلاً ولا شاهداً ثانياً) وAviationStack (استقلاله عن Flightradar24 غير مثبت، ويُلتقط 24 يوماً في الشهر لدمشق وحلب صباحاً)؛ حقوق المصادر محفوظة لأصحابها، ولا يدّعي المشروع ملكية البيانات الخام. الكود مرخّص MIT، والبيانات المشتقة والمنهجية معروضة CC BY 4.0 مع ذكر المصدر (متنازع عليه فوق مشتقات Flightradar24) — <a href="https://github.com/fahad0samara/Syrian-Airport-Data-Engine/blob/master/DATA_LICENSE.md">تفاصيل ترخيص البيانات</a>.</p>
 </footer>
 <script src="/static/static-mode.js"></script>
 <script src="/static/redesign.js"></script>
