@@ -391,3 +391,6 @@ html[lang="en"] footer p{flex:1 1 320px}
 .witness-panel .table-wrap{max-width:560px}
 .witness-table{width:100%}
 .witness-table th,.witness-table td{padding:6px 10px;text-align:start;border-bottom:1px solid var(--line)}
+
+/* print: every view, so headline, history and methodology warnings travel together */
+@media print{.view{display:block!important}.mainnav,.hero-actions,.filters,.nature-chips,.airport-picker,.seg{display:none!important}.table-wrap{overflow:visible}details>*:not(summary){display:block}}
